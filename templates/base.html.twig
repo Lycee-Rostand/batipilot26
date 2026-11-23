@@ -106,7 +106,16 @@
                             </div>
 
                             <div class="page-header__actions bp-head-actions">
-                                {% block page_header_actions %}{% endblock %}
+                                <twig:Cta
+                                    route="devis_edition"
+                                    message="Démarrer un nouveau devis"
+                                    icon="plus"
+                                />
+                                <twig:Cta
+                                    route="devis_archives"
+                                    message="Voir les devis archivés"
+                                    secondaire="{{ true }}"
+                                />
                             </div>
                         </div>
                         {% block body %}{% endblock %}
