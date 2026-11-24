@@ -20,6 +20,21 @@ class DevisRepository extends ServiceEntityRepository
     /**
      * @return Devis[]
      */
+    public function findByEtatCode(string $codeEtat): array
+    {
+        return $this->createQueryBuilder('d')
+            ->innerJoin('d.etatDevis', 'e')
+            ->leftJoin('d.maison', 'm')->addSelect('m')
+            ->leftJoin('m.client', 'c')->addSelect('c')
+            ->andWhere('e.nom = :code')
+            ->setParameter('code', $codeEtat)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Devis[]
+     */
     public function paginateByEtatCode(string $codeEtat, int $page, int $perPage = 5): Paginator
     {
         $qb = $this->createQueryBuilder('d')
@@ -47,7 +62,7 @@ class DevisRepository extends ServiceEntityRepository
             ->orderBy('d.id', 'DESC')
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage);
-    
+
         return new Paginator($qb, true);
     }
 
