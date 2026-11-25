@@ -27,28 +27,6 @@
                 </thead>
                 <tbody>
                     <tbody>
-                        {% for poste in postes %}
-                            <tr>
-                                <td>{{ poste.id }}</td>
-                                <td>{{ poste.libelle }}</td>
-                                <td>{{ poste.tva }}</td>
-                                <td>{{ poste.ordre }}</td>
-                                <td>
-                                    {% if poste.archive == 0 %}
-                                        NULL
-                                    {% else %}
-                                        {{ poste.archive }}
-                                    {% endif %}
-                                </td>
-                                <td>{{ poste.visibilite }}</td>
-                                <td> ... </td>
-                            </tr>
-                        {% else %}
-                            <tr>
-                                <td colspan="7" class="bp-table__empty">Aucune donnée saisie.</td>
-                            </tr>
-                        {% endfor %}
-                                                
                     </tbody>
             </table>
 
