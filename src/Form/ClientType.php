@@ -27,8 +27,8 @@ class ClientType extends AbstractType
             ->add('nom', TextType::class, [
                 'constraints' => [
                     new Regex([
-                        'pattern' => '/^[a-z]+$/i', // https://symfony.com/doc/current/reference/constraints/Regex.html 
-                        'message' => 'Le nom ne peut contenir que des lettres.', 
+                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
+                        'message' => 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
                     ])
                 ]
             ])
@@ -36,15 +36,31 @@ class ClientType extends AbstractType
             ->add('prenom', TextType::class, [
                 'constraints' => [
                     new Regex([
-                        'pattern' => '/^[a-z]+$/i',
-                        'message' => 'Le prenom ne peut contenir que des lettres.',
+                        'pattern' => '/^[\p{L}\s\'-]+$/u',
+                        'message' => 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.',
                     ])
                 ]
             ])
 
 
-            ->add('lieu_naissance')
-            ->add('telephone1')
+            ->add('lieu_naissance', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/^[\p{L}\s\'-]+$/u',
+                        'message' => 'Le lieu de naissance ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.',
+                    ])
+                ]
+            ])
+
+            ->add('telephone1', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/[0-9]/', // https://www.regextutorial.org/regex-for-numbers-and-ranges.php
+                        'message' => 'Le téléphonne ne peut comporter que des chiffres.',
+                    ])
+                ]
+            ])
+
             ->add('mail1')
             ->add('dateNaissance1', DateType::class)
 
