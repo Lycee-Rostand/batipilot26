@@ -55,7 +55,7 @@ class ClientType extends AbstractType
             ->add('telephone1', TextType::class, [
                 'constraints' => [
                     new Regex([
-                        'pattern' => '/[0-9]/', // https://www.regextutorial.org/regex-for-numbers-and-ranges.php
+                        'pattern' => '/^[0-9]+$/', // https://www.regextutorial.org/regex-for-numbers-and-ranges.php
                         'message' => 'Le téléphonne ne peut comporter que des chiffres.',
                     ])
                 ]
@@ -69,8 +69,23 @@ class ClientType extends AbstractType
                 'choice_label' => 'nom_long',
             ])
 
-            ->add('nom2')
-            ->add('prenom2')
+            ->add('nom2', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
+                        'message' => 'Le nom du 2 ème client ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
+                    ])
+                ]
+            ])
+
+            ->add('prenom2', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
+                        'message' => 'Le prénom du 2 ème client ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
+                    ])
+                ]
+            ])
         ;
     }
 
