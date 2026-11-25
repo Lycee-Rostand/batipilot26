@@ -8,6 +8,16 @@ use App\Repository\PosteRepository;
 use App\Repository\VisibiliteRepository;
 use App\Repository\VisibilitePosteRepository;
 
+use App\Repository\LigneDevisSupplementaireRepository;
+use App\Repository\DevisRepository;
+use App\Repository\ChantierRepository;
+use App\Repository\PrestataireRepository;
+use App\Repository\InterEmployeRepository;
+use App\Repository\EmployeRepository;
+
+
+
+
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
