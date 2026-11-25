@@ -11,6 +11,9 @@ use Symfony\Component\Form\Extension\Core\Type\DateType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
+use Symfony\Component\Form\Extension\Core\Type\TextType;
+use Symfony\Component\Validator\Constraints\Regex;
+
 class ClientType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
@@ -20,8 +23,26 @@ class ClientType extends AbstractType
                 'class' => Civilite::class,
                 'choice_label' => 'nom_long',
             ])
-            ->add('nom')
-            ->add('prenom')
+
+            ->add('nom', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/^[a-z]+$/i', // https://symfony.com/doc/current/reference/constraints/Regex.html 
+                        'message' => 'Le nom ne peut contenir que des lettres.', 
+                    ])
+                ]
+            ])
+
+            ->add('prenom', TextType::class, [
+                'constraints' => [
+                    new Regex([
+                        'pattern' => '/^[a-z]+$/i',
+                        'message' => 'Le prenom ne peut contenir que des lettres.',
+                    ])
+                ]
+            ])
+
+
             ->add('lieu_naissance')
             ->add('telephone1')
             ->add('mail1')
