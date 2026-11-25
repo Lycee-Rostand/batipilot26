@@ -17,7 +17,7 @@ class Devis
     private ?int $id = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTime $dateEmission = null;
+    private ?\DateTime $dateCreation = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateValidite = null;
@@ -33,6 +33,24 @@ class Devis
      */
     #[ORM\OneToMany(targetEntity: DevisDocument::class, mappedBy: 'Devis')]
     private Collection $devisDocuments;
+
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    private ?\DateTime $dateRDVClient = null;
+
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?EtatDevis $etatDevis = null;
+
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?TarifStructure $tarifStructure = null;
+
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Maison $maison = null;
+
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     public function __construct()
     {
@@ -51,14 +69,14 @@ class Devis
         return $this;
     }
 
-    public function getDateEmission(): ?\DateTime
+    public function getDateCreation(): ?\DateTime
     {
-        return $this->dateEmission;
+        return $this->dateCreation;
     }
 
-    public function setDateEmission(\DateTime $dateEmission): static
+    public function setDateCreation(\DateTime $dateCreation): static
     {
-        $this->dateEmission = $dateEmission;
+        $this->dateCreation = $dateCreation;
 
         return $this;
     }
@@ -125,6 +143,66 @@ class Devis
                 $devisDocument->setDevis(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getDateRDVClient(): ?\DateTime
+    {
+        return $this->dateRDVClient;
+    }
+
+    public function setDateRDVClient(?\DateTime $dateRDVClient): static
+    {
+        $this->dateRDVClient = $dateRDVClient;
+
+        return $this;
+    }
+
+    public function getEtatDevis(): ?EtatDevis
+    {
+        return $this->etatDevis;
+    }
+
+    public function setEtatDevis(?EtatDevis $etatDevis): static
+    {
+        $this->etatDevis = $etatDevis;
+
+        return $this;
+    }
+
+    public function getTarifStructure(): ?TarifStructure
+    {
+        return $this->tarifStructure;
+    }
+
+    public function setTarifStructure(?TarifStructure $tarifStructure): static
+    {
+        $this->tarifStructure = $tarifStructure;
+
+        return $this;
+    }
+
+    public function getMaison(): ?Maison
+    {
+        return $this->maison;
+    }
+
+    public function setMaison(?Maison $maison): static
+    {
+        $this->maison = $maison;
+
+        return $this;
+    }
+
+    public function getLigneDevisSupplementaire(): ?LigneDevisSupplementaire
+    {
+        return $this->ligneDevisSupplementaire;
+    }
+
+    public function setLigneDevisSupplementaire(?LigneDevisSupplementaire $ligneDevisSupplementaire): static
+    {
+        $this->ligneDevisSupplementaire = $ligneDevisSupplementaire;
 
         return $this;
     }

@@ -18,8 +18,9 @@
         <dl class="bp-dl">
             <dt>Nom</dt><dd>{{ employe.nom ?: '-' }}</dd>
             <dt>Prénom</dt><dd>{{ employe.prenom ?: '-' }}</dd>
-            <dt>Coût horaire main-d'œuvre (€)</dt><dd>{{ employe.coutHrMo is null ? '-' : employe.coutHrMo|number_format(2, ',', ' ') ~ ' €' }}</dd>
-            <dt>Archivé</dt><dd>{% if employe.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</dd>
+            <dt>Coût horaire main-d'œuvre</dt><dd>{{ employe.coutHrMo is not null ? employe.coutHrMo : '-' }}</dd>
+            <dt>Type de charpente</dt><dd>{{ employe.typeCharpente.nom ?? '-' }}</dd>
+            <dt>Archivé</dt><dd>{{ employe.archive ? 'Oui' : 'Non' }}</dd>
         </dl>
     </section>
 

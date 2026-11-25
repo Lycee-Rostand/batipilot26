@@ -1,0 +1,14 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Nouvelle maison{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_maison_index') }}">Maisons</a><span aria-hidden="true">/</span><span>Nouvelle</span></nav>
+            <h1>Nouvelle maison</h1>
+        </div>
+    </div>
+
+    {{ include('maison/_form.html.twig') }}
+{% endblock %}
