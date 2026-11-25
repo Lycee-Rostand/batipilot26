@@ -23,44 +23,10 @@ class ClientType extends AbstractType
                 'class' => Civilite::class,
                 'choice_label' => 'nom_long',
             ])
-
-            ->add('nom', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
-                        'message' => 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
-                    ])
-                ]
-            ])
-
-            ->add('prenom', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\'-]+$/u',
-                        'message' => 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.',
-                    ])
-                ]
-            ])
-
-
-            ->add('lieu_naissance', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\'-]+$/u',
-                        'message' => 'Le lieu de naissance ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.',
-                    ])
-                ]
-            ])
-
-            ->add('telephone1', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[0-9]+$/', // https://www.regextutorial.org/regex-for-numbers-and-ranges.php
-                        'message' => 'Le téléphonne ne peut comporter que des chiffres.',
-                    ])
-                ]
-            ])
-
+            ->add('nom', )
+            ->add('prenom')
+            ->add('lieu_naissance')
+            ->add('telephone1')
             ->add('mail1')
             ->add('dateNaissance1', DateType::class)
 
@@ -69,23 +35,8 @@ class ClientType extends AbstractType
                 'choice_label' => 'nom_long',
             ])
 
-            ->add('nom2', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
-                        'message' => 'Le nom du 2 ème client ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
-                    ])
-                ]
-            ])
-
-            ->add('prenom2', TextType::class, [
-                'constraints' => [
-                    new Regex([
-                        'pattern' => '/^[\p{L}\s\'-]+$/u', // https://symfony.com/doc/current/reference/constraints/Regex.html 
-                        'message' => 'Le prénom du 2 ème client ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.', 
-                    ])
-                ]
-            ])
+            ->add('nom2')
+            ->add('prenom2')
         ;
     }
 

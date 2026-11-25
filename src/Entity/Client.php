@@ -7,34 +7,75 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert; // https://wiki.sio.bts/doku.php?id=form  méthode du wiki 
 
 #[ORM\Entity(repositoryClass: ClientRepository::class)]
 class Client
 {
+    
     #[ORM\Id]
     #[ORM\GeneratedValue]
     #[ORM\Column]
     private ?int $id = null;
 
     #[ORM\Column(name: 'nom1', length: 50)]
+
+    //symfony.com/doc/current/reference/constraints/Regex.html 
+    #[Assert\Regex( 
+        pattern: '/^[\p{L}\s\'-]+$/u', 
+        message: 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $nom = null;
 
+
     #[ORM\Column(name: 'prenom1', length: 50)]
+    //symfony.com/doc/current/reference/constraints/Regex.html 
+    #[Assert\Regex(
+        pattern: '/^[\p{L}\s\'-]+$/u',
+        message: 'Le prénom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $prenom = null;
 
     #[ORM\Column(name: 'lieuNaissance1', length: 150)]
+    //symfony.com/doc/current/reference/constraints/Regex.html 
+    #[Assert\Regex(
+        pattern: '/^[\p{L}\s\'-]+$/u',
+        message: 'Le lieu de naissance ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $lieu_naissance = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\Length(
+        min: 10,
+        max: 10,
+        message:'Le numéro de téléphone doit contenir exactement 10 chiffres.'
+    )]
+
+    //symfony.com/doc/current/reference/constraints/Regex.html 
+    #[Assert\Regex(
+    pattern: '/^[0-9]+$/',
+    message: 'Le numéro de téléphone ne doit contenir que des chiffres.'
+    )]
     private ?string $telephone1 = null;
 
     #[ORM\Column(length: 50)]
+    #[Assert\Email(
+        message: 'L\'adresse e-mail "{{ value }}" n\'est pas valide.'
+    )]
     private ?string $mail1 = null;
 
     #[ORM\Column(length: 50, nullable: true)]
+    #[Assert\Regex(
+        pattern: '/^[\p{L}\s\'-]+$/u',
+        message: 'Le nom 2 ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $nom2 = null;
 
     #[ORM\Column(length: 50, nullable: true)]
+    #[Assert\Regex(
+        pattern: '/^[\p{L}\s\'-]+$/u',
+        message: 'Le prénom 2 ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $prenom2 = null;
 
     #[ORM\Column(type: Types::DATE_MUTABLE)]
