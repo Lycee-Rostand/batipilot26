@@ -16,23 +16,23 @@ class Maison
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $rue = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $ville = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?TypeCharpente $typeCharpente = null;
 
-    #[ORM\Column(length: 5)]
+    #[ORM\Column(length: 5, nullable: true)]
     private ?string $copos = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTimeInterface $anneeConstruction = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $sectionCadastrale = null;
 
     #[ORM\Column(nullable: true)]
@@ -41,19 +41,19 @@ class Maison
     #[ORM\Column(nullable: true)]
     private ?bool $maisonPhenix = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $distanceDepot = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $tempsTrajet = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $surfaceHabitable = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $surfaceComblesCree = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $remarques = null;
 
     #[ORM\ManyToOne(inversedBy: 'maisons')]

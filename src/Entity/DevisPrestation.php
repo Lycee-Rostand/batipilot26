@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\DevisPrestationRepository;
+use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: DevisPrestationRepository::class)]
@@ -18,6 +19,12 @@ class DevisPrestation
 
     #[ORM\ManyToOne(inversedBy: 'devisPrestations')]
     private ?Prestation $Prestation = null;
+
+    #[ORM\Column]
+    private ?int $quantite = null;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
+    private ?string $montantHT = null;
 
     public function getId(): ?int
     {
