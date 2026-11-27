@@ -1,0 +1,49 @@
+{% set total = this.resolvedSteps|length %}
+{% set progressPct = total > 0 ? ((currentStep / total) * 100) : 0 %}
+{% set activeItem = null %}
+{% for item in this.resolvedSteps %}
+    {% if item.step == currentStep %}
+        {% set activeItem = item %}
+    {% endif %}
+{% endfor %}
+
+<div class="bp-stepper" id="bp-stepper">
+    <div class="bp-stepper__head">
+        <strong id="step-heading">{{ activeItem ? activeItem.label : ('Étape ' ~ currentStep) }}</strong>
+        <span class="bp-stepper__count" id="step-count">Étape {{ currentStep }} sur {{ total }}</span>
+    </div>
+
+    <div class="bp-progress">
+        <div class="bp-progress__bar" id="step-progress" style="width: {{ progressPct }}%;"></div>
+    </div>
+
+    <nav class="bp-steps" id="step-chips" aria-label="Étapes de l'assistant">
+        {% for item in this.resolvedSteps %}
+            {% set stepNum = item.step %}
+            {% set isCurrent = stepNum == currentStep %}
+            {% set isDone = this.isCompleted(stepNum) %}
+            {% set canNavigate = routeName is not empty and entityId is not null and (isDone or stepNum <= currentStep) %}
+
+            {% if canNavigate %}
+                <a
+                    href="{{ path(routeName, this.getStepRouteParams(stepNum)) }}"
+                    class="bp-step {{ isCurrent ? 'is-active' : '' }} {{ isDone ? 'is-done' : '' }}"
+                    {{ isCurrent ? 'aria-current="step"' : '' }}
+                >
+                    <span class="bp-step__num">{{ stepNum }}.</span>
+                    <span>{{ item.label }}</span>
+                </a>
+            {% else %}
+                <button
+                    type="button"
+                    class="bp-step {{ isCurrent ? 'is-active' : '' }} {{ isDone ? 'is-done' : '' }}"
+                    {{ isCurrent ? 'aria-current="step"' : '' }}
+                    disabled
+                >
+                    <span class="bp-step__num">{{ stepNum }}.</span>
+                    <span>{{ item.label }}</span>
+                </button>
+            {% endif %}
+        {% endfor %}
+    </nav>
+</div>

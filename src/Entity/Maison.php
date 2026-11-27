@@ -18,24 +18,24 @@ class Maison
     #[ORM\Column]
     private ?int $id = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $rue = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $ville = null;
 
     #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?TypeCharpente $typeCharpente = null;
 
-    #[ORM\Column(length: 5)]
+    #[ORM\Column(length: 5, nullable: true)]
     private ?string $copos = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
     #[Assert\Range(min: 1800, max: 2100, notInRangeMessage: "L'année doit être comprise entre {{ min }} et {{ max }}.")]
     private ?int $anneeConstruction = null;
 
-    #[ORM\Column(length: 100)]
+    #[ORM\Column(length: 100, nullable: true)]
     private ?string $sectionCadastrale = null;
 
     #[ORM\Column(nullable: true)]
@@ -44,19 +44,19 @@ class Maison
     #[ORM\Column(nullable: true)]
     private ?bool $maisonPhenix = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $distanceDepot = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $tempsTrajet = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $surfaceHabitable = null;
 
-    #[ORM\Column]
+    #[ORM\Column(nullable: true)]
     private ?int $surfaceComblesCree = null;
 
-    #[ORM\Column(length: 255)]
+    #[ORM\Column(length: 255, nullable: true)]
     private ?string $remarques = null;
 
     #[ORM\ManyToOne(inversedBy: 'maisons')]
@@ -257,6 +257,36 @@ class Maison
             // set the owning side to null (unless already changed)
             if ($devi->getMaison() === $this) {
                 $devi->setMaison(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, SectionPanne>
+     */
+    public function getSectionPanne(): Collection
+    {
+        return $this->sectionPanne;
+    }
+
+    public function addSectionPanne(SectionPanne $sectionPanne): static
+    {
+        if (!$this->sectionPanne->contains($sectionPanne)) {
+            $this->sectionPanne->add($sectionPanne);
+            $sectionPanne->setMaison($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSectionPanne(SectionPanne $sectionPanne): static
+    {
+        if ($this->sectionPanne->removeElement($sectionPanne)) {
+            // set the owning side to null (unless already changed)
+            if ($sectionPanne->getMaison() === $this) {
+                $sectionPanne->setMaison(null);
             }
         }
 

@@ -31,6 +31,19 @@ class DevisRepository extends ServiceEntityRepository
             ->getResult();
     }
 
+    /**
+     * @return int
+     */
+    public function findMaxId(): int
+    {
+        $maxId = $this->createQueryBuilder('d')
+            ->select('MAX(d.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $maxId ?? 0;
+    }
+
 //    /**
 //     * @return Devis[] Returns an array of Devis objects
 //     */

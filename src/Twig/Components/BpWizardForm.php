@@ -8,9 +8,11 @@ use Symfony\UX\TwigComponent\Attribute\AsTwigComponent;
 #[AsTwigComponent]
 final class BpWizardForm
 {
+    public string $stepType = 'classic';
     public string $titre;
-    public string $sousTitre;
+    public ?string $sousTitre;
     public bool $subCard = false;
     public ?string $subCardTitre;
-    public FormView $form;
+    public int $currentStep = 1;
+    public ?FormView $form;
 }

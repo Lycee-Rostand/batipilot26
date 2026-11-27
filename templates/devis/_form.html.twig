@@ -1,7 +1,10 @@
 <twig:BpWizardForm
-    titre="Informations client"
-    sousTitre="Renseignez les coordonnées du ou des clients."
-    :subCard="true"
-    subCardTitre="Personne 1"
+    :stepType="stepType"
+    :titre="meta.titre"
+    :sousTitre="meta.sousTitre"
+    :subCard="meta.subCard|default(false)"
+    :subCardTitre="meta.subCardTitre|default(null)"
+    :currentStep="currentStep"
+    :totalStep="totalStep|default(12)"
     :form="form"
 />
