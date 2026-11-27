@@ -311,4 +311,34 @@ class Maison
 
         return $this;
     }
+
+    /**
+     * @return Collection<int, SectionPanne>
+     */
+    public function getSectionPanne(): Collection
+    {
+        return $this->sectionPanne;
+    }
+
+    public function addSectionPanne(SectionPanne $sectionPanne): static
+    {
+        if (!$this->sectionPanne->contains($sectionPanne)) {
+            $this->sectionPanne->add($sectionPanne);
+            $sectionPanne->setMaison($this);
+        }
+
+        return $this;
+    }
+
+    public function removeSectionPanne(SectionPanne $sectionPanne): static
+    {
+        if ($this->sectionPanne->removeElement($sectionPanne)) {
+            // set the owning side to null (unless already changed)
+            if ($sectionPanne->getMaison() === $this) {
+                $sectionPanne->setMaison(null);
+            }
+        }
+
+        return $this;
+    }
 }

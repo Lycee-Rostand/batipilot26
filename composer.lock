@@ -4,7 +4,13 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
     "content-hash": "e3f6e3d9c8b092ad77c2fc466307c02e",
+=======
+    "content-hash": "2e201b48f80499cbe55810f3b897f776",
+    "content-hash": "a880c6dd29b8f9cb6db9343290fe1af4",
+    "content-hash": "aa79e6fcfb874b5c9ef4331b2eb0508c",
+>>>>>>> 5d249a8 (feat: formulaire à étape fonctionne pour devis (à modifier pour l'edit, pour autre entity et rendre plus propre))
     "packages": [
         {
             "name": "doctrine/annotations",
@@ -9115,3 +9121,5 @@
 >>>>>>> 62e48f1 (feat: mise en place des components exemples)
     "plugin-api-version": "2.9.0"
 }
+=======
+>>>>>>> 2afcd11 (feat: formulaire à étape fonctionne pour devis (à modifier pour l'edit, pour autre entity et rendre plus propre))
