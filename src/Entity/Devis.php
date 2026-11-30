@@ -70,14 +70,18 @@ class Devis
     #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Devis')]
     private Collection $devisPrestations;
 
-    #[ORM\Column(type: Types::NUMBER, nullable: true)]
-    private ?Number $montantPrime = null;
+    /**
+     * @var Collection<int, LigneDevis>
+     */
+    #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Devis')]
+    private Collection $ligneDevis;
 
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
         $this->devisPrestations = new ArrayCollection();
         $this->devisModifs = new ArrayCollection();
+        $this->ligneDevis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -301,14 +305,32 @@ class Devis
         return $this;
     }
 
-    public function getMontantPrime(): ?Number
+    /**
+     * @return Collection<int, LigneDevis>
+     */
+    public function getLigneDevis(): Collection
     {
-        return $this->montantPrime;
+        return $this->ligneDevis;
     }
 
-    public function setMontantPrime(?Number $montantPrime): static
+    public function addLigneDevi(LigneDevis $ligneDevi): static
     {
-        $this->montantPrime = $montantPrime;
+        if (!$this->ligneDevis->contains($ligneDevi)) {
+            $this->ligneDevis->add($ligneDevi);
+            $ligneDevi->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if ($this->ligneDevis->removeElement($ligneDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($ligneDevi->getDevis() === $this) {
+                $ligneDevi->setDevis(null);
+            }
+        }
 
         return $this;
     }

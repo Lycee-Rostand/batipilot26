@@ -20,7 +20,7 @@ class Client
 
 
 
-    #[ORM\Column(name: 'nom1', length: 50)]
+    #[ORM\Column(length: 50)]
     //https://symfony.com/doc/current/reference/constraints/NotBlank.html
     #[Assert\NotBlank(message: 'Le nom est obligatoire.')] 
     //https://symfony.com/doc/current/reference/constraints/Regex.html 
@@ -28,11 +28,11 @@ class Client
         pattern: '/^[\p{L}\s\'-]+$/u', 
         message: 'Le nom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
     )]
-    private ?string $nom = null;
+    private ?string $nom1 = null;
 
 
 
-    #[ORM\Column(name: 'prenom1', length: 50)]
+    #[ORM\Column(length: 50)]
     //https://symfony.com/doc/current/reference/constraints/NotBlank.html
     #[Assert\NotBlank(message: 'Le prénom est obligatoire.')] 
     //https://symfony.com/doc/current/reference/constraints/Regex.html 
@@ -40,11 +40,11 @@ class Client
         pattern: '/^[\p{L}\s\'-]+$/u',
         message: 'Le prénom ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
     )]
-    private ?string $prenom = null;
+    private ?string $prenom1 = null;
 
 
     
-    #[ORM\Column(name: 'lieuNaissance1', length: 150)]
+    #[ORM\Column(length: 150)]
     //https://symfony.com/doc/current/reference/constraints/NotBlank.html
     #[Assert\NotBlank(message: 'Le lieu de naissance est obligatoire.')] 
     //https://symfony.com/doc/current/reference/constraints/Regex.html 
@@ -52,7 +52,7 @@ class Client
         pattern: '/^[\p{L}\s\'-]+$/u',
         message: 'Le lieu de naissance ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
     )]
-    private ?string $lieu_naissance = null;
+    private ?string $lieu_naissance1 = null;
 
 
 
@@ -151,38 +151,38 @@ class Client
         return $this;
     }
 
-    public function getNom(): ?string
+    public function getNom1(): ?string
     {
-        return $this->nom;
+        return $this->nom1;
     }
 
-    public function setNom(string $nom): static
+    public function setNom1(string $nom1): static
     {
-        $this->nom = $nom;
+        $this->nom1 = $nom1;
 
         return $this;
     }
 
-    public function getPrenom(): ?string
+    public function getPrenom1(): ?string
     {
-        return $this->prenom;
+        return $this->prenom1;
     }
 
-    public function setPrenom(string $prenom): static
+    public function setPrenom1(string $prenom1): static
     {
-        $this->prenom = $prenom;
+        $this->prenom1 = $prenom1;
 
         return $this;
     }
 
-    public function getLieuNaissance(): ?string
+    public function getLieuNaissance1(): ?string
     {
-        return $this->lieu_naissance;
+        return $this->lieu_naissance1;
     }
 
-    public function setLieuNaissance(string $lieu_naissance): static
+    public function setLieuNaissance1(string $lieu_naissance1): static
     {
-        $this->lieu_naissance = $lieu_naissance;
+        $this->lieu_naissance1 = $lieu_naissance1;
 
         return $this;
     }
