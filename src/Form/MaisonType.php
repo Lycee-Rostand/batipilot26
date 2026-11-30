@@ -15,6 +15,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Entity\TypeCharpente;
 use App\Entity\Client;
 use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
+use Symfony\Component\Validator\Constraints as Assert;
 
 class MaisonType extends AbstractType
 {
@@ -37,13 +38,14 @@ class MaisonType extends AbstractType
                 'class' => TypeCharpente::class,
                 'choice_label' => 'nom',
             ])
-            ->add('anneeConstruction', ChoiceType::class, [
+            ->add('anneeConstruction', IntegerType::class, [
                 'label' => 'Année de construction',
-                'choices' => array_combine(
-                    range((int) date('Y'), 1800),
-                    range((int) date('Y'), 1800)
-                ),
-                'placeholder' => 'Choisir une année',
+                'attr' => [
+                    'placeholder' => 'aaaa',
+                    'min' => 1800,
+                    'max' => (int) date('Y'),
+                    'step' => 1,
+                ],
             ])
            
             ->add('superficieSectionCadastrale', IntegerType::class, [

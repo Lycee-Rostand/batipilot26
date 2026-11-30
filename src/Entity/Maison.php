@@ -7,6 +7,8 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
 
 #[ORM\Entity(repositoryClass: MaisonRepository::class)]
 class Maison
@@ -30,6 +32,7 @@ class Maison
     private ?string $copos = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
+    #[Assert\Range(min: 1800, max: 2100, notInRangeMessage: "L'année doit être comprise entre {{ min }} et {{ max }}.")]
     private ?int $anneeConstruction = null;
 
     #[ORM\Column(length: 100)]
@@ -137,7 +140,7 @@ class Maison
         $this->anneeConstruction = $anneeConstruction;
         return $this;
     }
-    
+
     public function getSectionCadastrale(): ?string
     {
         return $this->sectionCadastrale;
