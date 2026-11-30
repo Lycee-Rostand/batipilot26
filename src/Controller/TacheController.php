@@ -22,6 +22,15 @@ final class TacheController extends AbstractController
         ]);
     }
 
+    
+     #[Route('/archive', name: 'app_tache_archive', methods: ['GET'])]
+    public function archive(TacheRepository $tacheRepository): Response
+    {
+        return $this->render('tache/archive.html.twig', [
+            'taches' => $tacheRepository->findBy(['archive' => 1], ['PosteId' => 'ASC']),
+        ]);
+    }
+
     #[Route('/new', name: 'app_tache_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
