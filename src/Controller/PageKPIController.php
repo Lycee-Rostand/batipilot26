@@ -2,21 +2,17 @@
 
 namespace App\Controller;
 
-use App\Repository\ChantierPosteRepository;
 use App\Repository\PosteRepository;
-
+use App\Repository\ChantierPosteRepository;
 use App\Repository\VisibiliteRepository;
 use App\Repository\VisibilitePosteRepository;
-
-use App\Repository\LigneDevisSupplementaireRepository;
 use App\Repository\DevisRepository;
 use App\Repository\ChantierRepository;
-use App\Repository\PrestataireRepository;
+use App\Repository\LigneDevisSupplementaireRepository;
 use App\Repository\InterEmployeRepository;
 use App\Repository\EmployeRepository;
-
-
-
+use App\Repository\PrestataireRepository;
+use App\Repository\DevisPrestationRepository;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -30,19 +26,40 @@ final class PageKPIController extends AbstractController
         ChantierPosteRepository $chantierPosteRepository,
         VisibiliteRepository $visibiliteRepository,
         VisibilitePosteRepository $visibilitePosteRepository,
+        DevisRepository $devisRepository,
+        ChantierRepository $chantierRepository,
+        LigneDevisSupplementaireRepository $ligneDevisSupplementaireRepository,
+        InterEmployeRepository $interEmployeRepository,
+        EmployeRepository $employeRepository,
+        PrestataireRepository $prestataireRepository,
+        DevisPrestationRepository $devisPrestationRepository,
 
     ): Response {
         $postes = $posteRepository->findAll();
         $chantierPostes = $chantierPosteRepository->findAll();
         $visibilitePoste = $visibilitePosteRepository->findAll();
         $visibilite = $visibiliteRepository->findAll();
+        $devis = $devisRepository->findAll();
+        $chantier = $chantierRepository->findAll();
+        $ligneDevisSupp = $ligneDevisSupplementaireRepository->findAll();
+        $interEmpl = $interEmployeRepository->findAll();
+        $emplo = $employeRepository->findAll();
+        $presta = $prestataireRepository->findAll();
+        $devisPresta = $devisPrestationRepository->findAll();
 
         return $this->render('page_kpi/index.html.twig', [
             'controller_name' => 'PageKPIController',
-            'postes' => $postes,
-            'chantier_postes' => $chantierPostes,
+            'poste' => $postes,
+            'chantier-poste' => $chantierPostes,
             'visibilite-poste' => $visibilitePoste,
             'visibilite' => $visibilite,
+            'devis' => $devis,
+            'chantier' => $chantier,
+            'ligne-devis-supplementaire' => $ligneDevisSupp,
+            'inter-employe' => $interEmpl,
+            'employe' => $emplo,
+            'prestataire' => $presta,
+            'devis-prestataire' => $devisPresta,
         ]);
     }
 }
