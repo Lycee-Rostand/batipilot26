@@ -16,8 +16,7 @@ class EmployeType extends AbstractType
         $builder
             ->add('nom')
             ->add('prenom')
-            ->add('coutHrMo')
-            ->add('archive')
+            ->add('coutHrHt')
             ->add('typeCharpente', EntityType::class, [
                 'class' => TypeCharpente::class,
                 'choice_label' => 'nom',
