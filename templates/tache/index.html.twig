@@ -8,8 +8,9 @@
             <h1>Tâches par poste</h1>
             <p class="subtitle">Tâches à réaliser pour chaque poste.</p>
         </div>
-        <div class="page-header__actions">
+        <div class="page-header__actions bp-head-actions">
             <a href="{{ path('app_tache_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une tâche</a>
+            <a href="{{ path('app_tache_archive') }}" class="bp-link bp-link--muted">Voir les tâches archivés</a>
         </div>
     </div>
 
@@ -33,7 +34,7 @@
             </h2>
             <section class="m-card">
                 <div class="bp-table-wrap">
-                    <table class="bp-table bp-table--cards">
+                    <table class="bp-table bp-table--cards js-paginated-table" data-per-page="5" data-item-label="tâche">
                         <thead>
                             <tr>
                                 <th>Libellé</th>
@@ -74,5 +75,65 @@
             </div>
         </section>
     {% endif %}
+    <script>
+    (function () {
+        'use strict';
+
+        document.querySelectorAll('.js-paginated-table').forEach(table => {
+            const tbody = table.querySelector('tbody');
+            if (!tbody) return;
+
+            // Ignore les lignes de message vide (.bp-table__empty)
+            const rows = Array.from(tbody.querySelectorAll('tr')).filter(
+                row => !row.querySelector('.bp-table__empty')
+            );
+
+            const perPage = parseInt(table.dataset.perPage, 10) || 5;
+            const label = table.dataset.itemLabel || 'élément';
+            const total = rows.length;
+
+            // N'affiche pas la barre si le tableau tient sur une seule page
+            if (total <= perPage) return;
+
+            const maxPages = Math.ceil(total / perPage);
+            let page = 1;
+
+            const paginationEl = document.createElement('div');
+            paginationEl.className = 'bp-pagination';
+
+            // Place la barre juste sous .bp-table-wrap (compatible .m-card et .bp-section__body)
+            const wrap = table.closest('.bp-table-wrap') || table;
+            wrap.insertAdjacentElement('afterend', paginationEl);
+
+            function render() {
+                const start = (page - 1) * perPage;
+                const end = Math.min(start + perPage, total);
+
+                rows.forEach((row, index) => {
+                    row.style.display = (index >= start && index < end) ? '' : 'none';
+                });
+
+                const info = `${start + 1}–${end} sur ${total} ${label}${total > 1 ? 's' : ''}`;
+
+                let btns = `<button type="button" class="bp-page-btn" data-to="${page - 1}"${page === 1 ? ' disabled' : ''}>‹ Précédent</button>`;
+                for (let i = 1; i <= maxPages; i++) {
+                    btns += `<button type="button" class="bp-page-btn${i === page ? ' is-current' : ''}" data-to="${i}"${i === page ? ' aria-current="page"' : ''}>${i}</button>`;
+                }
+                btns += `<button type="button" class="bp-page-btn" data-to="${page + 1}"${page === maxPages ? ' disabled' : ''}>Suivant ›</button>`;
+
+                paginationEl.innerHTML = `<span>${info}</span><div class="bp-pagination__pages">${btns}</div>`;
+            }
+
+            paginationEl.addEventListener('click', e => {
+                const btn = e.target.closest('.bp-page-btn[data-to]');
+                if (!btn || btn.disabled) return;
+                page = Number(btn.dataset.to);
+                render();
+            });
+
+            render();
+        });
+    })();
+</script>
 {% endblock %}
 
