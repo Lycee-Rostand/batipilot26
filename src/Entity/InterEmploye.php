@@ -18,15 +18,15 @@ class InterEmploye
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Employe $employe = null;
-
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
     private ?Chantier $chantier = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     private ?Poste $poste = null;
+
+    #[ORM\ManyToOne(inversedBy: 'interEmployes')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?employe $employe = null;
 
     public function getId(): ?int
     {
@@ -41,18 +41,6 @@ class InterEmploye
     public function setNbHeures(?int $nbHeures): static
     {
         $this->nbHeures = $nbHeures;
-
-        return $this;
-    }
-
-    public function getEmploye(): ?Employe
-    {
-        return $this->employe;
-    }
-
-    public function setEmploye(?Employe $employe): static
-    {
-        $this->employe = $employe;
 
         return $this;
     }
@@ -77,6 +65,18 @@ class InterEmploye
     public function setPoste(?Poste $poste): static
     {
         $this->poste = $poste;
+
+        return $this;
+    }
+
+    public function getEmploye(): ?employe
+    {
+        return $this->employe;
+    }
+
+    public function setEmploye(?employe $employe): static
+    {
+        $this->employe = $employe;
 
         return $this;
     }
