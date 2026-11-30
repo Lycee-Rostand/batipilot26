@@ -18,7 +18,15 @@ final class PrestataireController extends AbstractController
     public function index(PrestataireRepository $prestataireRepository): Response
     {
         return $this->render('prestataire/index.html.twig', [
-            'prestataires' => $prestataireRepository->findAll(),
+            'prestataires' => $prestataireRepository->findNonArchives(),
+        ]);
+    }
+
+    #[Route('/archives', name: 'app_prestataire_archives', methods: ['GET'])]
+    public function archives(PrestataireRepository $prestataireRepository): Response
+    {
+        return $this->render('prestataire/archives.html.twig', [
+            'prestataires' => $prestataireRepository->findArchives(),
         ]);
     }
 
@@ -79,7 +87,7 @@ final class PrestataireController extends AbstractController
         return $this->redirectToRoute('app_prestataire_index', [], Response::HTTP_SEE_OTHER);
     }
 
-       #[Route('/{id}/archive', name: 'app_prestataire_archive', methods: ['POST'])]
+    #[Route('/{id}/archive', name: 'app_prestataire_archive', methods: ['POST'])]
     public function archive(Request $request, Prestataire $prestataire, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('archive'.$prestataire->getId(), $request->getPayload()->getString('_token'))) {

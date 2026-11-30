@@ -1,5 +1,7 @@
-<form method="post"
-      action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}" style="display:inline;">
-    <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ prestataire.id) }}">
-    <button type="submit" class="bp-link">Archiver</button>
-</form>
+<td class="is-end" data-label="Actions">
+    <form method="post"
+          action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}" style="display:inline;">
+        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ prestataire.id) }}">
+        <button type="submit" class="bp-link">Activer</button>
+    </form>
+</td>

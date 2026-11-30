@@ -50,4 +50,14 @@ class PrestataireRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
+
+    public function findArchives(): array
+    {
+    return $this->createQueryBuilder('p')
+        ->andWhere('p.Archive = :val')
+        ->setParameter('val', 1)
+        ->orderBy('p.id', 'ASC')
+        ->getQuery()
+        ->getResult();
+    }
 }
