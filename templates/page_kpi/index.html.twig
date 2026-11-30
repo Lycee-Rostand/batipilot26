@@ -27,7 +27,7 @@
                     {% for poste in postes %}
                         <tr>
                             <td>{{ poste.libelle }}</td>
-                            <td></td>
+                            <td>{{ vendusHt[poste.id] }} €</td>
                             <td></td>
                             <td></td>
                             <td>{{coutsMainOeuvre[poste.id]}} €</td>

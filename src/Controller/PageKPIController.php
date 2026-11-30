@@ -68,7 +68,7 @@ final class PageKPIController extends AbstractController
             $coutsMainOeuvre[$poste->getId()] = 0;
         }
 
-        // 4. Additionner (nbHeures * coutHrMo) par poste sur les chantiers non archivés
+        // Prix main oeuvre par poste
         foreach ($interEmpl as $inter) {
             $poste = $inter->getPoste();
             $employe = $inter->getEmploye();
@@ -90,6 +90,30 @@ final class PageKPIController extends AbstractController
             }
         }
 
+        $vendusHt = [];
+        foreach ($posteActifs as $poste) {
+            $vendusHt[$poste->getId()] = 0;
+        }
+
+        // montantVenduHt
+        foreach ($chantierPostes as $cp) {
+            $poste = $cp->getPoste();
+            $chantierItem = $cp->getChantier();
+
+            if ($poste !== null && $chantierItem !== null) {
+                if ($chantierItem->getArchive() === 0) {
+                    $posteId = $poste->getId();
+
+                    if (isset($vendusHt[$posteId])) {
+                        $montant = $cp->getMontantVenduHt();
+                        if ($montant !== null) {
+                            $vendusHt[$posteId] += $montant;
+                        }
+                    }
+                }
+            }
+        }
+
         return $this->render('page_kpi/index.html.twig', [
             'postes' => $posteActifs,
             'chantierPostes' => $chantierPostes,
@@ -103,6 +127,7 @@ final class PageKPIController extends AbstractController
             // 'prestataires' => $presta,
             'devisPrestations' => $devisPresta,
             'coutsMainOeuvre' => $coutsMainOeuvre,
+            'vendusHt' => $vendusHt,
         ]);
     }
 }
