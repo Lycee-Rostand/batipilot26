@@ -4,6 +4,8 @@ namespace App\Entity;
 
 use App\Repository\PrestataireRepository;
 use BcMath\Number;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -27,6 +29,17 @@ class Prestataire
 
     #[ORM\Column]
     private ?int $Archive = 0;
+
+    /**
+     * @var Collection<int, InterPrestataire>
+     */
+    #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'prestataire')]
+    private Collection $interPrestataires;
+
+    public function __construct()
+    {
+        $this->interPrestataires = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -84,6 +97,36 @@ class Prestataire
     public function setArchive(int $Archive): static
     {
         $this->Archive = $Archive;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterPrestataire>
+     */
+    public function getInterPrestataires(): Collection
+    {
+        return $this->interPrestataires;
+    }
+
+    public function addInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if (!$this->interPrestataires->contains($interPrestataire)) {
+            $this->interPrestataires->add($interPrestataire);
+            $interPrestataire->setPrestataire($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if ($this->interPrestataires->removeElement($interPrestataire)) {
+            // set the owning side to null (unless already changed)
+            if ($interPrestataire->getPrestataire() === $this) {
+                $interPrestataire->setPrestataire(null);
+            }
+        }
 
         return $this;
     }

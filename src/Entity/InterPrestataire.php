@@ -22,6 +22,10 @@ class InterPrestataire
     #[ORM\ManyToOne(inversedBy: 'interPrestataires')]
     private ?Poste $poste = null;
 
+    #[ORM\ManyToOne(inversedBy: 'interPrestataires')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?prestataire $prestataire = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -59,6 +63,18 @@ class InterPrestataire
     public function setPoste(?Poste $poste): static
     {
         $this->poste = $poste;
+
+        return $this;
+    }
+
+    public function getPrestataire(): ?prestataire
+    {
+        return $this->prestataire;
+    }
+
+    public function setPrestataire(?prestataire $prestataire): static
+    {
+        $this->prestataire = $prestataire;
 
         return $this;
     }
