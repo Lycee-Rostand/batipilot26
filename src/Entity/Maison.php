@@ -29,8 +29,8 @@ class Maison
     #[ORM\Column(length: 5)]
     private ?string $copos = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
-    private ?\DateTimeInterface $anneeConstruction = null;
+    #[ORM\Column(type: Types::SMALLINT)]
+    private ?int $anneeConstruction = null;
 
     #[ORM\Column(length: 100)]
     private ?string $sectionCadastrale = null;
@@ -127,17 +127,17 @@ class Maison
         return $this;
     }
 
-    public function getAnneeConstruction(): ?\DateTimeInterface
+    public function getAnneeConstruction(): ?int
     {
         return $this->anneeConstruction;
     }
 
-    public function setAnneeConstruction(\DateTimeInterface $anneeConstruction): static
+    public function setAnneeConstruction(int $anneeConstruction): static
     {
         $this->anneeConstruction = $anneeConstruction;
         return $this;
     }
-
+    
     public function getSectionCadastrale(): ?string
     {
         return $this->sectionCadastrale;

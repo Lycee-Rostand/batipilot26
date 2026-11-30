@@ -37,13 +37,15 @@ class MaisonType extends AbstractType
                 'class' => TypeCharpente::class,
                 'choice_label' => 'nom',
             ])
-            ->add('anneeConstruction', DateType::class, [
+            ->add('anneeConstruction', ChoiceType::class, [
                 'label' => 'Année de construction',
-                'widget' => 'single_text',
+                'choices' => array_combine(
+                    range((int) date('Y'), 1800),
+                    range((int) date('Y'), 1800)
+                ),
+                'placeholder' => 'Choisir une année',
             ])
-            ->add('sectionCadastrale', null, [
-                'label' => 'Section cadastrale',
-            ])
+           
             ->add('superficieSectionCadastrale', IntegerType::class, [
                 'label' => 'Superficie de la section cadastrale (m²)',
                 'required' => false,
@@ -67,6 +69,9 @@ class MaisonType extends AbstractType
             ])
             ->add('remarques', TextareaType::class, [
                 'label' => 'Remarques',
+            ])
+            ->add('sectionCadastrale', null, [
+                'label' => 'Section cadastrale',
             ])
 
         ;
