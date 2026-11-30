@@ -47,7 +47,6 @@ final class PageKPIController extends AbstractController
 //        $presta = $prestataireRepository->findAll();
         $devisPresta = $devisPrestationRepository->findAll();
 
-        // 1. Filtrer les postes : code contenant 'c', archive = 0 et ligneDevisSupplementaire non nulle
         $posteActifs = [];
         foreach ($visibilitePoste as $vp) {
             $visibiliteItem = $vp->getVisibilite();
@@ -64,26 +63,32 @@ final class PageKPIController extends AbstractController
             }
         }
 
-        // 2. Trier les postes filtrés par ordre croissant
-        usort($posteActifs, function ($posteA, $posteB) {
-            $ordreA = $posteA->getOrdre();
-            if ($ordreA === null) {
-                $ordreA = 0;
-            }
+        $coutsMainOeuvre = [];
+        foreach ($posteActifs as $poste) {
+            $coutsMainOeuvre[$poste->getId()] = 0;
+        }
 
-            $ordreB = $posteB->getOrdre();
-            if ($ordreB === null) {
-                $ordreB = 0;
-            }
+        // 4. Additionner (nbHeures * coutHrMo) par poste sur les chantiers non archivés
+        foreach ($interEmpl as $inter) {
+            $poste = $inter->getPoste();
+            $employe = $inter->getEmploye();
+            $chantierItem = $inter->getChantier();
 
-            if ($ordreA === $ordreB) {
-                return 0;
+            if ($poste !== null && $employe !== null && $chantierItem !== null) {
+                if ($chantierItem->getArchive() === 0) {
+                    $posteId = $poste->getId();
+
+                    if (isset($coutsMainOeuvre[$posteId])) {
+                        $heures = $inter->getNbHeures();
+                        if ($heures === null) {
+                            $heures = 0;
+                        }
+
+                        $coutsMainOeuvre[$posteId] += $heures * $employe->getCoutHrMo();
+                    }
+                }
             }
-            if ($ordreA < $ordreB) {
-                return -1;
-            }
-            return 1;
-        });
+        }
 
         return $this->render('page_kpi/index.html.twig', [
             'postes' => $posteActifs,
@@ -97,6 +102,7 @@ final class PageKPIController extends AbstractController
             'employes' => $emplo,
             // 'prestataires' => $presta,
             'devisPrestations' => $devisPresta,
+            'coutsMainOeuvre' => $coutsMainOeuvre,
         ]);
     }
 }
