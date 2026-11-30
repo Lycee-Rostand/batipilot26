@@ -42,11 +42,18 @@ class Poste
     #[ORM\ManyToOne(inversedBy: 'posteTemp')]
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
+    /**
+     * @var Collection<int, InterPrestataire>
+     */
+    #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'poste')]
+    private Collection $interPrestataires;
+
     public function __construct()
     {
         $this->taches = new ArrayCollection();
         $this->visibilitePostes = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();
+        $this->interPrestataires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -207,6 +214,36 @@ class Poste
     public function setLigneDevisSupplementaire(?LigneDevisSupplementaire $ligneDevisSupplementaire): static
     {
         $this->ligneDevisSupplementaire = $ligneDevisSupplementaire;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterPrestataire>
+     */
+    public function getInterPrestataires(): Collection
+    {
+        return $this->interPrestataires;
+    }
+
+    public function addInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if (!$this->interPrestataires->contains($interPrestataire)) {
+            $this->interPrestataires->add($interPrestataire);
+            $interPrestataire->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if ($this->interPrestataires->removeElement($interPrestataire)) {
+            // set the owning side to null (unless already changed)
+            if ($interPrestataire->getPoste() === $this) {
+                $interPrestataire->setPoste(null);
+            }
+        }
 
         return $this;
     }
