@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\PrestationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -28,6 +30,7 @@ class Prestation
     #[Assert\NotBlank]
     private ?string $description = null;
 
+    // Facultatif : certaines lignes du catalogue n'ont pas de prix (en-têtes "comprenant :", CH...)
     #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     #[Assert\PositiveOrZero]
     private ?string $montantUnitaire = null;
@@ -53,10 +56,22 @@ class Prestation
     #[Assert\NotNull]
     private ?Tva $tva = null;
 
+    // cif11 : Prestation 0,1 — Unite 0,n (facultatif : toutes les prestations n'ont pas d'unité)
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
     #[Assert\NotNull]
     private ?Unite $unite = null;
+
+    /**
+     * @var Collection<int, DevisPrestation>
+     */
+    #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Prestation')]
+    private Collection $devisPrestations;
+
+    public function __construct()
+    {
+        $this->devisPrestations = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -184,5 +199,35 @@ class Prestation
     public function __toString(): string
     {
         return $this->code . ' - ' . mb_strimwidth($this->description ?? '', 0, 60, '…');
+    }
+
+    /**
+     * @return Collection<int, DevisPrestation>
+     */
+    public function getDevisPrestations(): Collection
+    {
+        return $this->devisPrestations;
+    }
+
+    public function addDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if (!$this->devisPrestations->contains($devisPrestation)) {
+            $this->devisPrestations->add($devisPrestation);
+            $devisPrestation->setPrestation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if ($this->devisPrestations->removeElement($devisPrestation)) {
+            // set the owning side to null (unless already changed)
+            if ($devisPrestation->getPrestation() === $this) {
+                $devisPrestation->setPrestation(null);
+            }
+        }
+
+        return $this;
     }
 }
