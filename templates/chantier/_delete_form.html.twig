@@ -1,4 +1,8 @@
-<form method="post" action="{{ path('app_chantier_delete', {'id': chantier.id}) }}" data-bp-confirm="Supprimer ce chantier ?">
+<form method="post"
+      action="{{ path('app_chantier_delete', {'id': chantier.id}) }}"
+      data-bp-confirm="Archiver ce chantier ? Il ne sera plus visible dans la liste active.">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ chantier.id) }}">
-    <button class="m-btn m-btn--danger"><i class="fa-regular fa-trash-can" aria-hidden="true"></i> Supprimer</button>
+    <button type="submit" class="m-btn m-btn--danger">
+        <i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archiver
+    </button>
 </form>

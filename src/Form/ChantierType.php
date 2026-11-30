@@ -17,7 +17,6 @@ class ChantierType extends AbstractType
             ->add('reference')
             ->add('dateDemarrage')
             ->add('dateFinPrevue')
-            ->add('archive')
             ->add('commentaire', null, [
                 'required' => false,
             ])
