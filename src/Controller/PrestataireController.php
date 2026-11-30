@@ -34,9 +34,7 @@ final class PrestataireController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $prestataire = new Prestataire();
-        $form = $this->createForm(PrestataireType::class, $prestataire, [
-            'show_archive' => false,
-        ]);
+        $form = $this->createForm(PrestataireType::class, $prestataire);
 
         if ($form->isSubmitted() && $form->isValid()) {
             $entityManager->persist($prestataire);

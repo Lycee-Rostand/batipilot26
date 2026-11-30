@@ -7,7 +7,6 @@ use App\Entity\Prestataire;
 use App\Repository\PosteRepository;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
-use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
 
@@ -30,23 +29,12 @@ class PrestataireType extends AbstractType
                 },
             ])
         ;
-
-        if ($options['show_archive']) {
-            $builder->add('archive', ChoiceType::class, [
-                'label' => 'Statut',
-                'choices' => [
-                    'Actif' => 0,
-                    'Archivé' => 1,
-                ],
-            ]);
-        }
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Prestataire::class,
-            'show_archive' => true,
         ]);
     }
 }
