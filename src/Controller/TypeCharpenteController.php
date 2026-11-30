@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/type/charpente')]
+#[Route('/typeCharpente')]
 final class TypeCharpenteController extends AbstractController
 {
     #[Route(name: 'app_type_charpente_index', methods: ['GET'])]

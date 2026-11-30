@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\TvaRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -28,6 +30,14 @@ class Tva
 
     #[ORM\Column]
     private ?int $archive = null;
+
+    #[ORM\OneToMany(targetEntity: Prestation::class, mappedBy: 'tva')]
+    private Collection $prestations;
+
+    public function __construct()
+    {
+        $this->prestations = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -90,6 +100,32 @@ class Tva
     public function setArchive(int $archive): static
     {
         $this->archive = $archive;
+
+        return $this;
+    }
+
+    public function getPrestations(): Collection
+    {
+        return $this->prestations;
+    }
+
+    public function addPrestation(Prestation $prestation): static
+    {
+        if (!$this->prestations->contains($prestation)) {
+            $this->prestations->add($prestation);
+            $prestation->setTva($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrestation(Prestation $prestation): static
+    {
+        if ($this->prestations->removeElement($prestation)) {
+            if ($prestation->getTva() === $this) {
+                $prestation->setTva(null);
+            }
+        }
 
         return $this;
     }

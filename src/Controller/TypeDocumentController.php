@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/type/document')]
+#[Route('/typeDocument')]
 final class TypeDocumentController extends AbstractController
 {
     #[Route(name: 'app_type_document_index', methods: ['GET'])]

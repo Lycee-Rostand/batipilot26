@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/devis/document')]
+#[Route('/devisDocument')]
 final class DevisDocumentController extends AbstractController
 {
     #[Route(name: 'app_devis_document_index', methods: ['GET'])]
