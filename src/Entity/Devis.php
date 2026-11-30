@@ -70,8 +70,9 @@ class Devis
     #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Devis')]
     private Collection $devisPrestations;
 
-    #[ORM\Column(type: Types::NUMBER, nullable: true)]
-    private ?Number $montantPrime = null;
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
+    private ?string $montantPrime = null;
+
 
     public function __construct()
     {
@@ -301,12 +302,12 @@ class Devis
         return $this;
     }
 
-    public function getMontantPrime(): ?Number
+    public function getMontantPrime(): ?string
     {
         return $this->montantPrime;
     }
 
-    public function setMontantPrime(?Number $montantPrime): static
+    public function setMontantPrime(?string $montantPrime): static
     {
         $this->montantPrime = $montantPrime;
 
