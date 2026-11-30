@@ -27,7 +27,8 @@ final class ChantierController extends AbstractController
     #[Route('/new', name: 'app_chantier_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
-        $chantier = new Chantier();$form = $this->createForm(ChantierType::class, $chantier);
+        $chantier = new Chantier();
+        $form = $this->createForm(ChantierType::class, $chantier);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -95,6 +96,9 @@ final class ChantierController extends AbstractController
             if (!$this->isCsrfTokenValid('suivi_chantier_' . $chantier->getId(), (string) $request->request->get('_token'))) {
                 throw $this->createAccessDeniedException('Jeton CSRF invalide.');
             }
+
+            $commentaire = trim((string) $request->request->get('commentaire', ''));
+            $chantier->setCommentaire($commentaire !== '' ? $commentaire : null);
 
             $submittedValues = $request->request->all('taches');
 
