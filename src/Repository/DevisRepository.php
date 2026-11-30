@@ -25,6 +25,8 @@ class DevisRepository extends ServiceEntityRepository
             ->innerJoin('d.etatDevis', 'e')
             ->leftJoin('d.maison', 'm')->addSelect('m')
             ->leftJoin('m.client', 'c')->addSelect('c')
+            ->leftJoin('d.devisModifs', 'dm')->addSelect('dm')
+            ->andWhere('d.archive = 0')
             ->andWhere('e.nom = :code')
             ->setParameter('code', $codeEtat)
             ->getQuery()
