@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "aa79e6fcfb874b5c9ef4331b2eb0508c",
+    "content-hash": "a880c6dd29b8f9cb6db9343290fe1af4",
     "packages": [
         {
             "name": "doctrine/annotations",

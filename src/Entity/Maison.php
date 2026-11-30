@@ -7,6 +7,8 @@ use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Component\Validator\Constraints as Assert;
+
 
 #[ORM\Entity(repositoryClass: MaisonRepository::class)]
 class Maison
@@ -120,12 +122,12 @@ class Maison
         return $this;
     }
 
-    public function getAnneeConstruction(): ?\DateTimeInterface
+    public function getAnneeConstruction(): ?int
     {
         return $this->anneeConstruction;
     }
 
-    public function setAnneeConstruction(\DateTimeInterface $anneeConstruction): static
+    public function setAnneeConstruction(int $anneeConstruction): static
     {
         $this->anneeConstruction = $anneeConstruction;
         return $this;
