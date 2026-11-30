@@ -79,14 +79,14 @@ final class PrestataireController extends AbstractController
         return $this->redirectToRoute('app_prestataire_index', [], Response::HTTP_SEE_OTHER);
     }
 
-   #[Route('/{id}/archive', name: 'app_prestataire_archive', methods: ['POST'])]
-    public function archive(Prestataire $prestataire, EntityManagerInterface $em, Request $request): Response
+       #[Route('/{id}/archive', name: 'app_prestataire_archive', methods: ['POST'])]
+    public function archive(Request $request, Prestataire $prestataire, EntityManagerInterface $entityManager): Response
     {
-        if ($this->isCsrfTokenValid('archive' . $prestataire->getId(), $request->getPayload()->getString('_token'))) {
-            $prestataire->setArchive(1);
-            $em->flush();
+        if ($this->isCsrfTokenValid('archive'.$prestataire->getId(), $request->getPayload()->getString('_token'))) {
+            $prestataire->setArchive($prestataire->getArchive() ? 0 : 1);
+            $entityManager->flush();
         }
 
-        return $this->redirectToRoute('app_prestataire_index');
+        return $this->redirectToRoute('app_prestataire_index', [], Response::HTTP_SEE_OTHER);
     }
 }

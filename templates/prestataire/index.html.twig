@@ -31,13 +31,30 @@
                         <td class="bp-table__ref" data-label="Nom">{{ prestataire.nom }}</td>
                         <td data-label="Prénom">{{ prestataire.prenom }}</td>
                         <td data-label="Poste">{{ prestataire.poste ? prestataire.poste.libelle : 'Aucun poste' }}</td>
-                        <td data-label="Archivé">{{ prestataire.archive == 1 ? 'Oui' : 'Non' }}</td>
-                        <td class="is-end">
+                        <td data-label="Archivé">
+                            {% if prestataire.archive %}
+                                <span class="bp-badge">Archivé</span>
+                            {% else %}
+                                <span class="bp-badge bp-badge--success">Actif</span>
+                            {% endif %}
+                        </td>
+                        <td class="is-end" data-label="Actions">
                             <div class="bp-actions">
-                                <a class="bp-link" href="{{ path('app_prestataire_edit', {'id': prestataire.id}) }}">Modifier</a>                   
-                                    <form method="post" action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}" style="display:inline;">
-                                        <button type="submit" class="bp-link">Archiver</button>
-                                    </form>
+                                <a class="bp-link" href="{{ path('app_prestataire_edit', {'id': prestataire.id}) }}">Modifier</a>
+                                <form method="post"
+                                      action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}"
+                                      data-bp-confirm="{{ prestataire.archive ? 'Activer ce prestataire ?' : 'Archiver ce prestataire ?' }}"
+                                      style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ prestataire.id) }}">
+                                    <button type="submit"
+                                            class="bp-link js-archive-trigger"
+                                            data-action-label="{{ prestataire.archive ? 'Activer' : 'Archiver' }}"
+                                            data-action-color="{{ prestataire.archive ? '#16a34a' : '#dc2626' }}"
+                                            style="background:none; border:none; padding:0; cursor:pointer; font:inherit;">
+                                        {{ prestataire.archive ? 'Activer' : 'Archiver' }}
+                                    </button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 {% else %}
