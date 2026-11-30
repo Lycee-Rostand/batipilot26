@@ -14,7 +14,7 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use App\Entity\TypeCharpente;
 use App\Entity\Client;
-
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class MaisonType extends AbstractType
 {
