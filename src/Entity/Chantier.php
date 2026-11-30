@@ -43,10 +43,17 @@ class Chantier
     #[ORM\OneToMany(targetEntity: ChantierPoste::class, mappedBy: 'chantier', orphanRemoval: true)]
     private Collection $chantierPostes;
 
+    /**
+     * @var Collection<int, InterPrestataire>
+     */
+    #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'chantier')]
+    private Collection $interPrestataires;
+
     public function __construct()
     {
         $this->chantierTaches = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();
+        $this->interPrestataires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -168,6 +175,36 @@ class Chantier
             // set the owning side to null (unless already changed)
             if ($chantierPoste->getChantier() === $this) {
                 $chantierPoste->setChantier(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterPrestataire>
+     */
+    public function getInterPrestataires(): Collection
+    {
+        return $this->interPrestataires;
+    }
+
+    public function addInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if (!$this->interPrestataires->contains($interPrestataire)) {
+            $this->interPrestataires->add($interPrestataire);
+            $interPrestataire->setChantier($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if ($this->interPrestataires->removeElement($interPrestataire)) {
+            // set the owning side to null (unless already changed)
+            if ($interPrestataire->getChantier() === $this) {
+                $interPrestataire->setChantier(null);
             }
         }
 

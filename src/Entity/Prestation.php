@@ -59,18 +59,24 @@ class Prestation
     // cif11 : Prestation 0,1 — Unite 0,n (facultatif : toutes les prestations n'ont pas d'unité)
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: true)]
-    #[Assert\NotNull]
     private ?Unite $unite = null;
 
     /**
      * @var Collection<int, DevisPrestation>
      */
-    #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Prestation')]
+    #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'prestation')]
     private Collection $devisPrestations;
+
+    /**
+     * @var Collection<int, LigneDevis>
+     */
+    #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Prestation')]
+    private Collection $ligneDevis;
 
     public function __construct()
     {
         $this->devisPrestations = new ArrayCollection();
+        $this->ligneDevis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -225,6 +231,36 @@ class Prestation
             // set the owning side to null (unless already changed)
             if ($devisPrestation->getPrestation() === $this) {
                 $devisPrestation->setPrestation(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LigneDevis>
+     */
+    public function getLigneDevis(): Collection
+    {
+        return $this->ligneDevis;
+    }
+
+    public function addLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if (!$this->ligneDevis->contains($ligneDevi)) {
+            $this->ligneDevis->add($ligneDevi);
+            $ligneDevi->setPrestation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if ($this->ligneDevis->removeElement($ligneDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($ligneDevi->getPrestation() === $this) {
+                $ligneDevi->setPrestation(null);
             }
         }
 
