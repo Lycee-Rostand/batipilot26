@@ -114,6 +114,11 @@ class Client
         value: '-18 years',
         message: 'Le client doit être majeur (au moins 18 ans).'
     )]
+    //https://symfony.com/doc/current/reference/constraints/GreaterThan.html
+    #[Assert\GreaterThan(
+        value: '-125 years',
+        message: 'Le client est plus agé que 125 ans cela me parait étrange.'
+    )]
     
     private ?\DateTime $dateNaissance1 = null;
 
