@@ -32,20 +32,20 @@
             titre="Brouillons"
             sousTitre="Devis en cours de préparation · version 0"
             :nombre="brouillons|length"
-            :colonnes="['Référence', 'Date', 'Nom et prénom du client', 'Ville', 'Dernière version']"
+            :colonnes="['Référence', 'Date de Creation', 'Nom ', 'Prénom du client', 'Ville', 'Dernière version']"
             messageEmpty="Aucun devis"
             :elements="brouillons"
-            :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom', 'maison.ville']"
+            :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom', 'maison.client.prenom', 'maison.ville', 'lastVersion']"
         />
         <twig:BpSection
             nom="attenteClient"
             titre="En attente client"
             sousTitre="Devis envoyés"
             :nombre="attenteClient|length"
-            :colonnes="['Référence', 'Date', 'Nom et prénom du client', 'Ville', 'Dernière version']"
+            :colonnes="['Référence', 'Date de Validite', 'Nom ', 'Prénom du client', 'Ville', 'Dernière version']"
             messageEmpty="Aucun devis"
             :elements="attenteClient"
-            :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom', 'maison.ville']"
+            :proprietesElement="['refInterne', 'dateValidite', 'maison.client.nom', 'maison.client.prenom', 'maison.ville', 'lastVersion']"
             couleur="info"
         />
         <twig:BpSection
@@ -53,10 +53,10 @@
             titre="Signés"
             sousTitre="Devis acceptés"
             :nombre="signes|length"
-            :colonnes="['Référence', 'Date', 'Nom et prénom du client', 'Ville', 'Dernière version']"
+            :colonnes="['Référence', 'Date de Signature', 'Nom ', 'Prénom du client', 'Ville', 'Dernière version']"
             messageEmpty="Aucun devis"
             :elements="signes"
-            :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom', 'maison.ville']"
+            :proprietesElement="['refInterne', 'dateSignature', 'maison.client.nom', 'maison.client.prenom', 'maison.ville', 'lastVersion']"
             couleur="success"
         />
     </div>
