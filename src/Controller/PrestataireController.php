@@ -18,15 +18,7 @@ final class PrestataireController extends AbstractController
     public function index(PrestataireRepository $prestataireRepository): Response
     {
         return $this->render('prestataire/index.html.twig', [
-            'prestataires' => $prestataireRepository->findNonArchives(),
-        ]);
-    }
-
-    #[Route('/archives', name: 'app_prestataire_archives', methods: ['GET'])]
-    public function archives(PrestataireRepository $prestataireRepository): Response
-    {
-        return $this->render('prestataire/archives.html.twig', [
-            'prestataires' => $prestataireRepository->findArchives(),
+            'prestataires' => $prestataireRepository->findBy([], ['Archive' => 'ASC', 'nom' => 'ASC']),
         ]);
     }
 
