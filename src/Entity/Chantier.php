@@ -28,6 +28,9 @@ class Chantier
     #[ORM\Column]
     private ?int $archive = null;
 
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commentaire = null;
+
     #[ORM\ManyToOne(inversedBy: 'chantiers')]
     private ?StatutChantier $statut = null;
 
@@ -98,6 +101,18 @@ class Chantier
     public function setArchive(int $archive): static
     {
         $this->archive = $archive;
+
+        return $this;
+    }
+
+    public function getCommentaire(): ?string
+    {
+        return $this->commentaire;
+    }
+
+    public function setCommentaire(?string $commentaire): static
+    {
+        $this->commentaire = $commentaire;
 
         return $this;
     }

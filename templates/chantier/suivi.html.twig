@@ -53,6 +53,15 @@
                     {% endif %}
                 </dd>
             </dl>
+
+            <div class="bp-field" style="margin-top: 1rem;">
+                <label for="chantier_commentaire"><strong>Commentaire / remarque de suivi</strong></label>
+                <textarea id="chantier_commentaire"
+                          name="commentaire"
+                          class="m-input"
+                          rows="3"
+                          placeholder="Ex. : Attention accès difficile, code portail...">{{ chantier.commentaire ?? '' }}</textarea>
+            </div>
         </section>
 
         {% if tachesParPoste is empty %}

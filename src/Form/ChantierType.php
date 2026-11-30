@@ -18,6 +18,9 @@ class ChantierType extends AbstractType
             ->add('dateDemarrage')
             ->add('dateFinPrevue')
             ->add('archive')
+            ->add('commentaire', null, [
+                'required' => false,
+            ])
             ->add('statut', EntityType::class, [
                 'class' => StatutChantier::class,
                 'choice_label' => 'nom',
