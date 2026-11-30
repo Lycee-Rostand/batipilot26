@@ -27,10 +27,17 @@ final class PrestataireController extends AbstractController
     {
         $prestataire = new Prestataire();
         $form = $this->createForm(PrestataireType::class, $prestataire);
+        $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            if ($prestataire->getArchive() === null) {
+                $prestataire->setArchive(0);
+            }
+
             $entityManager->persist($prestataire);
             $entityManager->flush();
+
+            $this->addFlash('success', 'Le prestataire a bien été ajouté.');
 
             return $this->redirectToRoute('app_prestataire_index', [], Response::HTTP_SEE_OTHER);
         }
