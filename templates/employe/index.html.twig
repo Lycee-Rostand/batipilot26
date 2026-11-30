@@ -36,7 +36,7 @@
                             {{ employe.prenom ~ ' ' ~ employe.nom }}
                         </td>
                         <td data-label="Coût horaire HT">
-                            {{ employe.coutHrMo|number_format(2, ',', ' ') }} €
+                            {{ employe.coutHrHT|number_format(2, ',', ' ') }} €
                         </td>
                         <td data-label="Type de charpente">
                             {{ employe.TypeCharpente ? employe.TypeCharpente.nom : '-' }}

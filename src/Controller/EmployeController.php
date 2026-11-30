@@ -30,6 +30,7 @@ final class EmployeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $employe->setArchive(0);
             $entityManager->persist($employe);
             $entityManager->flush();
 
@@ -80,7 +81,7 @@ final class EmployeController extends AbstractController
     public function delete(Request $request, Employe $employe, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$employe->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($employe);
+            $employe->setArchive(1);
             $entityManager->flush();
         }
 

@@ -10,7 +10,9 @@
         </div>
         <div class="page-header__actions">
             <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
-            <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
+            {% if employe.archive == 0 %}
+                <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
+            {% endif %}
         </div>
     </div>
 
@@ -18,13 +20,15 @@
         <dl class="bp-dl">
             <dt>Nom</dt><dd>{{ employe.nom ?: '-' }}</dd>
             <dt>Prénom</dt><dd>{{ employe.prenom ?: '-' }}</dd>
-            <dt>Coût horaire main-d'œuvre</dt><dd>{{ employe.coutHrMo is not null ? employe.coutHrMo : '-' }}</dd>
+            <dt>Coût horaire main-d'œuvre hors taxe</dt><dd>{{ employe.coutHrHT is not null ? employe.coutHrHT : '-' }}</dd>
             <dt>Type de charpente</dt><dd>{{ employe.typeCharpente.nom ?? '-' }}</dd>
             <dt>Archivé</dt><dd>{{ employe.archive ? 'Oui' : 'Non' }}</dd>
         </dl>
     </section>
 
     <div class="bp-form-actions">
-        {{ include('employe/_delete_form.html.twig') }}
+        {% if employe.archive == 0 %}
+            {{ include('employe/_delete_form.html.twig') }}
+        {% endif %}
     </div>
 {% endblock %}

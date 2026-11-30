@@ -20,7 +20,7 @@ class Employe
     private ?string $prenom = null;
 
     #[ORM\Column]
-    private ?float $coutHrMo = null;
+    private ?float $coutHrHT = null;
 
     #[ORM\Column]
     private ?int $archive = null;
@@ -58,14 +58,14 @@ class Employe
         return $this;
     }
 
-    public function getCoutHrMo(): ?float
+    public function getCoutHrHT(): ?float
     {
-        return $this->coutHrMo;
+        return $this->coutHrHT;
     }
 
-    public function setCoutHrMo(float $coutHrMo): static
+    public function setCoutHrHT(float $coutHrHT): static
     {
-        $this->coutHrMo = $coutHrMo;
+        $this->coutHrHT = $coutHrHT;
 
         return $this;
     }
