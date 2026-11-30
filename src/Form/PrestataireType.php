@@ -8,6 +8,8 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use App\Repository\PosteRepository;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class PrestataireType extends AbstractType
 {
@@ -19,8 +21,17 @@ class PrestataireType extends AbstractType
             ->add('poste', EntityType::class, [
                 'class' => Poste::class,
                 'choice_label' => 'libelle',
+                'label' => 'Poste',
+                'placeholder' => '-- Choisir un poste --',
+                'required' => false,
             ])
-            ->add('archive')
+            ->add('archive', ChoiceType::class, [
+                'label' => 'Statut',
+                'choices' => [
+                    'Actif' => 0,
+                    'Archivé' => 1,
+                ],
+            ])
         ;
     }
 

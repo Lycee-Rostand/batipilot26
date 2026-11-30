@@ -26,7 +26,7 @@ class Prestataire
     private ?Poste $poste = null;
 
     #[ORM\Column]
-    private ?int $Archive = null;
+    private ?int $Archive = 0;
 
     public function getId(): ?int
     {
