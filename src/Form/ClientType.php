@@ -23,9 +23,9 @@ class ClientType extends AbstractType
                 'class' => Civilite::class,
                 'choice_label' => 'nom_long',
             ])
-            ->add('nom', )
-            ->add('prenom')
-            ->add('lieu_naissance')
+            ->add('nom1', )
+            ->add('prenom1')
+            ->add('lieu_naissance1')
             ->add('telephone1')
             ->add('mail1')
             ->add('dateNaissance1', DateType::class)
