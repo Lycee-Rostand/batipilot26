@@ -33,7 +33,7 @@ class LigneDevisSupplementaire
      * @var Collection<int, Poste>
      */
     #[ORM\OneToMany(targetEntity: Poste::class, mappedBy: 'ligneDevisSupplementaire')]
-    private Collection $posteTemp;
+    private Collection $poste;
 
     /**
      * @var Collection<int, Devis>
@@ -45,7 +45,7 @@ class LigneDevisSupplementaire
 
     public function __construct()
     {
-        $this->posteTemp = new ArrayCollection();
+        $this->poste = new ArrayCollection();
         $this->devis = new ArrayCollection();
     }
 
@@ -105,27 +105,27 @@ class LigneDevisSupplementaire
     /**
      * @return Collection<int, Poste>
      */
-    public function getPosteTemp(): Collection
+    public function getPoste(): Collection
     {
-        return $this->posteTemp;
+        return $this->poste;
     }
 
-    public function addPosteTemp(Poste $posteTemp): static
+    public function addPoste(Poste $poste): static
     {
-        if (!$this->posteTemp->contains($posteTemp)) {
-            $this->posteTemp->add($posteTemp);
-            $posteTemp->setLigneDevisSupplementaire($this);
+        if (!$this->poste->contains($poste)) {
+            $this->poste->add($poste);
+            $poste->setLigneDevisSupplementaire($this);
         }
 
         return $this;
     }
 
-    public function removePosteTemp(Poste $posteTemp): static
+    public function removePoste(Poste $poste): static
     {
-        if ($this->posteTemp->removeElement($posteTemp)) {
+        if ($this->poste->removeElement($poste)) {
             // set the owning side to null (unless already changed)
-            if ($posteTemp->getLigneDevisSupplementaire() === $this) {
-                $posteTemp->setLigneDevisSupplementaire(null);
+            if ($poste->getLigneDevisSupplementaire() === $this) {
+                $poste->setLigneDevisSupplementaire(null);
             }
         }
 
