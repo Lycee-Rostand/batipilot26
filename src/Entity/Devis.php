@@ -3,6 +3,7 @@
 namespace App\Entity;
 
 use App\Repository\DevisRepository;
+use BcMath\Number;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
@@ -61,7 +62,6 @@ class Devis
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?Prime $prime = null;
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     /**
@@ -69,6 +69,9 @@ class Devis
      */
     #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Devis')]
     private Collection $devisPrestations;
+
+    #[ORM\Column(type: Types::NUMBER, nullable: true)]
+    private ?Number $montantPrime = null;
 
     public function __construct()
     {
@@ -215,16 +218,6 @@ class Devis
         return $this;
     }
 
-    public function getPrime(): ?Prime
-    {
-        return $this->prime;
-    }
-
-    public function setPrime(?Prime $prime): static
-    {
-        $this->prime = $prime;
-        return $this;
-    }
     public function getLigneDevisSupplementaire(): ?LigneDevisSupplementaire
     {
         return $this->ligneDevisSupplementaire;
@@ -304,6 +297,18 @@ class Devis
                 $devisPrestation->setDevis(null);
             }
         }
+
+        return $this;
+    }
+
+    public function getMontantPrime(): ?Number
+    {
+        return $this->montantPrime;
+    }
+
+    public function setMontantPrime(?Number $montantPrime): static
+    {
+        $this->montantPrime = $montantPrime;
 
         return $this;
     }
