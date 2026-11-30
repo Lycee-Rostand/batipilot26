@@ -95,6 +95,11 @@ final class PageKPIController extends AbstractController
             $vendusHt[$poste->getId()] = 0;
         }
 
+        $fournituresHt = [];
+        foreach ($posteActifs as $poste) {
+            $fournituresHt[$poste->getId()] = 0;
+        }
+
         // montantVenduHt
         foreach ($chantierPostes as $cp) {
             $poste = $cp->getPoste();
@@ -109,9 +114,18 @@ final class PageKPIController extends AbstractController
                         if ($montant !== null) {
                             $vendusHt[$posteId] += $montant;
                         }
+                        $montantFournitures = $cp->getMontantFournituresHt();
+                        if ($montantFournitures !== null) {
+                            $fournituresHt[$posteId] += $montantFournitures;
+                        }
                     }
                 }
             }
+        }
+
+        foreach ($chantierPostes as $cp) {
+            $poste = $cp->getPoste();
+            $chantierItem = $cp->getChantier();
         }
 
         return $this->render('page_kpi/index.html.twig', [
@@ -128,6 +142,7 @@ final class PageKPIController extends AbstractController
             'devisPrestations' => $devisPresta,
             'coutsMainOeuvre' => $coutsMainOeuvre,
             'vendusHt' => $vendusHt,
+            'fournituresHt' => $fournituresHt,
         ]);
     }
 }
