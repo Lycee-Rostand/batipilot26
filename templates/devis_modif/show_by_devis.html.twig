@@ -1,0 +1,38 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Modifications du devis {{ devis.id }}{% endblock %}
+
+{% block body %}
+    <h1>Modifications du devis: {{ devis.refInterne }}</h1>
+
+    <table class="table">
+        <thead>
+            <tr>
+                <th>Version</th>
+                <th>Date de Modification</th>
+                <th>Objet</th>
+                <th>actions</th>
+            </tr>
+        </thead>
+        <tbody>
+        {% for devis_modif in devis_modifs %}
+            <tr>
+                <td>{{ devis_modif.version }}</td>
+                <td>{{ devis_modif.dateModif ? devis_modif.dateModif|date('d/m/Y') : '' }}</td>
+                <td>{{ devis_modif.objet }}</td>
+                <td>
+                    <a href="{{ path('app_devis_modif_show', {'id': devis_modif.id}) }}">show</a>
+                    <a href="{{ path('app_devis_modif_edit', {'id': devis_modif.id}) }}">edit</a>
+                </td>
+            </tr>
+        {% else %}
+            <tr>
+                <td colspan="4">Aucune modification pour ce devis</td>
+            </tr>
+        {% endfor %}
+        </tbody>
+    </table>
+
+    <a href="{{ path('app_devis_modif_index') }}">Retour à la liste</a>
+    
+{% endblock %}
