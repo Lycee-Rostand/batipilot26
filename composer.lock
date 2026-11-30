@@ -4,7 +4,11 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
     "content-hash": "aa79e6fcfb874b5c9ef4331b2eb0508c",
+=======
+    "content-hash": "b499acd2f6a49dae922847a7ebbc1c5c",
+>>>>>>> 3f1e447b3ec092f816270771844c71038cf036c3
     "packages": [
         {
             "name": "doctrine/collections",
@@ -92,6 +96,7 @@
             ],
             "time": "2026-11-03T10:57:17+00:00",
             "published-time": "2026-11-23T16:16:12+00:00"
+<<<<<<< HEAD
         },
         {
             "name": "doctrine/data-fixtures",
@@ -178,6 +183,8 @@
             ],
             "time": "2026-11-15T20:53:29+00:00",
             "published-time": "2026-11-15T20:54:47+00:00"
+=======
+>>>>>>> 3f1e447b3ec092f816270771844c71038cf036c3
         },
         {
             "name": "doctrine/dbal",
@@ -457,6 +464,7 @@
             ],
             "time": "2026-11-15T14:34:22+00:00",
             "published-time": "2026-11-15T14:35:03+00:00"
+<<<<<<< HEAD
         },
         {
             "name": "doctrine/doctrine-fixtures-bundle",
@@ -544,6 +552,8 @@
             ],
             "time": "2025-12-03T16:05:42+00:00",
             "published-time": "2025-12-03T16:14:01+00:00"
+=======
+>>>>>>> 3f1e447b3ec092f816270771844c71038cf036c3
         },
         {
             "name": "doctrine/doctrine-migrations-bundle",
