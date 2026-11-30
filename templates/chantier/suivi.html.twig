@@ -26,7 +26,7 @@
                 <a href="{{ path('app_chantier_show', {'id': chantier.id}) }}" class="m-btn m-btn--ghost">
                     <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Fiche chantier
                 </a>
-                <button type="submit" class="m-btn m-btn--primary">
+                <button type="submit" class="m-btn m-btn--primary" data-edit-only="">
                     <i class="fa-solid fa-floppy-disk" aria-hidden="true"></i> Enregistrer le suivi
                 </button>
             </div>
@@ -53,14 +53,18 @@
                     {% endif %}
                 </dd>
             </dl>
+        </section>
 
-            <div class="bp-field" style="margin-top: 1rem;">
-                <label for="chantier_commentaire"><strong>Commentaire / remarque de suivi</strong></label>
+        <section class="m-card bp-subcard">
+            <h2 class="bp-subcard__title">Commentaire de suivi</h2>
+            <div class="bp-field bp-field--full">
+                <label for="chantier_commentaire">Remarque / consigne chantier</label>
                 <textarea id="chantier_commentaire"
                           name="commentaire"
-                          class="m-input"
+                          class="form-control"
                           rows="3"
                           placeholder="Ex. : Attention accès difficile, code portail...">{{ chantier.commentaire ?? '' }}</textarea>
+                <span class="bp-help">Enregistré avec le suivi du chantier.</span>
             </div>
         </section>
 
@@ -104,6 +108,7 @@
                                         <input type="hidden" name="taches[{{ ctId }}][bool]" value="0">
                                         <label class="bp-check">
                                             <input type="checkbox"
+                                                   class="form-check-input"
                                                    name="taches[{{ ctId }}][bool]"
                                                    value="1"
                                                    {{ ct.isValBoolean() ? 'checked' : '' }}>
@@ -111,31 +116,31 @@
                                         </label>
                                     {% elseif 'datetime' in formatLower or 'heure' in formatLower %}
                                         <input type="datetime-local"
-                                               class="m-input"
+                                               class="form-control"
                                                name="taches[{{ ctId }}][datetime]"
                                                value="{{ ct.valDateHeure ? ct.valDateHeure|date('Y-m-d\\TH:i') : '' }}">
                                     {% elseif 'date' in formatLower %}
                                         <input type="date"
-                                               class="m-input"
+                                               class="form-control"
                                                name="taches[{{ ctId }}][date]"
                                                value="{{ ct.valDate ? ct.valDate|date('Y-m-d') : '' }}">
                                     {% elseif 'entier' in formatLower or 'int' in formatLower %}
                                         <input type="number"
                                                step="1"
-                                               class="m-input"
+                                               class="form-control"
                                                name="taches[{{ ctId }}][int]"
                                                value="{{ ct.valEntier is not null ? ct.valEntier : '' }}"
                                                placeholder="Entier">
                                     {% elseif 'float' in formatLower or 'décimal' in formatLower or 'decimal' in formatLower or 'montant' in formatLower %}
                                         <input type="number"
                                                step="0.01"
-                                               class="m-input"
+                                               class="form-control"
                                                name="taches[{{ ctId }}][float]"
                                                value="{{ ct.valFloat is not null ? ct.valFloat : '' }}"
                                                placeholder="0.00">
                                     {% else %}
                                         <input type="text"
-                                               class="m-input"
+                                               class="form-control"
                                                name="taches[{{ ctId }}][texte]"
                                                value="{{ ct.valTexte ?? '' }}"
                                                placeholder="Saisir une valeur...">
