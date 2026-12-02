@@ -90,7 +90,7 @@
     if (!form || form.dataset.bpConfirmed) return;
     e.preventDefault();
     const triggerBtn = e.submitter || form.querySelector('[data-action-label]');
-    const label = form.dataset.bpConfirmLabel || (triggerBtn && triggerBtn.dataset.actionLabel) || 'Supprimer';
+    const label = form.dataset.bpConfirmLabel || (triggerBtn && triggerBtn.dataset.actionLabel) || 'Archiver';
     const color = form.dataset.bpConfirmColor || (triggerBtn && triggerBtn.dataset.actionColor) || '';
     confirm({ title: 'Confirmer', message: form.dataset.bpConfirm, confirmLabel: label, danger: true, color: color })
       .then(ok => { if (ok) { form.dataset.bpConfirmed = '1'; form.submit(); } });

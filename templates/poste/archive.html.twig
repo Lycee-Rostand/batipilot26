@@ -1,0 +1,135 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Postes archivés{% endblock %}
+
+{% block stylesheets %}
+    {{ parent() }}
+    <style>
+        .bp-poste-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+            gap: 1.5rem;
+            align-items: start;
+        }
+        .bp-poste-card__head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+        .bp-poste-card__head h2 {
+            margin: 0;
+            font-size: 1.1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+        .bp-inline-form {
+            display: inline;
+        }
+        .bp-link-btn {
+            background: none;
+            border: none;
+            padding: 0;
+            font: inherit;
+            cursor: pointer;
+        }
+    </style>
+{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <h1>Postes archivés</h1>
+            <p class="subtitle">Postes masqués dans les devis et les chantiers.</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_poste_index') }}" class="bp-link bp-link--muted">← Retour aux postes</a>
+        </div>
+    </div>
+
+    <div class="bp-poste-grid">
+
+        <section class="m-card">
+            <div class="bp-poste-card__head">
+                <h2><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier</h2>
+            </div>
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards">
+                    <thead>
+                        <tr>
+                            <th>Libellé</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for poste in postesChantier %}
+                        <tr>
+                            <td class="bp-table__ref" data-label="Libellé">{{ poste.libelle }}</td>
+                            <td class="is-end">
+                                <div class="bp-actions">
+                                    <form class="bp-inline-form"
+                                          method="post"
+                                          action="{{ path('app_poste_unarchive', {'id': poste.id, 'type': 'chantier'}) }}"
+                                          data-bp-confirm="Restaurer ce poste dans les chantiers ?"
+                                          data-bp-confirm-label="Restaurer">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('unarchive' ~ poste.id ~ '_chantier') }}">
+                                        <button type="submit" class="bp-link bp-link-btn">Restaurer</button>
+                                    </form>
+                                    <a class="bp-link" href="{{ path('app_poste_edit', {'id': poste.id}) }}">Modifier</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="bp-table__empty">Aucun poste chantier archivé.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="m-card">
+            <div class="bp-poste-card__head">
+                <h2><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis</h2>
+            </div>
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards">
+                    <thead>
+                        <tr>
+                            <th>Libellé</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for poste in postesDevis %}
+                        <tr>
+                            <td class="bp-table__ref" data-label="Libellé">{{ poste.libelle }}</td>
+                            <td class="is-end">
+                                <div class="bp-actions">
+                                    <form class="bp-inline-form"
+                                          method="post"
+                                          action="{{ path('app_poste_unarchive', {'id': poste.id, 'type': 'devis'}) }}"
+                                          data-bp-confirm="Restaurer ce poste dans les devis ?"
+                                          data-bp-confirm-label="Restaurer">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('unarchive' ~ poste.id ~ '_devis') }}">
+                                        <button type="submit" class="bp-link bp-link-btn">Restaurer</button>
+                                    </form>
+                                    <a class="bp-link" href="{{ path('app_poste_edit', {'id': poste.id}) }}">Modifier</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="2" class="bp-table__empty">Aucun poste devis archivé.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+{% endblock %}
