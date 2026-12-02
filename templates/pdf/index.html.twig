@@ -3,6 +3,62 @@
 <head>
     <meta charset="UTF-8" />
     <title>Devis {{ devis.refInterne }}</title>
+    <style>
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 14px; /* Taille de base des informations */
+            color: #222;
+            margin: 24px;
+        }
+
+        .header {
+            margin-bottom: 18px;
+        }
+
+        .header h1 {
+            font-size: 20px; /* Taille du titre */
+            margin: 0 0 6px 0;
+        }
+
+        .header div {
+            font-size: 13.5px; /* Taille de l'état */
+            color: #555;
+        }
+
+        table {
+            width: 100%;
+            max-width: 800px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 8px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: left;
+            vertical-align: top;
+        }
+
+        th {
+            width: 35%;
+            font-size: 13.5px; /* Taille des libellés */
+            font-weight: 600;
+            color: #444;
+        }
+
+        td {
+            font-size: 14px; /* Taille des valeurs */
+        }
+
+        td ul {
+            margin: 0;
+            padding-left: 18px;
+        }
+
+        td li {
+            font-size: 13.5px; /* Taille des lignes de prestations */
+            margin-bottom: 4px;
+        }
+    </style>
 </head>
 <body>
     <div class="header">
@@ -71,13 +127,13 @@
             <th>Tarif de la structure/charpente : </th>
             <td>{{ devis.tarifStructure.montantHT ?? '-' }}</td>
         </tr>
-         <tr>
+        <tr>
             <th>Préstations éffectués : </th>
             <td>{% if devis.devisPrestations is not empty %}  {#  si il y a bien des préstations  #}
                     <ul>
                         {% for dp in devis.devisPrestations %} {# Parcourt toutes les lignes de prestations liées au devis #}
                             {% if dp.prestation %}{# Vérifie que la prestation associée existe bien #}
-                                <li>{{ dp.prestation.description }}</li>{# Affiche la description de la prestation dans une liste #}
+                                <li>{{ dp.prestation.description }} </li>{# Affiche la description de la prestation dans une liste #}
                             {% endif %}
                         {% endfor %}
                     </ul>
