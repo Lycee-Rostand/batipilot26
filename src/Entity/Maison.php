@@ -8,7 +8,7 @@ use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
-
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
 
 #[ORM\Entity(repositoryClass: MaisonRepository::class)]
 class Maison
@@ -19,44 +19,79 @@ class Maison
     private ?int $id = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La rue est obligatoire.')]
+    #[Assert\Length(max: 100, maxMessage: 'La rue ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $rue = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La ville est obligatoire.')]
+    #[Assert\Length(max: 100, maxMessage: 'La ville ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Regex( 
+        pattern: '/^[\p{L}\s\'-]+$/u', 
+        message: 'La ville ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $ville = null;
 
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
+    #[Assert\NotNull(message: 'Le type de charpente est obligatoire.')]
     private ?TypeCharpente $typeCharpente = null;
 
     #[ORM\Column(length: 5)]
+    #[Assert\NotBlank(message: 'Le code postal est obligatoire.')]
+    #[Assert\Regex(pattern: '/^\d{5}$/', message: 'Le code postal doit contenir 5 chiffres.')]
     private ?string $copos = null;
 
     #[ORM\Column(type: Types::SMALLINT)]
-    #[Assert\Range(min: 1800, max: 2100, notInRangeMessage: "L'année doit être comprise entre {{ min }} et {{ max }}.")]
+    #[Assert\NotBlank(message: "L'année de construction est obligatoire.")]
+    #[Assert\GreaterThanOrEqual(
+        value: 1850,
+        message: "L'année de construction ne peut pas être en dessous de l'an 1850."
+    )]
     private ?int $anneeConstruction = null;
 
     #[ORM\Column(length: 100)]
+    #[Assert\NotBlank(message: 'La section cadastrale est obligatoire.')]
+    #[Assert\Length(max: 100, maxMessage: 'La section cadastrale ne peut pas dépasser {{ limit }} caractères.')]
     private ?string $sectionCadastrale = null;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: 'La superficie de la section cadastrale ne peut pas être négative.')]
+    #[Assert\LessThanOrEqual(
+        value: 10000,
+        message: 'La superficie de la section cadastrale ne peut pas dépasser {{ compared_value }}.'
+    )]
     private ?int $superficieSectionCadastrale = null;
 
     #[ORM\Column(nullable: true)]
     private ?bool $maisonPhenix = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'La distance au dépôt est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'La distance au dépôt ne peut pas être négative.')]
+    #[Assert\LessThanOrEqual(value: 500, message: 'La distance au dépôt ne peut pas dépasser {{ compared_value }} km.')]
     private ?int $distanceDepot = null;
 
     #[ORM\Column(nullable: true)]
+    #[Assert\PositiveOrZero(message: 'Le temps de trajet ne peut pas être négatif.')]
+    #[Assert\LessThanOrEqual(value: 240, message: 'Le temps de trajet ne peut pas dépasser {{ compared_value }} minutes.')]
     private ?int $tempsTrajet = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'La surface habitable est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'La surface habitable ne peut pas être négative.')]
+    #[Assert\LessThanOrEqual(value: 500, message: 'La surface habitable ne peut pas dépasser {{ compared_value }} m².')]
     private ?int $surfaceHabitable = null;
 
     #[ORM\Column]
+    #[Assert\NotBlank(message: 'La surface des combles créée est obligatoire.')]
+    #[Assert\PositiveOrZero(message: 'La surface des combles ne peut pas être négative.')]
+    #[Assert\LessThanOrEqual(value: 500, message: 'La surface des combles ne peut pas dépasser {{ compared_value }} m².')]
     private ?int $surfaceComblesCree = null;
 
     #[ORM\Column(length: 255)]
+    #[Assert\NotBlank(message: 'Les remarques sont obligatoires.')]
+    #[Assert\Length(max: 255, maxMessage: 'Les remarques ne peuvent pas dépasser {{ limit }} caractères.')]
     private ?string $remarques = null;
 
     #[ORM\ManyToOne(inversedBy: 'maisons')]
@@ -74,6 +109,21 @@ class Maison
         $this->devis = new ArrayCollection();
     }
 
+
+    #[Assert\Callback]
+    public function validateAnneeConstruction(ExecutionContextInterface $context): void
+    {
+        if ($this->anneeConstruction === null) {
+            return;
+        }
+
+        if ($this->anneeConstruction > (int) date('Y')) {
+            $context->buildViolation("L'année ne peut pas être une année future.")
+                ->atPath('anneeConstruction')
+                ->addViolation();
+        }
+    }
+
     public function getId(): ?int
     {
         return $this->id;
@@ -84,7 +134,7 @@ class Maison
         return $this->rue;
     }
 
-    public function setRue(string $rue): static
+    public function setRue(?string $rue): static
     {
         $this->rue = $rue;
         return $this;
@@ -95,7 +145,7 @@ class Maison
         return $this->ville;
     }
 
-    public function setVille(string $ville): static
+    public function setVille(?string $ville): static
     {
         $this->ville = $ville;
         return $this;
@@ -117,7 +167,7 @@ class Maison
         return $this->copos;
     }
 
-    public function setCopos(string $copos): static
+    public function setCopos(?string $copos): static
     {
         $this->copos = $copos;
         return $this;
@@ -128,7 +178,7 @@ class Maison
         return $this->anneeConstruction;
     }
 
-    public function setAnneeConstruction(int $anneeConstruction): static
+    public function setAnneeConstruction(?int $anneeConstruction): static
     {
         $this->anneeConstruction = $anneeConstruction;
         return $this;
@@ -139,7 +189,7 @@ class Maison
         return $this->sectionCadastrale;
     }
 
-    public function setSectionCadastrale(string $sectionCadastrale): static
+    public function setSectionCadastrale(?string $sectionCadastrale): static
     {
         $this->sectionCadastrale = $sectionCadastrale;
         return $this;
@@ -172,7 +222,7 @@ class Maison
         return $this->distanceDepot;
     }
 
-    public function setDistanceDepot(int $distanceDepot): static
+    public function setDistanceDepot(?int $distanceDepot): static
     {
         $this->distanceDepot = $distanceDepot;
         return $this;
@@ -194,7 +244,7 @@ class Maison
         return $this->surfaceHabitable;
     }
 
-    public function setSurfaceHabitable(int $surfaceHabitable): static
+    public function setSurfaceHabitable(?int $surfaceHabitable): static
     {
         $this->surfaceHabitable = $surfaceHabitable;
         return $this;
@@ -205,7 +255,7 @@ class Maison
         return $this->surfaceComblesCree;
     }
 
-    public function setSurfaceComblesCree(int $surfaceComblesCree): static
+    public function setSurfaceComblesCree(?int $surfaceComblesCree): static
     {
         $this->surfaceComblesCree = $surfaceComblesCree;
         return $this;
@@ -216,7 +266,7 @@ class Maison
         return $this->remarques;
     }
 
-    public function setRemarques(string $remarques): static
+    public function setRemarques(?string $remarques): static
     {
         $this->remarques = $remarques;
         return $this;
@@ -254,7 +304,6 @@ class Maison
     public function removeDevi(Devis $devi): static
     {
         if ($this->devis->removeElement($devi)) {
-            // set the owning side to null (unless already changed)
             if ($devi->getMaison() === $this) {
                 $devi->setMaison(null);
             }
