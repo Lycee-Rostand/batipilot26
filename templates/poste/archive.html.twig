@@ -2,42 +2,6 @@
 
 {% block title %}Postes archivés{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .bp-poste-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-            gap: 1.5rem;
-            align-items: start;
-        }
-        .bp-poste-card__head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-        }
-        .bp-poste-card__head h2 {
-            margin: 0;
-            font-size: 1.1rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .bp-inline-form {
-            display: inline;
-        }
-        .bp-link-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            font: inherit;
-            cursor: pointer;
-        }
-    </style>
-{% endblock %}
-
 {% block body %}
     <div class="page-header">
         <div>
@@ -51,9 +15,14 @@
 
     <div class="bp-poste-grid">
 
-        <section class="m-card">
+        <section class="m-card bp-collapsible">
             <div class="bp-poste-card__head">
-                <h2><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier</h2>
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
             </div>
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards">
@@ -91,9 +60,14 @@
             </div>
         </section>
 
-        <section class="m-card">
+        <section class="m-card bp-collapsible">
             <div class="bp-poste-card__head">
-                <h2><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis</h2>
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
             </div>
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards">

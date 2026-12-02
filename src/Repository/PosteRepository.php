@@ -32,6 +32,22 @@ class PosteRepository extends ServiceEntityRepository
     /**
      * @return Poste[]
      */
+    public function findArchivesByVisibiliteKeyword(string $keyword): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.visibilitePostes', 'vp')
+            ->innerJoin('vp.visibilite', 'v')
+            ->andWhere('LOWER(v.libelle) LIKE :kw')
+            ->andWhere('vp.archive = 1')
+            ->setParameter('kw', '%' . mb_strtolower($keyword) . '%')
+            ->orderBy('p.libelle', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Poste[]
+     */
     public function findActifsByVisibiliteKeyword(string $keyword): array
     {
         return $this->createQueryBuilder('p')

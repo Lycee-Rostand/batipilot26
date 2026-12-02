@@ -6407,3 +6407,141 @@ body.bp-login .bp-login__register strong {
     line-height: 44px;
   }
 }
+
+/* ----------------------------------------------------------------------------
+   Postes de travaux (liste, glisser-déposer et archives)
+   ---------------------------------------------------------------------------- */
+.bp-poste-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(420px, 100%), 1fr));
+  gap: 1.5rem;
+  align-items: start;
+}
+.bp-poste-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+.bp-poste-card__head h2 {
+  margin: 0;
+  font-size: 1.1rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+.bp-dnd-row {
+  transition: background-color 0.15s ease;
+}
+.bp-dnd-row.is-dragging {
+  opacity: 0.5;
+  background-color: #f1f5f9;
+}
+.bp-dnd-handle {
+  color: #94a3b8;
+  margin-right: 0.5rem;
+  padding: 0.25rem;
+  cursor: grab;
+}
+.bp-dnd-handle:active {
+  cursor: grabbing;
+}
+.bp-dnd-row:hover .bp-dnd-handle {
+  color: #475569;
+}
+.bp-inline-form {
+  display: inline;
+}
+.bp-link-btn {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  cursor: pointer;
+}
+.bp-poste-card__head h2 {
+  min-width: 0;
+}
+.bp-dnd-row .js-poste-order {
+  font-variant-numeric: tabular-nums;
+}
+@media (max-width: 767.98px) {
+  .bp-poste-grid {
+    gap: 1rem;
+  }
+  .bp-poste-card__head {
+    margin-bottom: 0.75rem;
+  }
+  .bp-poste-card__head h2 {
+    font-size: 1rem;
+  }
+  /* Poignée plus grande au doigt, placée à gauche de la carte */
+  body.app .bp-table--cards td[data-label="Ordre"] {
+    justify-content: flex-start;
+  }
+  body.app .bp-table--cards td[data-label="Ordre"]::before {
+    order: 2;
+    margin-left: auto;
+  }
+  body.app .bp-table--cards td[data-label="Ordre"] .js-poste-order {
+    order: 3;
+  }
+  .bp-dnd-handle {
+    padding: 0.5rem 0.75rem 0.5rem 0;
+    margin-right: 0;
+    font-size: 1.1rem;
+    touch-action: none;
+  }
+  body.app .bp-table--cards td.bp-table__ref {
+    font-weight: 600;
+  }
+  .bp-poste-grid .bp-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 0.5rem 1rem;
+  }
+}
+/* Blocs Chantier / Devis repliables sur petit écran */
+.bp-poste-card__toggle {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: default;
+}
+.bp-poste-card__chevron {
+  display: none;
+  margin-left: auto;
+  font-size: 0.85rem;
+  color: #94a3b8;
+  transition: transform 0.2s ease;
+}
+@media (max-width: 767.98px) {
+  .bp-poste-card__head h2 {
+    width: 100%;
+  }
+  .bp-poste-card__toggle {
+    cursor: pointer;
+    min-height: 44px;
+  }
+  .bp-poste-card__chevron {
+    display: inline-block;
+  }
+  .bp-collapsible.is-open .bp-poste-card__chevron {
+    transform: rotate(180deg);
+  }
+  .bp-collapsible:not(.is-open) .bp-poste-card__head {
+    margin-bottom: 0;
+  }
+  .bp-collapsible:not(.is-open) .bp-table-wrap {
+    display: none;
+  }
+}

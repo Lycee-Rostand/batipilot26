@@ -32,8 +32,37 @@ final class PosteController extends AbstractController
     public function archive(PosteRepository $posteRepository): Response
     {
         return $this->render('poste/archive.html.twig', [
-            'poste' => $posteRepository->findByArchive(1),
+            'postesChantier' => $posteRepository->findArchivesByVisibiliteKeyword('chantier'),
+            'postesDevis' => $posteRepository->findArchivesByVisibiliteKeyword('devis'),
         ]);
+    }
+
+    #[Route('/{id}/unarchive/{type}', name: 'app_poste_unarchive', requirements: ['type' => 'chantier|devis'], methods: ['POST'])]
+    public function unarchive(
+        Request $request,
+        Poste $poste,
+        string $type,
+        VisibilitePosteRepository $visibilitePosteRepository,
+        EntityManagerInterface $entityManager
+    ): Response {
+        if ($this->isCsrfTokenValid('unarchive' . $poste->getId() . '_' . $type, $request->getPayload()->getString('_token'))) {
+            $visibilitePostes = $visibilitePosteRepository->createQueryBuilder('vp')
+                ->innerJoin('vp.visibilite', 'v')
+                ->andWhere('vp.poste = :poste')
+                ->andWhere('LOWER(v.libelle) LIKE :kw')
+                ->setParameter('poste', $poste)
+                ->setParameter('kw', '%' . $type . '%')
+                ->getQuery()
+                ->getResult();
+
+            foreach ($visibilitePostes as $vp) {
+                $vp->setArchive(0);
+            }
+
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_poste_archive', [], Response::HTTP_SEE_OTHER);
     }
 
 

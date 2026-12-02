@@ -2,71 +2,6 @@
 
 {% block title %}Postes de travaux{% endblock %}
 
-{% block stylesheets %}
-    {{ parent() }}
-    <style>
-        .bp-poste-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
-            gap: 1.5rem;
-            align-items: start;
-        }
-        .bp-poste-card__head {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 1rem;
-        }
-        .bp-poste-card__head h2 {
-            margin: 0;
-            font-size: 1.1rem;
-            font-weight: 600;
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-        }
-        .bp-dnd-row {
-            transition: background-color 0.15s ease;
-        }
-        .bp-dnd-row.is-dragging {
-            opacity: 0.5;
-            background-color: #f1f5f9;
-        }
-        .bp-dnd-handle {
-            color: #94a3b8;
-            margin-right: 0.5rem;
-            padding: 0.25rem;
-            cursor: grab;
-        }
-        .bp-dnd-handle:active {
-            cursor: grabbing;
-        }
-        .bp-dnd-row:hover .bp-dnd-handle {
-            color: #475569;
-        }
-        .bp-save-status {
-            font-size: 0.85rem;
-            font-weight: 500;
-            color: #16a34a;
-            opacity: 0;
-            transition: opacity 0.2s ease;
-        }
-        .bp-save-status.is-visible {
-            opacity: 1;
-        }
-        .bp-inline-form {
-            display: inline;
-        }
-        .bp-link-btn {
-            background: none;
-            border: none;
-            padding: 0;
-            font: inherit;
-            cursor: pointer;
-        }
-    </style>
-{% endblock %}
-
 {% block body %}
     <div class="page-header">
         <div>
@@ -76,8 +11,8 @@
         <div class="page-header__actions">
             <a href="{{ path('app_poste_new') }}" class="m-btn m-btn--primary">
                 <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un poste
-                <a href="{{ path('app_poste_archive') }}" class="bp-link bp-link--muted">Voir les potes archivés →</a>
             </a>
+            <a href="{{ path('app_poste_archive') }}" class="bp-link bp-link--muted">Voir les postes archivés →</a>
         </div>
     </div>
 
@@ -86,10 +21,14 @@
          data-reorder-url="{{ path('app_poste_reorder') }}"
          data-csrf="{{ csrf_token('poste_reorder') }}">
 
-        <section class="m-card">
+        <section class="m-card bp-collapsible">
             <div class="bp-poste-card__head">
-                <h2><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier</h2>
-                <span class="bp-save-status" data-status-for="chantier">Ordre enregistré</span>
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
             </div>
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards">
@@ -112,7 +51,7 @@
                                 <div class="bp-actions">
                                     <form class="bp-inline-form"
                                           method="post"
-                                          action="{{ path('app_poste_archive', {'id': poste.id, 'type': 'chantier'}) }}"
+                                          action="{{ path('app_poste_archiver', {'id': poste.id, 'type': 'chantier'}) }}"
                                           data-bp-confirm="Archiver ce poste des chantiers ?">
                                         <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ poste.id ~ '_chantier') }}">
                                         <button type="submit" class="bp-link bp-link-btn">Archiver</button>
@@ -131,10 +70,14 @@
             </div>
         </section>
 
-        <section class="m-card">
+        <section class="m-card bp-collapsible">
             <div class="bp-poste-card__head">
-                <h2><i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis</h2>
-                <span class="bp-save-status" data-status-for="devis">Ordre enregistré</span>
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
             </div>
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards">
@@ -157,7 +100,7 @@
                                 <div class="bp-actions">
                                     <form class="bp-inline-form"
                                           method="post"
-                                          action="{{ path('app_poste_archive', {'id': poste.id, 'type': 'devis'}) }}"
+                                          action="{{ path('app_poste_archiver', {'id': poste.id, 'type': 'devis'}) }}"
                                           data-bp-confirm="Archiver ce poste des devis ?">
                                         <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ poste.id ~ '_devis') }}">
                                         <button type="submit" class="bp-link bp-link-btn">Archiver</button>
@@ -207,14 +150,6 @@
                             type: liste.dataset.type,
                             ids: ids
                         })
-                    }).then((response) => {
-                        if (!response.ok || response.redirected) return;
-                        const statusEl = document.querySelector(`[data-status-for="${liste.dataset.type}"]`);
-                        if (statusEl) {
-                            statusEl.classList.add('is-visible');
-                            clearTimeout(statusEl._hideTimer);
-                            statusEl._hideTimer = setTimeout(() => statusEl.classList.remove('is-visible'), 2000);
-                        }
                     });
                 }
             });

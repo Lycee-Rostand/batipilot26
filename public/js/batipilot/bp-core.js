@@ -16,7 +16,7 @@
                                   le gabarit employé)
    Sans JS à écrire :
      <form data-bp-confirm="Message">   confirmation avant l'envoi du formulaire
-     <button data-bp-toggle>             ouvre / ferme la .bp-section parente
+     <button data-bp-toggle>             ouvre / ferme la .bp-section (ou .bp-collapsible) parente
    ============================================================================ */
 (function () {
   'use strict';
@@ -101,7 +101,7 @@
   document.addEventListener('click', e => {
     const btn = e.target.closest('[data-bp-toggle]');
     if (!btn) return;
-    const open = btn.closest('.bp-section').classList.toggle('is-open');
+    const open = btn.closest('.bp-section, .bp-collapsible').classList.toggle('is-open');
     btn.setAttribute('aria-expanded', String(open));
   });
 
