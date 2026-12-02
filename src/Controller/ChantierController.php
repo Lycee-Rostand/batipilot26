@@ -24,7 +24,7 @@ final class ChantierController extends AbstractController
         $statutsActifs = array_filter(
             $statutChantierRepository->findBy([], ['id' => 'ASC']),
             static fn ($statut) => !(bool) $statut->getArchive()
-                && !in_array(mb_strtolower(trim((string) $statut->getNom())), ['archive', 'archives'], true)
+                && in_array(mb_strtolower(trim((string) $statut->getNom())), ['à venir', 'a venir', 'en cours', 'terminé', 'termine'], true)
         );
 
         $archivesCount = $chantierRepository->count(['archive' => 1]);
