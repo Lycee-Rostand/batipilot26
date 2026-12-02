@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Devis {{ devis.refInterne }}</title>
+</head>
+<body>
+    <div class="header">
+        <h1>Devis {{ devis.refInterne }}</h1>
+        <div>
+            État : {{ devis.etat.nom ?? '-' }} ·
+            Dernière version : {{ (devis.devisModifs|last).version}}
+        </div>
+    </div>
+
+    <table>
+        <tr>
+            <th>Référence interne</th>
+            <td>{{ devis.refInterne }}</td>
+        </tr>
+        <tr>
+            <th>Date de création</th>
+            <td>{{ devis.dateCreation ? devis.dateCreation|date('d/m/Y')}}</td>
+        </tr>
+        <tr>
+            <th>Date de validité</th>
+            <td>{{ devis.dateValidite ? devis.dateValidite|date('d/m/Y')}}</td>
+        </tr>
+        <tr>
+            <th>Date de RDV client</th>
+            <td>{{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y')}}</td>
+        </tr>
+        <tr>
+            <th>Date de signature</th>
+            <td>{{ devis.dateSignature ? devis.dateSignature|date('d/m/Y')}}</td>
+        </tr>
+        <tr>
+            <th>ID maison</th>
+            <td>{{ devis.maison.id}}</td>
+        </tr>
+        <tr>
+            <th>Ville du client</th>
+            <td>{{ devis.maison.ville}}</td>
+        </tr>
+        <tr>
+            <th>Nom et prénom du client</th>
+            <td>
+                {% if devis.maison and devis.maison.client %}
+                    {{ devis.maison.client.nom }} {{ devis.maison.client.prenom }}
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+        </tr>
+        <tr>
+            <th>Montant de la prime</th>
+            <td>{{ devis.montantPrime ?? '-' }}</td>
+        </tr>
+    </table>
+</body>
+</html>
