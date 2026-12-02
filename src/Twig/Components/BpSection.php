@@ -16,4 +16,12 @@ final class BpSection
     public string $couleur = "neutral";
     public array $elements;
     public array $proprietesElement = [];
+    public ?string $lastVersionRoute = null;
+
+    public function getStepRouteParams(int $id): array
+    {
+        return [
+            'id' => $id,
+        ];
+    }
 }
