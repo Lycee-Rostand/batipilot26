@@ -6,7 +6,7 @@ use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\Extension\Core\Type\CollectionType;
 use Symfony\Component\Form\FormBuilderInterface;
 
-final class DevisPosteType extends AbstractType
+final class FormPosteType extends AbstractType
 {
     public function buildForm(FormBuilderInterface $builder, array $options): void
     {

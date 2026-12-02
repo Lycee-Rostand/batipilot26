@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}New Devis{% endblock %}
+{% block title %}Nouveau Devis{% endblock %}
 
 {% block title_page %}Nouveau devis{% endblock %}
 {% block subtitle_page %}Création d'un nouveau devis{% endblock %}
@@ -16,25 +16,22 @@
 
 {% block body %}
     <twig:BpWizardStepper
-        :steps="steps|default([])"
-        :currentStep="currentStep|default(1)"
-        :totalSteps="totalSteps|default(12)"
-        :completedSteps="completedSteps|default([])"
-        :entityId="devis.id|default(null)"
-        routeName="app_devis_new_step"
+        :steps="steps"
+        :currentStep="currentStep"
+        :totalSteps="totalSteps"
+        :completedSteps="completedSteps"
+        :entityId="devis.id"
+        routeName="app_devis_form_step"
     />
 
-    {% if stepType == 'final' or form is null %}
-        <twig:BpWizardForm
-            :stepType="stepType"
-            :titre="meta.titre"
-            :sousTitre="meta.sousTitre"
-            :subCard="meta.subCard|default(false)"
-            :subCardTitre="meta.subCardTitre|default(null)"
-            :currentStep="currentStep"
-            :form="null"
-        />
-    {% else %}
-        {{ include('devis/_form.html.twig') }}
-    {% endif %}
+    <twig:BpWizardForm
+        :stepType="stepType"
+        :titre="meta.titre"
+        :sousTitre="meta.sousTitre"
+        :subCard="meta.subCard|default(false)"
+        :subCardTitre="meta.subCardTitre|default(null)"
+        :currentStep="currentStep"
+        :totalStep="totalStep|default(12)"
+        :form="form"
+    />
 {% endblock %}
