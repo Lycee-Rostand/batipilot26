@@ -33,11 +33,29 @@
                     <a href="{{ path('app_produit_edit', {'id': produit.id}) }}">edit</a>
                 </td>
                 <td data-label="Archivé">
-                    {% if prestataire.archive %}
+                    {% if produit.archive %}
                         <span class="bp-badge">Archivé</span>
                     {% else %}
                         <span class="bp-badge bp-badge--success">Actif</span>
                     {% endif %}
+                </td>
+                <td class="is-end" data-label="Actions">
+                    <div class="bp-actions">
+                        <a class="bp-link" href="{{ path('app_produit_edit', {'id': produit.id}) }}">Modifier</a>
+                        <form method="post"
+                              action="{{ path('app_produit_archive', {'id': produit.id}) }}"
+                              data-bp-confirm="{{ produit.archive ? 'Activer ce produit ?' : 'Archiver ce produit ?' }}"
+                              style="display:inline;">
+                            <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ produit.id) }}">
+                            <button type="submit"
+                                    class="bp-link js-archive-trigger"
+                                    data-action-label="{{ produit.archive ? 'Activer' : 'Archiver' }}"
+                                    data-action-color="{{ produit.archive ? '#16a34a' : '#dc2626' }}"
+                                    style="background:none; border:none; padding:0; cursor:pointer; font:inherit;">
+                                {{ produit.archive ? 'Activer' : 'Archiver' }}
+                            </button>
+                        </form>
+                    </div>
                 </td>
             </tr>
         {% else %}
