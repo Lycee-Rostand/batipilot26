@@ -60,66 +60,6 @@ final class PageKPIController extends AbstractController
             $coutsMainOeuvre[$poste->getId()] = 0;
         }
 
-        // Prix main oeuvre par poste
-        foreach ($interEmpl as $inter) {
-            $poste = $inter->getPoste();
-            $employe = $inter->getEmploye();
-            $chantierItem = $inter->getChantier();
-
-            if ($poste !== null && $employe !== null && $chantierItem !== null) {
-                if ($chantierItem->getArchive() === 0) {
-                    $posteId = $poste->getId();
-
-                    if (isset($coutsMainOeuvre[$posteId])) {
-                        $heures = $inter->getNbHeures();
-                        if ($heures === null) {
-                            $heures = 0;
-                        }
-
-                        $coutsMainOeuvre[$posteId] += $heures * $employe->getCoutHrMo();
-                    }
-                }
-            }
-        }
-
-        $vendusHt = [];
-        foreach ($posteActifs as $poste) {
-            $vendusHt[$poste->getId()] = 0;
-        }
-
-        $fournituresHt = [];
-        foreach ($posteActifs as $poste) {
-            $fournituresHt[$poste->getId()] = 0;
-        }
-
-        // montantVenduHt
-        foreach ($chantierPostes as $cp) {
-            $poste = $cp->getPoste();
-            $chantierItem = $cp->getChantier();
-
-            if ($poste !== null && $chantierItem !== null) {
-                if ($chantierItem->getArchive() === 0) {
-                    $posteId = $poste->getId();
-
-                    if (isset($vendusHt[$posteId])) {
-                        $montant = $cp->getMontantVenduHt();
-                        if ($montant !== null) {
-                            $vendusHt[$posteId] += $montant;
-                        }
-                        $montantFournitures = $cp->getMontantFournituresHt();
-                        if ($montantFournitures !== null) {
-                            $fournituresHt[$posteId] += $montantFournitures;
-                        }
-                    }
-                }
-            }
-        }
-
-        foreach ($chantierPostes as $cp) {
-            $poste = $cp->getPoste();
-            $chantierItem = $cp->getChantier();
-        }
-
         return $this->render('page_kpi/index.html.twig', [
             'postes' => $posteActifs,
             'chantierPostes' => $chantierPostes,
@@ -132,9 +72,6 @@ final class PageKPIController extends AbstractController
             'employes' => $emplo,
             // 'prestataires' => $presta,
             'devisPrestations' => $devisPresta,
-            'coutsMainOeuvre' => $coutsMainOeuvre,
-            'vendusHt' => $vendusHt,
-            'fournituresHt' => $fournituresHt,
         ]);
     }
 }
