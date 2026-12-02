@@ -8,8 +8,7 @@
     <div class="header">
         <h1>Devis {{ devis.refInterne }}</h1>
         <div>
-            État : {{ devis.etat.nom ?? '-' }} ·
-            Dernière version : {{ (devis.devisModifs|last).version}}
+            État : {{ devis.etatDevis.nom ?? '-' }} ·
         </div>
     </div>
 
@@ -28,11 +27,11 @@
         </tr>
         <tr>
             <th>Date de RDV client</th>
-            <td>{{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y')}}</td>
+            <td>{{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y'): '-' }}</td>
         </tr>
         <tr>
             <th>Date de signature</th>
-            <td>{{ devis.dateSignature ? devis.dateSignature|date('d/m/Y')}}</td>
+            <td>{{ devis.dateSignature ? devis.dateSignature|date('d/m/Y'): '-' }}</td>
         </tr>
         <tr>
             <th>ID maison</th>
@@ -46,7 +45,7 @@
             <th>Nom et prénom du client</th>
             <td>
                 {% if devis.maison and devis.maison.client %}
-                    {{ devis.maison.client.nom }} {{ devis.maison.client.prenom }}
+                    {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }}
                 {% else %}
                     -
                 {% endif %}
@@ -55,6 +54,22 @@
         <tr>
             <th>Montant de la prime</th>
             <td>{{ devis.montantPrime ?? '-' }}</td>
+        </tr>
+        <tr>
+            <th>Ligne devis supplémentaire</th>
+            <td>{{ devis.ligneDevisSupplementaire.description ?? '-' }}</td>
+        </tr>
+        <tr>
+            <th>Montant du devis supplémentire</th>
+            <td>{{ devis.ligneDevisSupplementaire.montantTVA ?? '-' }}</td>
+        </tr>
+        <tr>
+            <th>type de la charpente : </th>
+            <td>{{ devis.maison.typeCharpente.nom ?? '-' }}</td>
+        </tr>
+        <tr>
+            <th>Tarif de la structure/charpente : </th>
+            <td>{{ devis.tarifStructure.montantHT ?? '-' }}</td>
         </tr>
     </table>
 </body>
