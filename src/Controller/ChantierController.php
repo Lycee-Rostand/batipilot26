@@ -24,6 +24,7 @@ final class ChantierController extends AbstractController
         $statutsActifs = array_filter(
             $statutChantierRepository->findBy([], ['id' => 'ASC']),
             static fn ($statut) => !(bool) $statut->getArchive()
+                && !in_array(mb_strtolower(trim((string) $statut->getNom())), ['archive', 'archives'], true)
         );
 
         $archivesCount = $chantierRepository->count(['archive' => 1]);
@@ -198,7 +199,6 @@ final class ChantierController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
-            $chantier->setArchive(0);
             $entityManager->flush();
 
             return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);

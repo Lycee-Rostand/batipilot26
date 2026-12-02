@@ -28,6 +28,7 @@
                 <form method="post"
                       action="{{ path('app_chantier_restaurer', {'id': chantier.id}) }}"
                       data-bp-confirm="Restaurer ce chantier ?"
+                      data-bp-confirm-label="Restaurer"
                       data-edit-only="">
                     <input type="hidden" name="_token" value="{{ csrf_token('restaurer' ~ chantier.id) }}">
                     <button type="submit" class="m-btn m-btn--primary">
