@@ -27,7 +27,7 @@ class PdfController extends AbstractController
     {
         // Récupère le dernier devis (ou remplacez par find($id) / findOneBy(...))
         //$devis = $this->devisRepository->findOneBy([], ['id' => 'DESC']);
-        $devis = $this->devisRepository->find(3);
+        $devis = $this->devisRepository->find(32);
 
         if (!$devis instanceof Devis) {
             throw $this->createNotFoundException('Aucun devis trouvé.');
@@ -57,7 +57,7 @@ class PdfController extends AbstractController
             sprintf('devis-%s.pdf', $devis->getRefInterne() ?? 'export')
         );
         $response->headers->set('Content-Disposition', $disposition);
-        
+
         return $response;
     }
 }

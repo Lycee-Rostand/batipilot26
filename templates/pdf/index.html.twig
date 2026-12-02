@@ -71,6 +71,21 @@
             <th>Tarif de la structure/charpente : </th>
             <td>{{ devis.tarifStructure.montantHT ?? '-' }}</td>
         </tr>
+         <tr>
+            <th>Préstations éffectués : </th>
+            <td>{% if devis.devisPrestations is not empty %}  {#  si il y a bien des préstations  #}
+                    <ul>
+                        {% for dp in devis.devisPrestations %} {# Parcourt toutes les lignes de prestations liées au devis #}
+                            {% if dp.prestation %}{# Vérifie que la prestation associée existe bien #}
+                                <li>{{ dp.prestation.description }}</li>{# Affiche la description de la prestation dans une liste #}
+                            {% endif %}
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    - {# Affiche un tiret si il n'y a pas de prestation #}
+                {% endif %}
+            </td>
+        </tr>
     </table>
 </body>
 </html>
