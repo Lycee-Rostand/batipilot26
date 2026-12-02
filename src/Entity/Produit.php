@@ -26,6 +26,9 @@ class Produit
     #[ORM\ManyToOne(inversedBy: 'produits')]
     private ?Poste $ProduitPoste = null;
 
+    #[ORM\Column]
+    private ?int $archive = null;
+
     public function getId(): ?int
     {
         return $this->id;
@@ -75,6 +78,18 @@ class Produit
     public function setProduitPoste(?Poste $ProduitPoste): static
     {
         $this->ProduitPoste = $ProduitPoste;
+
+        return $this;
+    }
+
+    public function getArchive(): ?int
+    {
+        return $this->archive;
+    }
+
+    public function setArchive(int $archive): static
+    {
+        $this->archive = $archive;
 
         return $this;
     }
