@@ -7,18 +7,11 @@
         "php": ">=8.2",
         "ext-ctype": "*",
         "ext-iconv": "*",
-<<<<<<< HEAD
-        "doctrine/doctrine-bundle": "^3.4.2",
-        "doctrine/doctrine-fixtures-bundle": "^4.3.1",
-        "doctrine/doctrine-migrations-bundle": "^4.0.1",
-        "doctrine/orm": "^3.8",
-=======
         "doctrine/annotations": "^2.0",
         "doctrine/doctrine-bundle": "^3.3",
         "doctrine/doctrine-fixtures-bundle": "*",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",
->>>>>>> 91b31989363567c8a0e62c8a6a268423aa5c4944
         "symfony/asset": "7.4.*",
         "symfony/asset-mapper": "7.4.*",
         "symfony/console": "7.4.*",
