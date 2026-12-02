@@ -28,8 +28,10 @@
             </section>
             {% endif %}
 
+            {% set photo = 'images/batipilot/poste/'~ tache.posteId.id ~'.svg' %}
+
             <h2 class="bp-section-title" style="margin: 2rem 0 1rem 0; font-size: 1.5rem; font-weight: bold;">
-                <i class="fa-solid fa-layer-group" aria-hidden="true"></i> {{ posteActuel }}
+                <img src="{{ asset(photo) }}" alt="" style="width: 24px; height: 24px; object-fit: contain;"> {{ posteActuel }}
             </h2>
             <section class="m-card">
                 <div class="bp-table-wrap">
