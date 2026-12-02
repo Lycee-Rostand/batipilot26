@@ -9,6 +9,7 @@ use App\Entity\Employe;
 use App\Entity\InterEmploye;
 use App\Entity\InterPrestataire;
 use App\Entity\Poste;
+use App\Entity\Prestataire;
 use App\Entity\StatutChantier;
 use App\Entity\Tache;
 use Doctrine\Bundle\FixturesBundle\Fixture;
@@ -16,7 +17,7 @@ use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
- * Chantiers fictifs (issus des devis signés) avec leurs postes, l'avancement de leurs tâches
+ * Chantiers fictifs (issus des devis signés) avec leurs postes, l'avancement de leurs tâches,
  * les heures des employés et les interventions des prestataires (données d'exemple).
  */
 class ChantierFixtures extends Fixture implements DependentFixtureInterface
@@ -79,13 +80,14 @@ class ChantierFixtures extends Fixture implements DependentFixtureInterface
         [6, 6, 'structure', 40], [2, 6, 'structure', 35], [5, 6, 'platrerie_isolation', 19],
     ];
 
-    /** [chantier, poste, montant HT facturé par le prestataire] */
+    /** [chantier, poste, prestataire, montant HT facturé par le prestataire] */
     private const PRESTATAIRES = [
-        [1, 'platrerie_cloison', 1450.00],
-        [2, 'electricite',       980.00],
-        [3, 'plomberie',         1320.00],
-        [3, 'platrerie_cloison', 1890.00],
-        [5, 'electricite',       1250.00],
+        [1, 'platrerie_cloison',   3, 1450.00],
+        [2, 'electricite',         1, 980.00],
+        [3, 'plomberie',           2, 1320.00],
+        [3, 'platrerie_cloison',   3, 1890.00],
+        [5, 'electricite',         4, 1250.00],
+        [6, 'platrerie_isolation', 7, 760.00],
     ];
 
     public function load(ObjectManager $manager): void
@@ -140,10 +142,11 @@ class ChantierFixtures extends Fixture implements DependentFixtureInterface
             $manager->persist($inter);
         }
 
-        foreach (self::PRESTATAIRES as [$chantier, $poste, $montant]) {
+        foreach (self::PRESTATAIRES as [$chantier, $poste, $prestataire, $montant]) {
             $inter = (new InterPrestataire())
                 ->setChantier($this->getReference('chantier_' . $chantier, Chantier::class))
                 ->setPoste($this->getReference('poste_' . $poste, Poste::class))
+                ->setPrestataire($this->getReference('prestataire_' . $prestataire, Prestataire::class))
                 ->setMontantHT($montant);
 
             $manager->persist($inter);
@@ -154,6 +157,6 @@ class ChantierFixtures extends Fixture implements DependentFixtureInterface
 
     public function getDependencies(): array
     {
-        return [StatutChantierFixtures::class, PosteFixtures::class, TacheFixtures::class, EmployeFixtures::class];
+        return [StatutChantierFixtures::class, PosteFixtures::class, TacheFixtures::class, EmployeFixtures::class, PrestataireFixtures::class];
     }
 }

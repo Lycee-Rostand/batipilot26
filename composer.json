@@ -18,7 +18,11 @@
         "doctrine/doctrine-fixtures-bundle": "*",
         "doctrine/doctrine-migrations-bundle": "^4.0",
         "doctrine/orm": "^3.7",
+<<<<<<< HEAD
+        "symfony/apache-pack": "*",
+=======
 >>>>>>> 91b31989363567c8a0e62c8a6a268423aa5c4944
+>>>>>>> origin/develop
         "symfony/asset": "7.4.*",
         "symfony/console": "7.4.*",
         "symfony/dotenv": "7.4.*",
