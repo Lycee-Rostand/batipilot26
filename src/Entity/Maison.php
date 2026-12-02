@@ -26,6 +26,10 @@ class Maison
     #[ORM\Column(length: 100)]
     #[Assert\NotBlank(message: 'La ville est obligatoire.')]
     #[Assert\Length(max: 100, maxMessage: 'La ville ne peut pas dépasser {{ limit }} caractères.')]
+    #[Assert\Regex( 
+        pattern: '/^[\p{L}\s\'-]+$/u', 
+        message: 'La ville ne peut contenir que des lettres, des espaces, des tirets ou des apostrophes.'
+    )]
     private ?string $ville = null;
 
     #[ORM\ManyToOne]
