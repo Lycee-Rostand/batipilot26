@@ -19,6 +19,7 @@
                 <th>NomLong</th>
                 <th>MontantHT</th>
                 <th>Poste</th>
+                <th>Archive</th>
             </tr>
         </thead>
         <tbody>
@@ -30,6 +31,13 @@
                 <td>
                     <a href="{{ path('app_produit_show', {'id': produit.id}) }}">show</a>
                     <a href="{{ path('app_produit_edit', {'id': produit.id}) }}">edit</a>
+                </td>
+                <td data-label="Archivé">
+                    {% if prestataire.archive %}
+                        <span class="bp-badge">Archivé</span>
+                    {% else %}
+                        <span class="bp-badge bp-badge--success">Actif</span>
+                    {% endif %}
                 </td>
             </tr>
         {% else %}

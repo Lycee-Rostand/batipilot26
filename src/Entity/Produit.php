@@ -27,7 +27,7 @@ class Produit
     private ?Poste $ProduitPoste = null;
 
     #[ORM\Column]
-    private ?int $archive = null;
+    private ?int $archive = 0;
 
     public function getId(): ?int
     {
