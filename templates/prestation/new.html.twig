@@ -1,0 +1,10 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Nouvelle prestation{% endblock %}
+
+{% block body %}
+  <h1 style="margin:0 0 4px;font-size:24px">Nouvelle prestation</h1>
+  <p style="margin:0 0 18px;color:#5f6873">Elle sera ajoutée à la fin de son poste.</p>
+
+  {{ include('prestation/_form.html.twig', {bouton: 'Ajouter la prestation'}) }}
+{% endblock %}
