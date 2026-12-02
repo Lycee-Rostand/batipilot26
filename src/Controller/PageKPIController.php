@@ -48,18 +48,10 @@ final class PageKPIController extends AbstractController
         $devisPresta = $devisPrestationRepository->findAll();
 
         $posteActifs = [];
-        foreach ($visibilitePoste as $vp) {
-            $visibiliteItem = $vp->getVisibilite();
-            $poste = $vp->getPoste();
-
-            if ($visibiliteItem !== null && $poste !== null) {
-                $code = $visibiliteItem->getCode();
-                $archive = $vp->getArchive();
-                $ligneSupp = $poste->getLigneDevisSupplementaire();
-
-                if ($code !== null && str_contains($code, 'c') && $archive === 0 && $ligneSupp !== null) {
-                    $posteActifs[$poste->getId()] = $poste;
-                }
+        
+        foreach ($postes as $poste) {
+            if ($poste->isVisible('C')) {
+                $posteActifs[] = $poste;
             }
         }
 
