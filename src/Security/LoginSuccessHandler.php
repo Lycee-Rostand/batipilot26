@@ -20,9 +20,9 @@ class LoginSuccessHandler implements AuthenticationSuccessHandlerInterface
         $user = $token->getUser();
 
         if ($user instanceof User && ($user->isAdmin() or $user->isResponsable())) {
-            return new RedirectResponse($this->urlGenerator->generate('accueil'));
+            return new RedirectResponse($this->urlGenerator->generate('app_accueil_index'));
         } elseif ($user instanceof User && $user->isEmploye()) {
-            return new RedirectResponse($this->urlGenerator->generate('accueil_employe'));
+            return new RedirectResponse($this->urlGenerator->generate('app_espace_employe_index'));
         }
 
         return new RedirectResponse($this->urlGenerator->generate('app_login'));

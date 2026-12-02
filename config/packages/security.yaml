@@ -44,14 +44,14 @@ security:
     # AJOUTER LES RESTRICTIONS POUR LES PAGES ICI SI PAS MIS ALORS TOUS LES USERS CONNECTES ONT ACCES
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
-        # CAS OU OUBLIE D'AJOUTE ROUTE PATH ICI
-        - { path: ^/, roles: ROLE_USER }
+        # ADMIN (anciennes pages /admin/...)
+        - { path: ^/admin, roles: ROLE_ADMIN }
+        # RESPONSABLE (anciennes pages /responsable/...)
+        - { path: ^/(accueil|devis-liste|chantiers)(/|$), roles: ROLE_RESPONSABLE }
         # EMPLOYE
         - { path: ^/espace-employe, roles: ROLE_EMPLOYE }
-        # RESPONSABLE
-        - { path: ^/responsable, roles: ROLE_RESPONSABLE }
-        # ADMIN
-        - { path: ^/admin, roles: ROLE_ADMIN }
+        # CAS OU OUBLIE D'AJOUTE ROUTE PATH ICI
+        - { path: ^/, roles: ROLE_USER }
 
 when@test:
     security:

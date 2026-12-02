@@ -1,5 +1,5 @@
 <?php
-/*
+
 namespace App\Controller;
 
 use App\Entity\Maison;
@@ -80,4 +80,3 @@ final class MaisonController extends AbstractController
     }
 }
 
-*/
