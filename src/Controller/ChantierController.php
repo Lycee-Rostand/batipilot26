@@ -22,8 +22,8 @@ final class ChantierController extends AbstractController
         ChantierRepository $chantierRepository
     ): Response {
         $statutsActifs = array_filter(
-    $statutChantierRepository->findBy([], ['id' => 'ASC']),
-    static fn ($statut) => !(bool) $statut->getArchive()
+        $statutChantierRepository->findBy([], ['id' => 'ASC']),
+        static fn ($statut) => !(bool) $statut->getArchive()
         && in_array(
             mb_strtolower(trim((string) $statut->getNom())),
             ['à planifier', 'a planifier', 'à venir', 'a venir', 'en cours', 'terminé', 'termine'],
