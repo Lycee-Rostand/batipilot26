@@ -11,7 +11,7 @@ use App\Repository\ChantierRepository;
 use App\Repository\LigneDevisSupplementaireRepository;
 use App\Repository\InterEmployeRepository;
 use App\Repository\EmployeRepository;
-use App\Repository\PrestataireRepository;
+//use App\Repository\PrestataireRepository;
 use App\Repository\DevisPrestationRepository;
 
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -31,7 +31,7 @@ final class PageKPIController extends AbstractController
         LigneDevisSupplementaireRepository $ligneDevisSupplementaireRepository,
         InterEmployeRepository $interEmployeRepository,
         EmployeRepository $employeRepository,
-        PrestataireRepository $prestataireRepository,
+//        PrestataireRepository $prestataireRepository,
         DevisPrestationRepository $devisPrestationRepository,
 
     ): Response {
@@ -44,11 +44,11 @@ final class PageKPIController extends AbstractController
         $ligneDevisSupp = $ligneDevisSupplementaireRepository->findAll();
         $interEmpl = $interEmployeRepository->findAll();
         $emplo = $employeRepository->findAll();
-        $presta = $prestataireRepository->findAll();
+//        $presta = $prestataireRepository->findAll();
         $devisPresta = $devisPrestationRepository->findAll();
 
         return $this->render('page_kpi/index.html.twig', [
-            'controller_name' => 'PageKPIController',
+            'page_kpi' => 'PageKPIController',
             'poste' => $postes,
             'chantier-poste' => $chantierPostes,
             'visibilite-poste' => $visibilitePoste,
@@ -58,7 +58,7 @@ final class PageKPIController extends AbstractController
             'ligne-devis-supplementaire' => $ligneDevisSupp,
             'inter-employe' => $interEmpl,
             'employe' => $emplo,
-            'prestataire' => $presta,
+//            'prestataire' => $presta,
             'devis-prestataire' => $devisPresta,
         ]);
     }
