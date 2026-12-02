@@ -4,11 +4,12 @@ namespace App\DataFixtures;
 
 use App\Entity\Poste;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class PosteFixtures extends Fixture
+class PosteFixtures extends Fixture implements FixtureGroupInterface
 {
-    /** clé de référence => [libellé, taux de TVA] (l'ordre du tableau = l'ordre d'affichage) */
+    /** clé de référence => libellé (l'ordre du tableau = l'ordre d'affichage) */
     private const POSTES = [
         'structure'           => 'Structure',
         'plancher'            => 'Plancher',
@@ -21,6 +22,11 @@ class PosteFixtures extends Fixture
         'plomberie'           => 'Plomberie',
     ];
 
+    public static function getGroups(): array
+    {
+        return ['reference'];
+    }
+
     public function load(ObjectManager $manager): void
     {
         $ordre = 1;
@@ -28,7 +34,6 @@ class PosteFixtures extends Fixture
             $poste = (new Poste())
                 ->setLibelle($libelle)
                 ->setOrdre($ordre++);
-            // visibilite laissée vide en attendant de savoir quelles valeurs mettre
 
             $manager->persist($poste);
             $this->addReference('poste_' . $cle, $poste);

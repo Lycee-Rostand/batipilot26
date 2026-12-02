@@ -4,10 +4,11 @@ namespace App\DataFixtures;
 
 use App\Entity\EtatDevis;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-/** Statuts des devis (PROPOSITION, à valider avec l'équipe). */
-class EtatDevisFixtures extends Fixture
+/** Statuts des devis */
+class EtatDevisFixtures extends Fixture implements FixtureGroupInterface
 {
     /** clé de référence => nom */
     private const VALEURS = [
@@ -15,6 +16,11 @@ class EtatDevisFixtures extends Fixture
         'en_attente' => 'En attente',
         'signe'      => 'Signé',
     ];
+
+    public static function getGroups(): array
+    {
+        return ['reference'];
+    }
 
     public function load(ObjectManager $manager): void
     {
