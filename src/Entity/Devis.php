@@ -61,7 +61,6 @@ class Devis
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
     #[ORM\JoinColumn(nullable: true)]
-    private ?Prime $prime = null;
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     /**
@@ -76,8 +75,6 @@ class Devis
     #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Devis')]
     private Collection $ligneDevis;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
-    private ?string $montantPrime = null;
 
     public function __construct()
     {
@@ -338,18 +335,6 @@ class Devis
         return $this;
     }
 
-    public function getMontantPrime(): ?string
-    {
-        return $this->montantPrime;
-    }
-
-    public function setMontantPrime(?string $montantPrime): static
-    {
-        $this->montantPrime = $montantPrime;
-
-        return $this;
-    }
-    
     public function getLastVersion(): int {
         if ($this->devisModifs->isEmpty()) {
             return 0;

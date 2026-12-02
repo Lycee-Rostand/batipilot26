@@ -41,6 +41,12 @@
                                 <td>
                                     {% if currentVal is not null and currentVal.format is defined %}
                                         {{ currentVal|date('d/m/Y') }}
+                                    {% elseif propriete === 'lastVersion' %}
+                                        {% if lastVersionRoute is not null %}
+                                            <a class="bp-tag" href="{{ path(lastVersionRoute, this.getStepRouteParams(element.id)) }}">V{{ currentVal }}</a>
+                                        {% else %}
+                                            <span class="bp-tag">V{{currentVal}}</span>
+                                        {% endif %}
                                     {% else %}
                                         {{ currentVal ?? '-' }}
                                     {% endif %}
@@ -53,7 +59,13 @@
             </table>
         </div>
         <div class="bp-pagination">
-            <span>{{ messageEmpty }}</span>
+            <span>
+                {% if elements is empty %}
+                    {{ messageEmpty }}
+                {% else %}
+                    {{ nombre }} devis
+                {% endif %}
+            </span>
             <div class="bp-pagination__pages">
                 <button type="button" class="bp-page-btn" data-page="draft" data-to="0" disabled="" aria-label="Page précédente">‹</button>
                 <button type="button" class="bp-page-btn is-current" data-page="draft" data-to="1">1</button>
