@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/design-system')]
+#[Route('/designSystem')]
 final class DesignSystemController extends AbstractController
 {
     #[Route(name: 'app_design_system_index', methods: ['GET'])]

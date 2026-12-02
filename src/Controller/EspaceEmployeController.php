@@ -6,7 +6,7 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/espace-employe')]
+#[Route('/espaceEmploye')]
 final class EspaceEmployeController extends AbstractController
 {
     #[Route(name: 'app_espace_employe_index', methods: ['GET'])]

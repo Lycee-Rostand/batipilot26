@@ -6407,3 +6407,23 @@ body.bp-login .bp-login__register strong {
     line-height: 44px;
   }
 }
+
+/* ----------------------------------------------------------------------------
+   Tâches par poste : titre de chaque poste (icône + libellé)
+   ---------------------------------------------------------------------------- */
+.bp-poste-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 2rem 0 1rem;
+  font-size: 1.25rem;
+  font-weight: 600;
+}
+.bp-poste-title:first-of-type {
+  margin-top: 0;
+}
+.bp-poste-title__icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}

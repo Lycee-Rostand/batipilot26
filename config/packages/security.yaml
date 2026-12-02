@@ -47,9 +47,9 @@ security:
         # ADMIN (anciennes pages /admin/...)
         - { path: ^/admin, roles: ROLE_ADMIN }
         # RESPONSABLE (anciennes pages /responsable/...)
-        - { path: ^/(accueil|devis-liste|chantiers)(/|$), roles: ROLE_RESPONSABLE }
+        - { path: ^/(accueil|devisListe|chantiers)(/|$), roles: ROLE_RESPONSABLE }
         # EMPLOYE
-        - { path: ^/espace-employe, roles: ROLE_EMPLOYE }
+        - { path: ^/espaceEmploye, roles: ROLE_EMPLOYE }
         # CAS OU OUBLIE D'AJOUTE ROUTE PATH ICI
         - { path: ^/, roles: ROLE_USER }
 

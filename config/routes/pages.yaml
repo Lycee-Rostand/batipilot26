@@ -2,17 +2,17 @@
 # À déplacer dans les contrôleurs Devis / Chantier (fait par le groupe).
 
 devis:
-    path: /devis-liste
+    path: /devisListe
     controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
     defaults: { template: responsable/devis/index.html.twig }
 
 devis_edition:
-    path: /devis-liste/edition
+    path: /devisListe/edition
     controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
     defaults: { template: responsable/devis/edition.html.twig }
 
 devis_archives:
-    path: /devis-liste/archives
+    path: /devisListe/archives
     controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
     defaults: { template: responsable/devis/archives.html.twig }
 
