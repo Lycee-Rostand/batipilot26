@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Entity\Devis;
 use App\Entity\EtatDevis;
+use App\Entity\Poste;
 use App\Form\DevisType;
 use App\Repository\DevisRepository;
 use App\Service\WizardStepService;
@@ -43,14 +44,14 @@ final class DevisController extends AbstractController
         $em->persist($devis);
         $em->flush();
 
-        return $this->redirectToRoute('app_devis_new_step', [
+        return $this->redirectToRoute('app_devis_form_step', [
             'id' => $devis->getId(),
             'step' => 1,
         ]);
     }
 
-    #[Route('/nouveau/{id}/etape/{step}', name: 'app_devis_new_step', methods: ['GET', 'POST'])]
-    public function newStep(
+    #[Route('/{id}/etape/{step}', name: 'app_devis_form_step', methods: ['GET', 'POST'])]
+    public function formStep(
         Devis $devis,
         int $step,
         Request $request,
@@ -67,92 +68,71 @@ final class DevisController extends AbstractController
             ? ['validation_groups' => false]
             : ['validation_groups' => ['Default']];
 
-        if ($action === 'cancel')
-            {if ($devis->getId() !== null) {
-                $devisToRemove = $em->getRepository(Devis::class)->find($devis->getId());
-                if ($devisToRemove !== null) {
-                    $em->remove($devisToRemove);
-                    $em->flush();
-                }
-            }
+        $resolved = $wizardStepService->resolve($devis, $step, self::TOTAL_STEPS, $formOptions);
+        $form = $resolved['form'] ?? null;
 
-            return $this->redirectToRoute('app_devis_index');
-        }
-
-        if ($action === 'finish') {
-            $em->flush();
-
-            return $this->redirectToRoute('app_devis_new_step', [
-                'id' => $devis->getId(),
-                'step' => $step,
-            ]);
-        }
-
-        $resolved = $wizardStepService->resolve($devis, $step, self::TOTAL_STEPS,$formOptions);
-        $form = $resolved['form'];
-
+        $targetStep = $request->request->get('target_step', 0);
 
         if ($form !== null) {
             $form->handleRequest($request);
 
             if ($form->isSubmitted()) {
-                if ($action === 'draft') {
-                    $em->flush();
-                    $this->addFlash('success', 'Brouillon enregistré.');
-
-                    return $this->redirectToRoute('app_devis_new_step', [
-                        'id' => $devis->getId(),
-                        'step' => $step,
-                    ]);
-                }
-
                 if ($action === 'prev') {
                     $em->flush();
 
-                    return $this->redirectToRoute('app_devis_new_step', [
+                    return $this->redirectToRoute('app_devis_form_step', [
                         'id' => $devis->getId(),
                         'step' => max(1, $step - 1),
                     ]);
                 }
 
-                if ($form->isValid()) {
-                    $wizardStepService->syncLignesPoste($devis, $form);
+                if ($action === 'draft') {
                     $em->flush();
 
-                    if ($step < self::TOTAL_STEPS) {
-                        if ($step < self::TOTAL_STEPS - 1) {
-                            return $this->redirectToRoute('app_devis_new_step', [
+                    return $this->redirectToRoute('app_devis_index');
+                }
+
+                if ($form->isSubmitted()) {
+                    if ($action === 'goto' && $targetStep >= 1 && $targetStep <= self::TOTAL_STEPS) {
+                        if ($form->isValid()) {
+                            $wizardStepService->syncLignesPoste($devis, $form);
+                            $em->flush();
+
+                            return $this->redirectToRoute('app_devis_form_step', [
                                 'id' => $devis->getId(),
-                                'step' => $step + 1,
+                                'step' => $targetStep,
+                            ]);
+                        }
+                    } elseif ($form->isValid()) {
+                        $wizardStepService->syncLignesPoste($devis, $form);
+                        $em->flush();
+
+                        if ($action === 'next') {
+                            return $this->redirectToRoute('app_devis_form_step', [
+                                'id' => $devis->getId(),
+                                'step' => min(self::TOTAL_STEPS, $step + 1),
                             ]);
                         }
 
-                        $this->addFlash('lastStep', true);
-
-                        return $this->redirectToRoute('app_devis_new_step', [
-                            'id' => $devis->getId(),
-                            'step' => $step + 1,
-                        ]);
+                        if ($action === 'finish') {
+                            return $this->redirectToRoute('app_devis_show', [
+                                'id' => $devis->getId(),
+                            ]);
+                        }
                     }
-
-                    $this->addFlash('success', 'Devis finalisé.');
-
-                    return $this->redirectToRoute('app_devis_show', [
-                        'id' => $devis->getId(),
-                    ]);
                 }
             }
-            }
+        }
 
         return $this->render('devis/new.html.twig', [
             'devis' => $devis,
-            'form' => $form?->createView(),
-            'stepType' => $resolved['type'],
-            'meta' => $resolved['meta'],
-            'currentStep' => $step,
             'totalSteps' => self::TOTAL_STEPS,
-            'steps' => $resolved['steps'] ?? [],
-            'completedSteps' => $resolved['completedSteps'] ?? [],
+            'completedSteps' => [],
+            'stepType' => $resolved['stepType'],
+            'meta' => $resolved['meta'],
+            'form' => $resolved['form']?->createView(),
+            'steps' => $resolved['steps'],
+            'currentStep' => $resolved['currentStep'],
         ]);
     }
 

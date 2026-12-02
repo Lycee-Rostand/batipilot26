@@ -70,11 +70,18 @@ class Devis
     #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Devis')]
     private Collection $devisPrestations;
 
+    /**
+     * @var Collection<int, MontantPosteDevis>
+     */
+    #[ORM\OneToMany(targetEntity: MontantPosteDevis::class, mappedBy: 'devis')]
+    private Collection $montantPosteDevis;
+
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
         $this->devisPrestations = new ArrayCollection();
         $this->devisModifs = new ArrayCollection();
+        $this->montantPosteDevis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -302,6 +309,36 @@ class Devis
             // set the owning side to null (unless already changed)
             if ($devisPrestation->getDevis() === $this) {
                 $devisPrestation->setDevis(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, MontantPosteDevis>
+     */
+    public function getMontantPosteDevis(): Collection
+    {
+        return $this->montantPosteDevis;
+    }
+
+    public function addMontantPosteDevi(MontantPosteDevis $montantPosteDevi): static
+    {
+        if (!$this->montantPosteDevis->contains($montantPosteDevi)) {
+            $this->montantPosteDevis->add($montantPosteDevi);
+            $montantPosteDevi->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMontantPosteDevi(MontantPosteDevis $montantPosteDevi): static
+    {
+        if ($this->montantPosteDevis->removeElement($montantPosteDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($montantPosteDevi->getDevis() === $this) {
+                $montantPosteDevi->setDevis(null);
             }
         }
 

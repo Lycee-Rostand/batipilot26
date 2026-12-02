@@ -9,9 +9,14 @@ use App\Entity\Maison;
 use App\Entity\Poste;
 use App\Form\ClientType;
 use App\Form\Data\PosteStepData;
+use App\Form\Data\RecapTotauxData;
 use App\Form\DevisPosteType;
+use App\Form\FormPosteType;
 use App\Form\MaisonType;
+use App\Form\RecapDevisType;
+use App\Form\RecapTotauxHTType;
 use App\Repository\ClientRepository;
+use App\Repository\MontantPosteDevisRepository;
 use App\Repository\PosteRepository;
 use App\Repository\PrestationRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -28,134 +33,164 @@ final class WizardStepService
         public readonly PrestationRepository $prestationRepository,
         public readonly ClientRepository $clientRepository,
         public readonly EntityManagerInterface $em,
+        public readonly MontantPosteDevisRepository $montantPosteDevisRepository,
     ){}
 
-    private function sessionKey(object $entity): string
+    public function resolve(object $entity, int $currentStep, int $totalStep, array $formOptions = [], bool $forChantier = false): array
     {
-        return sprintf('wizard_devis_%d_client_id', $entity->getId() ?? 0);
-    }
+        $steps = $this->buildSteps($forChantier);
 
-    public function resolve(object $entity, int $step, int $totalStep, array $formOptions = []): array
-    {// Étapes classiques (ex: 1 = Client, 2 = Maison)
-        $postes = $this->posteRepository->findAll();
-
-        if ($step === 1) {
-            $maison = $entity->getMaison();
-            if (!$maison) {
-                $maison = new Maison();
-                $entity->setMaison($maison);
-                $this->em->persist($maison);
-
-                $client = $entity->getMaison()->getClient();
-                if (!$client) {
-                    $client = new Client();
-                    $entity->getMaison()->setClient($client);
-                    $this->em->persist($client);
-                }
+        foreach ($steps as $step) {
+            if ($step['num'] !== $currentStep) {
+                continue;
             }
 
-            $client = $entity->getMaison()->getClient();
+            if ($step['type'] === 'classic' && $step['label'] === 'Maison') {
+                $maison = $entity->getMaison();
+                if ($maison === null) {
+                    $maison = new Maison();
+                    $entity->setMaison($maison);
+                    $this->em->persist($maison);
+                }
 
-            return [
-                'type' => 'classic',
-                'form' => $this->formFactory->create(ClientType::class, $client, $formOptions),
-                'meta' => [
-                    'titre' => 'Informations client',
-                    'sousTitre' => 'Renseignez les coordonnées du ou des clients.',
-                    'subCard' => true,
-                    'subCardTitre' => 'Personne 1',
-                ],
-                'steps' => $this->buildSteps($postes)
-            ];
+                return [
+                    'stepType' => $step['type'],
+                    'form' => $this->formFactory->create(MaisonType::class, $maison, $formOptions),
+                    'meta' => [
+                        'titre' => 'Caractéristiques de la maison',
+                        'sousTitre' => 'Renseignez les informations générales du bâtiment.',
+                        'subCard' => false,
+                        'subCardTitre' => null,
+                    ],
+                    'steps' => $steps,
+                    'currentStep' => $step,
+                ];
+            }
+
+            if ($step['type'] === 'classic' && $step['label'] === 'Client') {
+                $maison = $entity->getMaison();
+                if ($maison === null) {
+                    $maison = new Maison();
+                    $this->em->persist($maison);
+                    $entity->setMaison($maison);
+                    $this->em->persist($entity);
+                }
+
+                $client = $maison->getClient();
+                if ($client === null) {
+                    $client = new Client();
+                    $this->em->persist($client);
+                    $maison->setClient($client);
+                    $this->em->persist($maison);
+                    $entity->getMaison()->setClient($client);
+                    $this->em->persist($entity);
+                }
+
+                return [
+                    'stepType' => $step['type'],
+                    'form' => $this->formFactory->create(ClientType::class, $client, $formOptions),
+                    'meta' => [
+                        'titre' => 'Informations client',
+                        'sousTitre' => 'Renseignez les coordonnées du ou des clients.',
+                        'subCard' => true,
+                        'subCardTitre' => 'Personne 1',
+                    ],
+                    'steps' => $steps,
+                    'currentStep' => $step,
+                ];
+            }
+
+            if ($step['type'] === 'final') {
+                $montants = $this->montantPosteDevisRepository->findBy(['devis' => $entity]);
+                $recapData = new RecapTotauxData($montants);
+
+                return [
+                    'stepType' => $step['type'],
+                    'form' => $this->formFactory->create(RecapTotauxHTType::class, $recapData, $formOptions),
+                    'meta' => [
+                        'titre' => 'Récapitulatif',
+                        'sousTitre' => 'Vérifiez les informations avant validation.',
+                        'subCard' => false,
+                        'subCardTitre' => null,
+                    ],
+                    'steps' => $steps,
+                    'currentStep' => $step,
+                ];
+            }
+
+            if ($step['type'] === 'poste' && isset($step['poste'])) {
+                $lignesDuPoste = $this->getOrInitLignesForPoste($entity, $step['poste']);
+                $posteData = new PosteStepData($lignesDuPoste);
+
+                return [
+                    'stepType' => $step['type'],
+                    'form' => $this->formFactory->create(FormPosteType::class, $posteData, $formOptions),
+                    'meta' => [
+                        'titre' => $step['label'],
+                        'sousTitre' => 'Cochez les prestations à retenir, puis ajustez les quantités et les prix unitaires.',
+                        'subCard' => false,
+                        'subCardTitre' => null,
+                        'poste' => $step['poste'],
+                    ],
+                    'steps' => $steps,
+                    'currentStep' => $step,
+                ];
+            }
         }
 
-        if ($step === 2) {
-            $maison = $entity->getMaison();
-
-            return [
-                'type' => 'classic',
-                'form' => $this->formFactory->create(MaisonType::class, $maison, $formOptions),
-                'meta' => [
-                    'titre' => 'Caractéristiques de la maison',
-                    'sousTitre' => 'Renseignez les informations générales du bâtiment.',
-                    'subCard' => false,
-                    'subCardTitre' => null,
-                ],
-                'steps' => $this->buildSteps($postes)
-            ];
-        }
-
-        if ($step === $totalStep) {
-            return [
-                'type' => 'final',
-                'form' => null,
-                'meta' => [
-                    'titre' => 'Récapitulatif du devis',
-                    'sousTitre' => 'Montants calculés par poste, sans TVA ni TTC.',
-                    'subCard' => false,
-                    'subCardTitre' => null,
-                ],
-                'steps' => $this->buildSteps($postes)
-            ];
-        }
-
-        $poste = $this->findPosteForStep($step);
-
-        $lignesDuPoste = $this->getOrInitLignesForPoste($entity, $poste);
-        $posteData = new PosteStepData($lignesDuPoste);
-
-        return [
-            'type' => 'poste',
-            'form' => $this->formFactory->create(DevisPosteType::class, $posteData, $formOptions),
-            'meta' => [
-                'titre' => $poste->getLibelle(),
-                'sousTitre' => 'Cochez les prestations à retenir, puis ajustez les quantités et les prix unitaires.',
-                'subCard' => false,
-                'subCardTitre' => null,
-                'poste' => $poste,
-            ],
-            'steps' => $this->buildSteps($postes)
-        ];
-    }
-
-    private function findPosteForStep(int $step): ?Poste
-    {
-        return $this->posteRepository->findOneBy(['ordre' => $step - 2]);
+        return [];
     }
 
     /**
-     * @param list<Poste> $postes
-     * @return list<array{step: int, label: string}>
+     * @return list<array{num: int, label: string, type: string, poste?: Poste}>
      */
-    public function buildSteps(array $postes = []): array
+    public function buildSteps(bool $forChantier = false): array
     {
-        $steps = [
-            ['step' => 1, 'label' => 'Client'],
-            ['step' => 2, 'label' => 'Maison'],
-        ];
+        $steps = [];
 
-        $stepNumber = 3;
+        if ($forChantier) {
+            $postes = $this->posteRepository->findByVisibilityCode('c');
+            if (empty($postes)) {
+                throw new \LogicException('Aucun poste trouvé');
+            }
+            $stepNumber = 1;
+        } else {
+            $postes = $this->posteRepository->findByVisibilityCode('d');
+            if (empty($postes)) {
+                throw new \LogicException('Aucun poste trouvé');
+            }
+            $steps[] = [
+                'num' => 1,
+                'label' => 'Maison',
+                'type' => 'classic',
+            ];
+            $steps[] = [
+                'num' => 2,
+                'label' => 'Client',
+                'type' => 'classic',
+            ];
+            $stepNumber = 3;
+        }
+
         foreach ($postes as $poste) {
             $steps[] = [
-                'step' => $stepNumber,
-                // Adaptez getNom() selon la propriété de PosteTemp (ex. getLibelle() ou getNomPoste())
+                'num' => $stepNumber,
                 'label' => $poste->getLibelle() ?? sprintf('Étape %d', $stepNumber),
+                'type' => 'poste',
+                'poste' => $poste,
             ];
             $stepNumber++;
         }
 
-        // Étape finale (ex. étape 12)
         $steps[] = [
-            'step' => $stepNumber,
+            'num' => $stepNumber,
             'label' => 'Récapitulatif',
+            'type' => 'final',
         ];
 
         return $steps;
     }
 
-    /**
-     * @return DevisPrestation[]
-     */
     private function getOrInitLignesForPoste(object $entity, object $poste): array
     {
         $prestations = $this->prestationRepository->findBy(['poste' => $poste], ['ordre' => 'ASC']);

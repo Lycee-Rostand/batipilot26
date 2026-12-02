@@ -13,6 +13,6 @@ final class BpWizardForm
     public ?string $sousTitre;
     public bool $subCard = false;
     public ?string $subCardTitre;
-    public int $currentStep = 1;
+    public array $currentStep = [];
     public ?FormView $form;
 }

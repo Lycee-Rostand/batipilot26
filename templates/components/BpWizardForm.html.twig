@@ -1,20 +1,18 @@
-{% if stepType|default('') == 'final' or form|default(null) is null %}
-    <form method="post" class="bp-form-card">
-{% else %}
-    {{ form_start(form, {
-        'attr': {
-            'class': 'bp-form-card',
-            'id': 'wizard-form',
-            'novalidate': 'novalidate'
-        }
-    }) }}
-{% endif %}
-<div id="step-content">
-    <h2 class="bp-form-card__title">{{ titre }}</h2>
+{{ form_start(form, {
+    'attr': {
+        'class': 'bp-form-card',
+        'id': 'wizard-form',
+        'novalidate': 'novalidate'
+    }
+}) }}
+    <div id="step-content">
+        <h2 class="bp-form-card__title">{{ titre }}</h2>
 
-    {% if sousTitre is defined and sousTitre is not empty %}
-        <p class="bp-form-card__intro">{{ sousTitre }}</p>
-    {% endif %}
+        {% if sousTitre is defined and sousTitre is not empty %}
+            <p class="bp-form-card__intro">{{ sousTitre }}</p>
+        {% endif %}
+    </div>
+
     {% if stepType == 'poste' %}
         <div class="bp-task-list">
             {% for ligneForm in form.lignes %}
@@ -48,13 +46,27 @@
     {% elseif stepType == 'final' %}
         <div class="bp-subcard">
             <h3 class="bp-subcard__title">Client</h3>
-        </div>
-        <div class="bp-subcard">
-            <h3 class="bp-subcard__title">Maison</h3>
+
         </div>
         <div class="bp-subcard bp-subcard--soft mb-0">
-            <h3 class="bp-subcard__title">Totaux par poste</h3>
-            <div class="bp-total-row bp-total-row--grand"><strong>Total général</strong><strong>0,00 €</strong></div>
+            <h3 class="bp-subcard__title mb-2">Totaux par poste</h3>
+            {% set totalGeneralHT = 0 %}
+
+            {% for montantForm in form.montants %}
+                {% set montantEntity = montantForm.vars.data %}
+                {% set valeurHT = (montantEntity.montantCalculeHT|default(0)) + 0 %}
+                {% set totalGeneralHT = totalGeneralHT + valeurHT %}
+
+                <div class="bp-total-row">
+                    <span>{{ montantEntity.poste.libelle|default('Poste') }}</span>
+                    <strong>{{ form_widget(montantForm.montantCalculeHT) }}&nbsp;€</strong>
+                </div>
+            {% endfor %}
+
+            <div class="bp-total-row bp-total-row--grand">
+                <strong>Total général</strong>
+                <strong>{{ totalGeneralHT|number_format(2, ',', ' ') }}&nbsp;€</strong>
+            </div>
         </div>
     {% else %}
         {% if subCard %}
@@ -66,60 +78,54 @@
                 {{ form_widget(form) }}
             </div>
         {% else %}
-            <div class="bp-form-grid">
-                {{ form_widget(form) }}
-            </div>
+            {{ form_widget(form) }}
         {% endif %}
     {% endif %}
-</div>
 
-<div class="bp-form-actions">
-    <div class="bp-form-actions__left"><button
-            type="submit"
-            name="action"
-            value="prev"
-            class="m-btn m-btn--ghost"
-            id="prev-step"
-            {{ (currentStep|default(1)) <= 1 ? 'disabled' : '' }}
-        >
-            <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Précédent
-        </button>
-        <button
-            type="submit"
-            name="action"
-            value="cancel"
-            class="m-btn m-btn--danger"
-            id="cancel-form"
-            formnovalidate
-        >
-            <i class="fa-solid fa-xmark"></i>
-            Annuler
-        </button>
-    </div>
+    <div class="bp-form-actions">
+        <div class="bp-form-actions__left">
+            <button
+                type="submit"
+                name="action"
+                value="prev"
+                class="m-btn m-btn--ghost"
+                id="prev-step"
+                {{ (currentStep|default(1)) <= 1 ? 'disabled' : '' }}
+            >
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Précédent
+            </button>
+            <button
+                type="submit"
+                name="action"
+                value="cancel"
+                class="m-btn m-btn--danger"
+                id="cancel-form"
+                formnovalidate
+            >
+                <i class="fa-solid fa-xmark"></i>
+                Annuler
+            </button>
+        </div>
 
-    <div class="bp-form-actions__right">
-        <button type="submit" name="action" value="draft" class="m-btn m-btn--ghost" id="save-draft">
-            <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Enregistrer le brouillon
-        </button>
-        <button
-            type="submit"
-            name="action"
-            value="{{ (currentStep|default(1) == totalStep|default(12) ? 'finish' : 'next')  }}"
-            class="m-btn m-btn--primary"
-            id="next-step"
-        >
-            {% if currentStep|default(1) == totalStep|default(12) %}
-                <i class="fa-solid fa-check"></i>
-            {% endif %}
-            {{ (currentStep|default(1) == totalStep|default(12) ? 'Finaliser' : 'Suivant')  }}
-            {% if currentStep|default(1) < totalStep|default(12) %}
-                <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
-            {% endif %}
-        </button>
+        <div class="bp-form-actions__right">
+            <button type="submit" name="action" value="draft" class="m-btn m-btn--ghost" id="save-draft">
+                <i class="fa-regular fa-floppy-disk" aria-hidden="true"></i> Enregistrer le brouillon
+            </button>
+            <button
+                type="submit"
+                name="action"
+                value="{{ (stepType == 'final' ? 'finish' : 'next')  }}"
+                class="m-btn m-btn--primary"
+                id="next-step"
+            >
+                {% if stepType == 'final' %}
+                    <i class="fa-solid fa-check"></i>
+                {% endif %}
+                {{ (stepType == 'final' ? 'Finaliser' : 'Suivant')  }}
+                {% if stepType != 'final' %}
+                    <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                {% endif %}
+            </button>
+        </div>
     </div>
-</div>
-{% if stepType|default('') == 'final' or form|default(null) is null %}
-    </form>
-{% else %}
-    {{ form_end(form) }}
-{% endif %}
+{{ form_end(form) }}

@@ -7,6 +7,7 @@
 
 // IMPORT COMPONENTS
 import './components/bp-sections.js';
+import './components/bp-wizard-stepper.js'
 
 
 console.log('ASSET MAPPER FONCTIONNE !!!!');

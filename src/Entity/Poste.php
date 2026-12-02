@@ -42,11 +42,18 @@ class Poste
     #[ORM\ManyToOne(inversedBy: 'posteTemp')]
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
+    /**
+     * @var Collection<int, MontantPosteDevis>
+     */
+    #[ORM\OneToMany(targetEntity: MontantPosteDevis::class, mappedBy: 'poste')]
+    private Collection $montantPosteDevis;
+
     public function __construct()
     {
         $this->taches = new ArrayCollection();
         $this->visibilitePostes = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();
+        $this->montantPosteDevis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -207,6 +214,36 @@ class Poste
     public function setLigneDevisSupplementaire(?LigneDevisSupplementaire $ligneDevisSupplementaire): static
     {
         $this->ligneDevisSupplementaire = $ligneDevisSupplementaire;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, MontantPosteDevis>
+     */
+    public function getMontantPosteDevis(): Collection
+    {
+        return $this->montantPosteDevis;
+    }
+
+    public function addMontantPosteDevi(MontantPosteDevis $montantPosteDevi): static
+    {
+        if (!$this->montantPosteDevis->contains($montantPosteDevi)) {
+            $this->montantPosteDevis->add($montantPosteDevi);
+            $montantPosteDevi->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removeMontantPosteDevi(MontantPosteDevis $montantPosteDevi): static
+    {
+        if ($this->montantPosteDevis->removeElement($montantPosteDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($montantPosteDevi->getPoste() === $this) {
+                $montantPosteDevi->setPoste(null);
+            }
+        }
 
         return $this;
     }

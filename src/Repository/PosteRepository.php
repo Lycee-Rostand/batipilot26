@@ -16,6 +16,22 @@ class PosteRepository extends ServiceEntityRepository
         parent::__construct($registry, Poste::class);
     }
 
+    /**
+     * @param string $code
+     * @return list<Poste>
+     */
+    public function findByVisibilityCode(string $code): array
+    {
+        return $this->createQueryBuilder('p')
+            ->leftJoin('p.visibilitePostes', 'vp')
+            ->leftJoin('vp.visibilite', 'v')
+            ->where('v.code = :code')
+            ->setParameter('code', $code)
+            ->getQuery()
+            ->getResult()
+        ;
+    }
+
 //    /**
 //     * @return Poste[] Returns an array of Poste objects
 //     */

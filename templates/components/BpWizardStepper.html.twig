@@ -1,16 +1,9 @@
-{% set total = this.resolvedSteps|length %}
-{% set progressPct = total > 0 ? ((currentStep / total) * 100) : 0 %}
-{% set activeItem = null %}
-{% for item in this.resolvedSteps %}
-    {% if item.step == currentStep %}
-        {% set activeItem = item %}
-    {% endif %}
-{% endfor %}
+{% set progressPct = (currentStep.num / totalSteps) * 100 %}
 
-<div class="bp-stepper" id="bp-stepper">
+<div class="bp-stepper" id="bp-stepper" data-current-step="{{ currentStep.num }}">
     <div class="bp-stepper__head">
-        <strong id="step-heading">{{ activeItem ? activeItem.label : ('Étape ' ~ currentStep) }}</strong>
-        <span class="bp-stepper__count" id="step-count">Étape {{ currentStep }} sur {{ total }}</span>
+        <strong id="step-heading">{{ 'Étape ' ~ currentStep.num }}</strong>
+        <span class="bp-stepper__count" id="step-count">Étape {{ currentStep.num }} sur {{ totalSteps }}</span>
     </div>
 
     <div class="bp-progress">
@@ -18,21 +11,20 @@
     </div>
 
     <nav class="bp-steps" id="step-chips" aria-label="Étapes de l'assistant">
-        {% for item in this.resolvedSteps %}
-            {% set stepNum = item.step %}
-            {% set isCurrent = stepNum == currentStep %}
-            {% set isDone = this.isCompleted(stepNum) %}
-            {% set canNavigate = routeName is not empty and entityId is not null and (isDone or stepNum <= currentStep) %}
+        {% for step in steps %}
+            {% set isCurrent = step.num == currentStep.num %}
+            {% set isDone = step.num < currentStep.num %}
+            {% set canNavigate = routeName is not empty and entityId is not null and not isCurrent %}
 
             {% if canNavigate %}
-                <a
-                    href="{{ path(routeName, this.getStepRouteParams(stepNum)) }}"
-                    class="bp-step {{ isCurrent ? 'is-active' : '' }} {{ isDone ? 'is-done' : '' }}"
-                    {{ isCurrent ? 'aria-current="step"' : '' }}
+                <button
+                    type="button"
+                    class="bp-step {{ isDone ? 'is-done' : '' }}"
+                    data-target-step="{{ step.num }}"
                 >
-                    <span class="bp-step__num">{{ stepNum }}.</span>
-                    <span>{{ item.label }}</span>
-                </a>
+                    <span class="bp-step__num">{{ step.num }}.</span>
+                    <span>{{ step.label }}</span>
+                </button>
             {% else %}
                 <button
                     type="button"
@@ -40,8 +32,8 @@
                     {{ isCurrent ? 'aria-current="step"' : '' }}
                     disabled
                 >
-                    <span class="bp-step__num">{{ stepNum }}.</span>
-                    <span>{{ item.label }}</span>
+                    <span class="bp-step__num">{{ step.num }}.</span>
+                    <span>{{ step.label }}</span>
                 </button>
             {% endif %}
         {% endfor %}
