@@ -39,7 +39,7 @@ class MaisonFixtures extends Fixture implements DependentFixtureInterface
                 ->setRue($rue)
                 ->setVille($ville)
                 ->setCopos($copos)
-                ->setAnneeConstruction(new \DateTime($annee . '-01-01'))
+                ->setAnneeConstruction($annee)
                 ->setTypeCharpente($this->getReference('type_charpente_' . $charpente, TypeCharpente::class))
                 ->setSectionCadastrale($section)
                 ->setSuperficieSectionCadastrale($superficie)
