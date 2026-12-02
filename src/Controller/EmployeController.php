@@ -18,7 +18,7 @@ final class EmployeController extends AbstractController
     public function index(EmployeRepository $employeRepository): Response
     {
         return $this->render('employe/index.html.twig', [
-            'employes' => $employeRepository->findAll(),
+            'employes' => $employeRepository->findBy(['archive' => false]),
         ]);
     }
 
@@ -30,6 +30,7 @@ final class EmployeController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $employe->setArchive(0);
             $entityManager->persist($employe);
             $entityManager->flush();
 
@@ -39,6 +40,14 @@ final class EmployeController extends AbstractController
         return $this->render('employe/new.html.twig', [
             'employe' => $employe,
             'form' => $form,
+        ]);
+    }
+
+    #[Route('/archived', name: 'app_employe_archived', methods: ['GET'])]
+    public function archived(EmployeRepository $employeRepository): Response
+    {
+        return $this->render('employe/archived.html.twig', [
+            'employes' => $employeRepository->findBy(['archive' => true]),
         ]);
     }
 
@@ -72,7 +81,7 @@ final class EmployeController extends AbstractController
     public function delete(Request $request, Employe $employe, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$employe->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($employe);
+            $employe->setArchive(1);
             $entityManager->flush();
         }
 

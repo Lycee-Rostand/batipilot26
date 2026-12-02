@@ -1,19 +1,66 @@
 {{ form_start(form, {attr: {class: 'bp-form-card', novalidate: 'novalidate'}}) }}
     <div class="bp-form-grid">
-        {{ form_row(form.nom, {label: 'Nom'}) }}
-        {{ form_row(form.prenom, {label: 'Prénom'}) }}
-        {{ form_row(form.lieu_naissance, {label: 'Lieu de naissance'}) }}
+        {{ form_row(form.civilite1, {label: 'Civilité'}) }}
+        {{ form_row(form.nom1, {label: 'Nom'}) }}
+        {{ form_row(form.prenom1, {label: 'Prénom'}) }}
+        {{ form_row(form.lieu_naissance1, {label: 'Lieu de naissance'}) }}
         {{ form_row(form.dateNaissance1, {label: 'Date de naissance'}) }}
         {{ form_row(form.telephone1, {label: 'Téléphone'}) }}
         {{ form_row(form.mail1, {label: 'Mail'}) }}
+    </div>
+
+    <!-- Permet de connaitre létat du client 2 actif ou non donc si on conserve les données lors de la modification envoit etc -->
+    {% set hasClient2Data =
+        form.civilite2.vars.data is not empty or
+        form.nom2.vars.data is not empty or
+        form.prenom2.vars.data is not empty or
+        not form.civilite2.vars.valid or
+        not form.nom2.vars.valid or
+        not form.prenom2.vars.valid
+    %}
+
+    <label>
+        <input type="checkbox" id="toggle-client2" {{ hasClient2Data ? 'checked' : '' }}> 2e client
+    </label>
+
+    <div class="bp-form-grid" id="client2-fields">
+        {{ form_row(form.civilite2, {label: 'Civilité (2e client)'}) }}
         {{ form_row(form.nom2, {label: 'Nom (2e client)'}) }}
         {{ form_row(form.prenom2, {label: 'Prénom (2e client)'}) }}
     </div>
+
     {{ form_rest(form) }}
+
     <div class="bp-form-actions">
         <a href="{{ path('app_client_index') }}" class="m-btn m-btn--ghost">Annuler</a>
         <div class="bp-form-actions__right">
             <button class="m-btn m-btn--primary"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_label|default('Enregistrer') }}</button>
         </div>
     </div>
+
+    <script>
+    const check = document.getElementById('toggle-client2');
+    const champs = [
+        document.getElementById('{{ form.civilite2.vars.id }}'),
+        document.getElementById('{{ form.nom2.vars.id }}'),
+        document.getElementById('{{ form.prenom2.vars.id }}'),
+    ];
+
+    function majChamps({ clearOnUncheck = false } = {}) { // au chargement de la page syncronise létéat des champs donc actif ou non
+        champs.forEach((champ) => {
+            if (!champ) return;
+            champ.disabled = !check.checked; 
+            if (!check.checked && clearOnUncheck) { // vide le champ si la case est décoché donc pas d'info
+                champ.value = '';
+            }
+        });
+    }
+
+    // Au chargement : applique l'état sans effacer les valeurs saisies
+    majChamps({ clearOnUncheck: false });
+
+    // Au clic utilisateur : active/désactive et efface uniquement si décoché
+    //attend le change et utilise clearOnUncheck: true pour conserver les infos si la case est coché 
+    check.addEventListener('change', () => majChamps({ clearOnUncheck: true }));
+    </script>
 {{ form_end(form) }}

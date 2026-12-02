@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
-#[Route('/inter/employe')]
+#[Route('/interEmploye')]
 final class InterEmployeController extends AbstractController
 {
     #[Route(name: 'app_inter_employe_index', methods: ['GET'])]

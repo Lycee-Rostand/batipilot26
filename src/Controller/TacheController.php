@@ -18,7 +18,16 @@ final class TacheController extends AbstractController
     public function index(TacheRepository $tacheRepository): Response
     {
         return $this->render('tache/index.html.twig', [
-            'taches' => $tacheRepository->findAll(),
+            'taches' => $tacheRepository->findBy(['archive' => 0], ['PosteId' => 'ASC']),
+        ]);
+    }
+
+    
+     #[Route('/archive', name: 'app_tache_archive', methods: ['GET'])]
+    public function archive(TacheRepository $tacheRepository): Response
+    {
+        return $this->render('tache/archive.html.twig', [
+            'taches' => $tacheRepository->findBy(['archive' => 1], ['PosteId' => 'ASC']),
         ]);
     }
 

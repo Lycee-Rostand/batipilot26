@@ -9,7 +9,10 @@
             <h1>Modifier l'employé</h1>
         </div>
         <div class="page-header__actions">
+        <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+        {% if employe.archive == 0 %}
             {{ include('employe/_delete_form.html.twig') }}
+        {% endif %}
         </div>
     </div>
 

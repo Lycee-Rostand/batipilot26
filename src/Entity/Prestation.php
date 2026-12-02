@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\PrestationRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 use Symfony\Component\Validator\Constraints as Assert;
@@ -28,8 +30,8 @@ class Prestation
     #[Assert\NotBlank]
     private ?string $description = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
-    #[Assert\NotBlank]
+    // Facultatif : certaines lignes du catalogue n'ont pas de prix (en-têtes "comprenant :", CH...)
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2, nullable: true)]
     #[Assert\PositiveOrZero]
     private ?string $montantUnitaire = null;
 
@@ -44,23 +46,37 @@ class Prestation
     #[ORM\Column]
     private bool $archive = false;
 
-    // cif13 : Prestation 1,1 — Poste 0,n
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
     private ?Poste $poste = null;
 
-    // ataux : Prestation 1,1 — Tva 0,n
-    #[ORM\ManyToOne]
+    #[ORM\ManyToOne(inversedBy: 'prestations')]
     #[ORM\JoinColumn(nullable: false)]
     #[Assert\NotNull]
     private ?Tva $tva = null;
 
-    // cif11 : Prestation 1,1 — Unite 0,n
-    #[ORM\ManyToOne]
-    #[ORM\JoinColumn(nullable: false)]
-    #[Assert\NotNull]
+    #[ORM\ManyToOne(inversedBy: 'prestations')]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Unite $unite = null;
+
+    /**
+     * @var Collection<int, DevisPrestation>
+     */
+    #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'prestation')]
+    private Collection $devisPrestations;
+
+    /**
+     * @var Collection<int, LigneDevis>
+     */
+    #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Prestation')]
+    private Collection $ligneDevis;
+
+    public function __construct()
+    {
+        $this->devisPrestations = new ArrayCollection();
+        $this->ligneDevis = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -105,7 +121,7 @@ class Prestation
         return $this->montantUnitaire;
     }
 
-    public function setMontantUnitaire(string $montantUnitaire): static
+    public function setMontantUnitaire(?string $montantUnitaire): static
     {
         $this->montantUnitaire = $montantUnitaire;
         return $this;
@@ -188,5 +204,65 @@ class Prestation
     public function __toString(): string
     {
         return $this->code . ' - ' . mb_strimwidth($this->description ?? '', 0, 60, '…');
+    }
+
+    /**
+     * @return Collection<int, DevisPrestation>
+     */
+    public function getDevisPrestations(): Collection
+    {
+        return $this->devisPrestations;
+    }
+
+    public function addDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if (!$this->devisPrestations->contains($devisPrestation)) {
+            $this->devisPrestations->add($devisPrestation);
+            $devisPrestation->setPrestation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if ($this->devisPrestations->removeElement($devisPrestation)) {
+            // set the owning side to null (unless already changed)
+            if ($devisPrestation->getPrestation() === $this) {
+                $devisPrestation->setPrestation(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LigneDevis>
+     */
+    public function getLigneDevis(): Collection
+    {
+        return $this->ligneDevis;
+    }
+
+    public function addLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if (!$this->ligneDevis->contains($ligneDevi)) {
+            $this->ligneDevis->add($ligneDevi);
+            $ligneDevi->setPrestation($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if ($this->ligneDevis->removeElement($ligneDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($ligneDevi->getPrestation() === $this) {
+                $ligneDevi->setPrestation(null);
+            }
+        }
+
+        return $this;
     }
 }

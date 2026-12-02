@@ -5,7 +5,6 @@ namespace App\Entity;
 use App\Repository\PosteRepository;
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
-use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: PosteRepository::class)]
@@ -19,14 +18,8 @@ class Poste
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $libelle = null;
 
-    #[ORM\Column(type: Types::FLOAT, nullable: true)]
-    private ?float $tva = null;
-
     #[ORM\Column(nullable: true)]
     private ?int $ordre = null;
-
-    #[ORM\Column(nullable: true)]
-    private ?int $archive = null;
 
     /**
      * @var Collection<int, Tache>
@@ -34,13 +27,33 @@ class Poste
     #[ORM\OneToMany(targetEntity: Tache::class, mappedBy: 'PosteId')]
     private Collection $taches;
 
-    #[ORM\Column(length: 3, nullable: true)]
-    private ?string $visibilite = null;
+    /**
+     * @var Collection<int, VisibilitePoste>
+     */
+    #[ORM\OneToMany(targetEntity: VisibilitePoste::class, mappedBy: 'poste')]
+    private Collection $visibilitePostes;
+
+    /**
+     * @var Collection<int, ChantierPoste>
+     */
+    #[ORM\OneToMany(targetEntity: ChantierPoste::class, mappedBy: 'poste')]
+    private Collection $chantierPostes;
+
+    #[ORM\ManyToOne(inversedBy: 'poste')]
+    private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
+
+    /**
+     * @var Collection<int, InterPrestataire>
+     */
+    #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'poste')]
+    private Collection $interPrestataires;
 
     public function __construct()
     {
         $this->taches = new ArrayCollection();
+        $this->visibilitePostes = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();
+        $this->interPrestataires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -67,18 +80,6 @@ class Poste
         return $this;
     }
 
-    public function getTva(): ?float
-    {
-        return $this->tva;
-    }
-
-    public function setTva(?float $tva): static
-    {
-        $this->tva = $tva;
-
-        return $this;
-    }
-
     public function getOrdre(): ?int
     {
         return $this->ordre;
@@ -87,18 +88,6 @@ class Poste
     public function setOrdre(?int $ordre): static
     {
         $this->ordre = $ordre;
-
-        return $this;
-    }
-
-    public function isArchive(): ?bool
-    {
-        return $this->archive;
-    }
-
-    public function setArchive(?bool $archive): static
-    {
-        $this->archive = $archive;
 
         return $this;
     }
@@ -133,17 +122,129 @@ class Poste
         return $this;
     }
 
-    public function getVisibilite(): ?string
+    /**
+     * @return Collection<int, VisibilitePoste>
+     */
+    public function getVisibilitePostes(): Collection
     {
-        return $this->visibilite;
+        return $this->visibilitePostes;
     }
 
-    public function setVisibilite(?string $visibilite): static
+    public function addVisibilitePoste(VisibilitePoste $visibilitePoste): static
     {
-        $this->visibilite = $visibilite;
+        if (!$this->visibilitePostes->contains($visibilitePoste)) {
+            $this->visibilitePostes->add($visibilitePoste);
+            $visibilitePoste->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removeVisibilitePoste(VisibilitePoste $visibilitePoste): static
+    {
+        if ($this->visibilitePostes->removeElement($visibilitePoste)) {
+            // set the owning side to null (unless already changed)
+            if ($visibilitePoste->getPoste() === $this) {
+                $visibilitePoste->setPoste(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ChantierPoste>
+     */
+    public function getChantierPostes(): Collection
+    {
+        return $this->chantierPostes;
+    }
+
+    public function addChantierPoste(ChantierPoste $chantierPoste): static
+    {
+        if (!$this->chantierPostes->contains($chantierPoste)) {
+            $this->chantierPostes->add($chantierPoste);
+            $chantierPoste->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removeChantierPoste(ChantierPoste $chantierPoste): static
+    {
+        if ($this->chantierPostes->removeElement($chantierPoste)) {
+            // set the owning side to null (unless already changed)
+            if ($chantierPoste->getPoste() === $this) {
+                $chantierPoste->setPoste(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function isVisible(string $code): bool
+    {
+        $normalizedCode = strtoupper(trim($code));
+        if ($normalizedCode === '') {
+            return false;
+        }
+
+        foreach ($this->visibilitePostes as $visibilitePoste) {
+            $visibilite = $visibilitePoste->getVisibilite();
+            if ($visibilite === null) {
+                continue;
+            }
+
+            if (
+                strtoupper(trim((string) $visibilite->getCode())) === $normalizedCode
+                && (int) $visibilitePoste->getArchive() === 0
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public function getLigneDevisSupplementaire(): ?LigneDevisSupplementaire
+    {
+        return $this->ligneDevisSupplementaire;
+    }
+
+    public function setLigneDevisSupplementaire(?LigneDevisSupplementaire $ligneDevisSupplementaire): static
+    {
+        $this->ligneDevisSupplementaire = $ligneDevisSupplementaire;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterPrestataire>
+     */
+    public function getInterPrestataires(): Collection
+    {
+        return $this->interPrestataires;
+    }
+
+    public function addInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if (!$this->interPrestataires->contains($interPrestataire)) {
+            $this->interPrestataires->add($interPrestataire);
+            $interPrestataire->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if ($this->interPrestataires->removeElement($interPrestataire)) {
+            // set the owning side to null (unless already changed)
+            if ($interPrestataire->getPoste() === $this) {
+                $interPrestataire->setPoste(null);
+            }
+        }
 
         return $this;
     }
 }
-
-

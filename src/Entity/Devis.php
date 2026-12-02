@@ -45,9 +45,45 @@ class Devis
     #[ORM\JoinColumn(nullable: false)]
     private ?TarifStructure $tarifStructure = null;
 
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?Maison $maison = null;
+
+    /**
+     * @var Collection<int, DevisModif>
+     */
+    #[ORM\OneToMany(targetEntity: DevisModif::class, mappedBy: 'devis')]
+    #[ORM\OrderBy(['version' => 'ASC'])]
+    private Collection $devisModifs;
+
+    #[ORM\Column]
+    private ?int $archive = null;
+
+    #[ORM\ManyToOne(inversedBy: 'devis')]
+    #[ORM\JoinColumn(nullable: false)]
+    private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
+
+    /**
+     * @var Collection<int, DevisPrestation>
+     */
+    #[ORM\OneToMany(targetEntity: DevisPrestation::class, mappedBy: 'Devis')]
+    private Collection $devisPrestations;
+
+    /**
+     * @var Collection<int, LigneDevis>
+     */
+    #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Devis')]
+    private Collection $ligneDevis;
+
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
+    private ?string $montantPrime = null;
+
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
+        $this->devisPrestations = new ArrayCollection();
+        $this->devisModifs = new ArrayCollection();
+        $this->ligneDevis = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -172,6 +208,143 @@ class Devis
     public function setTarifStructure(?TarifStructure $tarifStructure): static
     {
         $this->tarifStructure = $tarifStructure;
+
+        return $this;
+    }
+
+    public function getMaison(): ?Maison
+    {
+        return $this->maison;
+    }
+
+    public function setMaison(?Maison $maison): static
+    {
+        $this->maison = $maison;
+
+        return $this;
+    }
+
+    public function getLigneDevisSupplementaire(): ?LigneDevisSupplementaire
+    {
+        return $this->ligneDevisSupplementaire;
+    }
+
+    public function setLigneDevisSupplementaire(?LigneDevisSupplementaire $ligneDevisSupplementaire): static
+    {
+        $this->ligneDevisSupplementaire = $ligneDevisSupplementaire;
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DevisModif>
+     */
+    public function getDevisModifs(): Collection
+    {
+        return $this->devisModifs;
+    }
+
+    public function addDevisModif(DevisModif $devisModif): static
+    {
+        if (!$this->devisModifs->contains($devisModif)) {
+            $this->devisModifs->add($devisModif);
+            $devisModif->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisModif(DevisModif $devisModif): static
+    {
+        if ($this->devisModifs->removeElement($devisModif)) {
+            // set the owning side to null (unless already changed)
+            if ($devisModif->getDevis() === $this) {
+                $devisModif->setDevis(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getArchive(): ?int
+    {
+        return $this->archive;
+    }
+
+    public function setArchive(int $archive): static
+    {
+        $this->archive = $archive;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, DevisPrestation>
+     */
+    public function getDevisPrestations(): Collection
+    {
+        return $this->devisPrestations;
+    }
+
+    public function addDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if (!$this->devisPrestations->contains($devisPrestation)) {
+            $this->devisPrestations->add($devisPrestation);
+            $devisPrestation->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisPrestation(DevisPrestation $devisPrestation): static
+    {
+        if ($this->devisPrestations->removeElement($devisPrestation)) {
+            // set the owning side to null (unless already changed)
+            if ($devisPrestation->getDevis() === $this) {
+                $devisPrestation->setDevis(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, LigneDevis>
+     */
+    public function getLigneDevis(): Collection
+    {
+        return $this->ligneDevis;
+    }
+
+    public function addLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if (!$this->ligneDevis->contains($ligneDevi)) {
+            $this->ligneDevis->add($ligneDevi);
+            $ligneDevi->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLigneDevi(LigneDevis $ligneDevi): static
+    {
+        if ($this->ligneDevis->removeElement($ligneDevi)) {
+            // set the owning side to null (unless already changed)
+            if ($ligneDevi->getDevis() === $this) {
+                $ligneDevi->setDevis(null);
+            }
+        }
+
+        return $this;
+    }
+
+    public function getMontantPrime(): ?string
+    {
+        return $this->montantPrime;
+    }
+
+    public function setMontantPrime(?string $montantPrime): static
+    {
+        $this->montantPrime = $montantPrime;
 
         return $this;
     }
