@@ -18,7 +18,7 @@ final class StatutChantierController extends AbstractController
     public function index(StatutChantierRepository $statutChantierRepository): Response
     {
         return $this->render('statut_chantier/index.html.twig', [
-            'statut_chantiers' => $statutChantierRepository->findAll(),
+            'statut_chantiers' => $statutChantierRepository->findBy([], ['archive' => 'ASC', 'nom' => 'ASC']),
         ]);
     }
 
@@ -26,6 +26,7 @@ final class StatutChantierController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $statutChantier = new StatutChantier();
+        $statutChantier->setArchive(0);
         $form = $this->createForm(StatutChantierType::class, $statutChantier);
         $form->handleRequest($request);
 
@@ -73,6 +74,17 @@ final class StatutChantierController extends AbstractController
     {
         if ($this->isCsrfTokenValid('delete'.$statutChantier->getId(), $request->getPayload()->getString('_token'))) {
             $entityManager->remove($statutChantier);
+            $entityManager->flush();
+        }
+
+        return $this->redirectToRoute('app_statut_chantier_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id}/archive', name: 'app_statut_chantier_archive', methods: ['POST'])]
+    public function archive(Request $request, StatutChantier $statutChantier, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('archive'.$statutChantier->getId(), $request->getPayload()->getString('_token'))) {
+            $statutChantier->setArchive($statutChantier->getArchive() ? 0 : 1);
             $entityManager->flush();
         }
 

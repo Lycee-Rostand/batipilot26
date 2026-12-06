@@ -17,14 +17,14 @@ class InterPrestataire
     private ?float $montantHT = null;
 
     #[ORM\ManyToOne(inversedBy: 'interPrestataires')]
-    private ?chantier $chantier = null;
+    private ?Chantier $chantier = null;
 
     #[ORM\ManyToOne(inversedBy: 'interPrestataires')]
     private ?Poste $poste = null;
 
     #[ORM\ManyToOne(inversedBy: 'interPrestataires')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?prestataire $prestataire = null;
+    private ?Prestataire $prestataire = null;
 
     public function getId(): ?int
     {
@@ -43,12 +43,12 @@ class InterPrestataire
         return $this;
     }
 
-    public function getChantier(): ?chantier
+    public function getChantier(): ?Chantier
     {
         return $this->chantier;
     }
 
-    public function setChantier(?chantier $chantier): static
+    public function setChantier(?Chantier $chantier): static
     {
         $this->chantier = $chantier;
 
@@ -67,12 +67,12 @@ class InterPrestataire
         return $this;
     }
 
-    public function getPrestataire(): ?prestataire
+    public function getPrestataire(): ?Prestataire
     {
         return $this->prestataire;
     }
 
-    public function setPrestataire(?prestataire $prestataire): static
+    public function setPrestataire(?Prestataire $prestataire): static
     {
         $this->prestataire = $prestataire;
 
