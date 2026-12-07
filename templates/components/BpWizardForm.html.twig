@@ -59,7 +59,7 @@
 
                 <div class="bp-total-row">
                     <span>{{ montantEntity.poste.libelle|default('Poste') }}</span>
-                    <strong>{{ form_widget(montantForm.montantCalculeHT) }}&nbsp;€</strong>
+                    <strong>{{ montantEntity.montantCalculeHT }} €</strong>
                 </div>
             {% endfor %}
 
