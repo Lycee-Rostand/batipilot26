@@ -63,6 +63,7 @@ final class PageKPIController extends AbstractController
             $coutsMainOeuvre[$poste->getId()] = 0;   
         }
 
+        // calcul Main d'oeuvre (prestataire + employe)
         foreach ($interEmpl as $inter){
             $posteId = $inter->getPoste()->getId();
 
