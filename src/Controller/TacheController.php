@@ -62,7 +62,9 @@ final class TacheController extends AbstractController
     #[Route('/{id}/edit', name: 'app_tache_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Tache $tache, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(Tache1Type::class, $tache);
+        $form = $this->createForm(Tache1Type::class, $tache, [
+            'show_archive' => true,
+        ]);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
