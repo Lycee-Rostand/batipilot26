@@ -18,10 +18,13 @@ final class ProduitController extends AbstractController
     #[Route(name: 'app_produit_index', methods: ['GET'])]
     public function index(ProduitRepository $produitRepository): Response
     {
-        return $this->render('produit/index.html.twig', [
-            'produits' => $produitRepository->findAll(),
-        ]);
-    }
+    return $this->render('produit/index.html.twig', [
+        'produits' => $produitRepository->findBy(
+            [],
+            ['archive' => 'ASC', 'nomLong' => 'ASC']
+        ),
+    ]);
+}
 
     #[Route('/new', name: 'app_produit_new', methods: ['GET', 'POST'])]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
