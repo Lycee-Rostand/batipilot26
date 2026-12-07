@@ -986,7 +986,7 @@ body.app .main-content {
 }
 
 body.app .main-content > .section__content--p30 {
-  padding: 28px 28px 60px;
+  padding: 28px 28px;
 }
 
 /* Responsive tweaks */
@@ -2731,7 +2731,7 @@ body.app form label:not(.form-check-label):not(.au-checkbox):not(.btn) {
   font-size: 13px;
   font-weight: 500;
   color: var(--m-text);
-  margin: 0 0 6px;
+  margin: 25px 0 -6px;
   display: inline-block;
 }
 
@@ -4812,11 +4812,9 @@ body.app .bp-field .invalid-feedback {
 body.app .bp-form-actions {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
+  justify-content: end;
   gap: 10px;
   margin-top: 24px;
-  padding-top: 18px;
-  border-top: 1px solid var(--m-divider);
 }
 
 body.app .bp-form-actions__right {
