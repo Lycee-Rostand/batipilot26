@@ -10,7 +10,12 @@
             <p class="subtitle">Employés qui ne sont plus actifs.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour aux employés</a>
+            <a class="m-btn m-btn--ghost" href="/employe">← Retour aux employés actifs</a>
+        <style>
+        body.app {
+            --m-bg: rgb(255, 255, 208);
+        }
+        </style>
         </div>
     </div>
 
