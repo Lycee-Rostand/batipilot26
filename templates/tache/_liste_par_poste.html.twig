@@ -11,7 +11,7 @@
         {% endif %}
 
         <h2 class="bp-poste-title">
-            {% if tache.posteId %}<img src="{{ asset('images/batipilot/poste/' ~ tache.posteId.id ~ '.svg') }}" alt="" class="bp-poste-title__icon">{% endif %}
+            {% if tache.posteId %}<img src="{{ asset('images/batipilot/poste/' ~ tache.posteId.libelle ~ '.svg') }}" alt="" class="bp-poste-title__icon">{% endif %}
             {{ posteActuel }}
         </h2>
         <section class="m-card">
