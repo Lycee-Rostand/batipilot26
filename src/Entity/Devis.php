@@ -363,7 +363,7 @@ class Devis
 
         return $this;
     }
-}
+
 
     public function getLastVersion(): int {
         if ($this->devisModifs->isEmpty()) {
