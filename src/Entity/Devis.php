@@ -19,7 +19,7 @@ class Devis
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateCreation = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
+    #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateValidite = null;
 
     #[ORM\Column(length: 15)]
@@ -42,11 +42,11 @@ class Devis
     private ?EtatDevis $etatDevis = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: false)]
     private ?TarifStructure $tarifStructure = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: false)]
     private ?Maison $maison = null;
 
     /**
@@ -60,7 +60,7 @@ class Devis
     private ?int $archive = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: true)]
+    #[ORM\JoinColumn(nullable: false)]
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     /**
@@ -75,6 +75,8 @@ class Devis
     #[ORM\OneToMany(targetEntity: LigneDevis::class, mappedBy: 'Devis')]
     private Collection $ligneDevis;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
+    private ?string $montantPrime = null;
 
     public function __construct()
     {
@@ -334,6 +336,19 @@ class Devis
 
         return $this;
     }
+
+    public function getMontantPrime(): ?string
+    {
+        return $this->montantPrime;
+    }
+
+    public function setMontantPrime(?string $montantPrime): static
+    {
+        $this->montantPrime = $montantPrime;
+
+        return $this;
+    }
+
 
     public function getLastVersion(): int {
         if ($this->devisModifs->isEmpty()) {

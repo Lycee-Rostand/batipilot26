@@ -37,24 +37,7 @@
             <div class="menu-sidebar__content">
                 <nav class="navbar-sidebar" aria-label="Menu principal">
                     <ul class="list-unstyled navbar__list">
-                        <twig:Navigation:NavLink
-                            route="accueil"
-                            icon="house"
-                            label="Accueil"
-                            activeRoutes="{{ [] }}"
-                        />
-                        {% for group in batipilot.menu %}
-                            <twig:Navigation:NavHeader label="{{ group.categorie }}" />
-
-                            {% for item in group.items %}
-                                <twig:Navigation:NavLink
-                                    route="{{ item.route }}"
-                                    icon="{{ item.icon ?? '' }}"
-                                    label="{{ item.label }}"
-                                    activeRoutes="{{ item.active_routes ?? [] }}"
-                                />
-                            {% endfor %}
-                        {% endfor %}
+                        {% block menu %}{% endblock %}
                     </ul>
                 </nav>
             </div>
@@ -99,16 +82,6 @@
             <main id="main-content" class="main-content">
                 <div class="section__content section__content--p30">
                     <div class="container-fluid">
-                        <div class="page-header">
-                            <div>
-                                <h1>{% block title_page %}{% endblock %}</h1>
-                                <p class="subtitle">{% block subtitle_page %}{% endblock %}</p>
-                            </div>
-
-                            <div class="page-header__actions bp-head-actions">
-                                {% block page_header_actions %}{% endblock %}
-                            </div>
-                        </div>
                         {% block body %}{% endblock %}
                     </div>
                 </div>
