@@ -1,0 +1,21 @@
+{# Variables : field, current_image (optionnelle), label (optionnel) #}
+<div class="dropzone-field">
+    {{ form_label(field, label|default('Photo')) }}
+
+    <div class="dropzone" data-dropzone role="button" tabindex="0" aria-label="Sélectionner ou déposer une photo">
+        {{ form_widget(field, {attr: {
+            class: 'dropzone__input',
+            'data-dropzone-input': '',
+            accept: '.jpg,.jpeg,image/jpeg'
+        }}) }}
+
+        <div class="dropzone__preview" data-dropzone-preview>
+            {% if current_image|default(null) %}
+                <img class="dropzone__thumbnail" src="{{ current_image }}" alt="Photo actuelle">
+            {% endif %}
+        </div>
+
+    </div>
+
+    {{ form_errors(field) }}
+</div>

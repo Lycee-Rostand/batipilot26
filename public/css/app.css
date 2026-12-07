@@ -6621,3 +6621,15 @@ body.bp-login .bp-login__register strong {
 .bp-inline-edit__error {
   color: #dc2626;
 }
+
+.employe-gallery {
+    margin-bottom: 1.5rem;
+}
+
+.employe-gallery img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
