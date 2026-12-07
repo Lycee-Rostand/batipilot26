@@ -365,11 +365,3 @@ class Devis
     }
 }
 
-    public function getLastVersion(): int {
-        if ($this->devisModifs->isEmpty()) {
-            return 0;
-        }
-
-        return $this->devisModifs->last()->getVersion(); 
-    }
-}
