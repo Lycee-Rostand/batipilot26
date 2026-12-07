@@ -5,6 +5,7 @@ namespace App\Entity;
 use App\Repository\ProduitRepository;
 use Doctrine\DBAL\Types\Types;
 use Doctrine\ORM\Mapping as ORM;
+use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 
 #[ORM\Entity(repositoryClass: ProduitRepository::class)]
 class Produit
@@ -24,7 +25,7 @@ class Produit
     private ?string $montantHT = null;
 
     #[ORM\ManyToOne(inversedBy: 'produits')]
-    private ?Poste $ProduitPoste = null;
+    private ?Poste $poste = null;
 
     #[ORM\Column]
     private ?int $archive = 0;
@@ -70,14 +71,14 @@ class Produit
         return $this;
     }
 
-    public function getProduitPoste(): ?Poste
+    public function getPoste(): ?Poste
     {
-        return $this->ProduitPoste;
+        return $this->poste;
     }
 
-    public function setProduitPoste(?Poste $ProduitPoste): static
+    public function setPoste(?Poste $ProduitPoste): static
     {
-        $this->ProduitPoste = $ProduitPoste;
+        $this->poste = $poste;
 
         return $this;
     }

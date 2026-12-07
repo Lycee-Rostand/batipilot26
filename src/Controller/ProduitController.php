@@ -78,4 +78,15 @@ final class ProduitController extends AbstractController
 
         return $this->redirectToRoute('app_produit_index', [], Response::HTTP_SEE_OTHER);
     }
+
+    #[Route('/{id}/archive', name: 'app_produit_archive', methods: ['POST'])]
+    public function archive(Produit $produit, EntityManagerInterface $entityManager): Response
+    {
+        // Logique pour archiver votre produit (ex: $produit->setIsArchived(true);)
+        $entityManager->flush();
+
+        $this->addFlash('success', 'Le produit a bien été archivé.');
+
+        return $this->redirectToRoute('app_produit_index');
+    }
 }

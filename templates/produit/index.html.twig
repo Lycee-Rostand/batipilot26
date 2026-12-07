@@ -1,11 +1,11 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}Produit index{% endblock %}
+{% block title %}Produits{% endblock %}
 
 {% block body %}
     <div class="page-header">
         <div>
-            <h1>Produit index</h1>
+            <h1>Produits</h1>
         </div>
         <div class="page-header__actions">
             <a href="{{ path('app_produit_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un produit</a>
@@ -28,10 +28,7 @@
                 <td>{{ produit.nomCourt }}</td>
                 <td>{{ produit.nomLong }}</td>
                 <td>{{ produit.montantHT }}</td>
-                <td>
-                    <a href="{{ path('app_produit_show', {'id': produit.id}) }}">show</a>
-                    <a href="{{ path('app_produit_edit', {'id': produit.id}) }}">edit</a>
-                </td>
+                <td data-label="Poste">{{ produit.Poste ? produit.Poste.libelle : 'Aucun poste' }}</td>
                 <td data-label="Archivé">
                     {% if produit.archive %}
                         <span class="bp-badge">Archivé</span>
