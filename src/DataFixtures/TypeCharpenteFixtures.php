@@ -4,9 +4,10 @@ namespace App\DataFixtures;
 
 use App\Entity\TypeCharpente;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class TypeCharpenteFixtures extends Fixture
+class TypeCharpenteFixtures extends Fixture implements FixtureGroupInterface
 {
     /** clé de référence => nom */
     private const TYPES = [
@@ -14,6 +15,11 @@ class TypeCharpenteFixtures extends Fixture
         'traditionnelle' => 'Charpente traditionnelle',
         'metallique'     => 'Charpente métallique (Phénix)',
     ];
+
+    public static function getGroups(): array
+    {
+        return ['reference'];
+    }
 
     public function load(ObjectManager $manager): void
     {

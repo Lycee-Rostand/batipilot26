@@ -4,10 +4,11 @@ namespace App\DataFixtures;
 
 use App\Entity\TacheFormat;
 use Doctrine\Bundle\FixturesBundle\Fixture;
+use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /** Formats de valeur d'une tâche (correspondent aux champs valBoolean, valEntier... de ChantierTache). */
-class TacheFormatFixtures extends Fixture
+class TacheFormatFixtures extends Fixture implements FixtureGroupInterface
 {
     /** clé de référence => nom */
     private const FORMATS = [
@@ -18,6 +19,11 @@ class TacheFormatFixtures extends Fixture
         'date'       => 'Date',
         'date_heure' => 'Date et heure',
     ];
+
+    public static function getGroups(): array
+    {
+        return ['reference'];
+    }
 
     public function load(ObjectManager $manager): void
     {

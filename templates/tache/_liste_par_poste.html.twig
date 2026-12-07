@@ -1,0 +1,45 @@
+{# Tâches regroupées par poste (une carte par poste). Variables : taches, vide (message si aucune tâche) #}
+{% set dernierPoste = null %}
+{% for tache in taches %}
+    {% set posteActuel = tache.posteId ? tache.posteId.libelle : 'Sans poste' %}
+    {% if posteActuel != dernierPoste %}
+        {% if dernierPoste is not null %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+        {% endif %}
+
+        <h2 class="bp-poste-title">
+            {% if tache.posteId %}<img src="{{ asset('images/batipilot/poste/' ~ tache.posteId.libelle ~ '.svg') }}" alt="" class="bp-poste-title__icon">{% endif %}
+            {{ posteActuel }}
+        </h2>
+        <section class="m-card">
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards js-paginated-table" data-per-page="5" data-item-label="tâche">
+                    <thead><tr><th>Libellé</th><th>Format de la réponse</th><th class="is-end">Actions</th></tr></thead>
+                    <tbody>
+        {% set dernierPoste = posteActuel %}
+    {% endif %}
+
+                    <tr>
+                    <td class="bp-table__ref" data-label="Libellé">{{ tache.libelle }}</td>
+                    <td data-label="Format de la réponse">{{ tache.tacheFormat ? tache.tacheFormat.nom : '-' }}</td>
+                    <td class="is-end"><div class="bp-actions"><a class="bp-link" href="{{ path('app_tache_show', {'id': tache.id}) }}">Voir</a><a class="bp-link" href="{{ path('app_tache_edit', {'id': tache.id}) }}">Modifier</a></div></td>
+                    </tr>
+
+    {% if loop.last %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% endif %}
+{% else %}
+    <section class="m-card">
+        <div class="bp-table-wrap">
+            <table class="bp-table">
+                <tbody><tr><td class="bp-table__empty">{{ vide }}</td></tr></tbody>
+            </table>
+        </div>
+    </section>
+{% endfor %}

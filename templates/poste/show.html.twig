@@ -17,9 +17,19 @@
     <section class="m-card">
         <dl class="bp-dl">
             <dt>Libellé</dt><dd>{{ poste.libelle ?: '-' }}</dd>
-            <dt>TVA</dt><dd>{{ poste.tva ?? '-' }}</dd>
-            <dt>Ordre d'affichage</dt><dd>{{ poste.ordre ?? '-' }}</dd>
-            <dt>Archivé</dt><dd>{% if poste.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</dd>
+            {% for vp in poste.visibilitePostes %}
+                <dt>{{ loop.first ? 'Affiché dans' : '' }}</dt>
+                <dd>
+                    {{ vp.visibilite.libelle }}
+                    {% if vp.archive %}
+                        <span class="bp-badge">Archivé</span>
+                    {% else %}
+                        <span class="bp-badge bp-badge--success">Actif</span>{% if vp.ordre %} · position {{ vp.ordre }}{% endif %}
+                    {% endif %}
+                </dd>
+            {% else %}
+                <dt>Affiché dans</dt><dd>-</dd>
+            {% endfor %}
         </dl>
     </section>
 

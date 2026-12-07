@@ -4,8 +4,8 @@ namespace App\Controller;
 
 use App\Entity\Chantier;
 use App\Entity\ChantierTache;
-use App\Entity\Client;
 use App\Form\ChantierType;
+use App\Repository\ChantierRepository;
 use App\Repository\StatutChantierRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -17,10 +17,38 @@ use Symfony\Component\Routing\Attribute\Route;
 final class ChantierController extends AbstractController
 {
     #[Route(name: 'app_chantier_index', methods: ['GET'])]
-    public function index(StatutChantierRepository $statutChantierRepository): Response
-    {
+    public function index(
+        StatutChantierRepository $statutChantierRepository,
+        ChantierRepository $chantierRepository
+    ): Response {
+        $statutsActifs = array_filter(
+        $statutChantierRepository->findBy([], ['id' => 'ASC']),
+        static fn ($statut) => !(bool) $statut->getArchive()
+        && in_array(
+            mb_strtolower(trim((string) $statut->getNom())),
+            ['à planifier', 'a planifier', 'à venir', 'a venir', 'en cours', 'terminé', 'termine'],
+            true
+        )
+);
+
+        $archivesCount = $chantierRepository->count(['archive' => 1]);
+
         return $this->render('chantier/index.html.twig', [
-            'statuts' => $statutChantierRepository->findAll(),
+            'statuts' => $statutsActifs,
+            'archivesCount' => $archivesCount,
+        ]);
+    }
+
+    #[Route('/archives', name: 'app_chantier_archives', methods: ['GET'])]
+    public function archives(ChantierRepository $chantierRepository): Response
+    {
+        $chantiersArchives = $chantierRepository->findBy(
+            ['archive' => 1],
+            ['dateDemarrage' => 'DESC']
+        );
+
+        return $this->render('chantier/archives.html.twig', [
+            'chantiers' => $chantiersArchives,
         ]);
     }
 
@@ -28,10 +56,13 @@ final class ChantierController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $chantier = new Chantier();
+        $chantier->setArchive(0);
+
         $form = $this->createForm(ChantierType::class, $chantier);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+            $chantier->setArchive(0);
             $entityManager->persist($chantier);
             $entityManager->flush();
 
@@ -162,6 +193,12 @@ final class ChantierController extends AbstractController
     #[Route('/{id<\d+>}/edit', name: 'app_chantier_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Chantier $chantier, EntityManagerInterface $entityManager): Response
     {
+        if ((int) $chantier->getArchive() === 1) {
+            $this->addFlash('warning', 'Ce chantier est archivé et ne peut pas être modifié. Restaurez-le d\'abord.');
+
+            return $this->redirectToRoute('app_chantier_show', ['id' => $chantier->getId()], Response::HTTP_SEE_OTHER);
+        }
+
         $form = $this->createForm(ChantierType::class, $chantier);
         $form->handleRequest($request);
 
@@ -181,11 +218,30 @@ final class ChantierController extends AbstractController
     public function delete(Request $request, Chantier $chantier, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete' . $chantier->getId(), $request->getPayload()->getString('_token'))) {
-            $entityManager->remove($chantier);
+            if ((int) $chantier->getArchive() === 1) {
+                $this->addFlash('warning', 'Ce chantier est déjà archivé.');
+
+                return $this->redirectToRoute('app_chantier_archives', [], Response::HTTP_SEE_OTHER);
+            }
+
+            $chantier->setArchive(1);
             $entityManager->flush();
+            $this->addFlash('success', 'Le chantier a bien été archivé.');
         }
 
         return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/{id<\d+>}/restaurer', name: 'app_chantier_restaurer', methods: ['POST'])]
+    public function restaurer(Request $request, Chantier $chantier, EntityManagerInterface $entityManager): Response
+    {
+        if ($this->isCsrfTokenValid('restaurer' . $chantier->getId(), $request->getPayload()->getString('_token'))) {
+            $chantier->setArchive(0);
+            $entityManager->flush();
+            $this->addFlash('success', 'Le chantier a bien été restauré.');
+        }
+
+        return $this->redirectToRoute('app_chantier_archives', [], Response::HTTP_SEE_OTHER);
     }
 
     private function parseDateTime(string $raw): ?\DateTime

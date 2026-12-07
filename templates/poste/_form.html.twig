@@ -1,9 +1,7 @@
 {{ form_start(form, {attr: {class: 'bp-form-card', novalidate: 'novalidate'}}) }}
     <div class="bp-form-grid">
         {{ form_row(form.libelle, {label: 'Libellé'}) }}
-        {{ form_row(form.tva, {label: 'TVA'}) }}
-        {{ form_row(form.ordre, {label: 'Ordre d\'affichage'}) }}
-        {{ form_row(form.archive, {label: 'Archivé', help: '0 = actif, 1 = archivé'}) }}
+        {{ form_row(form.visibilites, {label: 'Afficher ce poste dans', help: 'L\'ordre se règle par glisser-déposer dans la liste des postes.'}) }}
     </div>
     {{ form_rest(form) }}
     <div class="bp-form-actions">

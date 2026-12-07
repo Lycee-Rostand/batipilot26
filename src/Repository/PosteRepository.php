@@ -16,28 +16,51 @@ class PosteRepository extends ServiceEntityRepository
         parent::__construct($registry, Poste::class);
     }
 
-//    /**
-//     * @return Poste[] Returns an array of Poste objects
-//     */
-//    public function findByExampleField($value): array
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->orderBy('p.id', 'ASC')
-//            ->setMaxResults(10)
-//            ->getQuery()
-//            ->getResult()
-//        ;
-//    }
+    /**
+     * @return Poste[]
+     */
+    public function findByArchive(int $archive): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerjoin('p.visibilitePostes', 'vp')
+            ->andWhere('vp.archive = :archive')
+            ->setParameter('archive', $archive)
+            ->getQuery()
+            ->getResult();
+    }
 
-//    public function findOneBySomeField($value): ?Poste
-//    {
-//        return $this->createQueryBuilder('p')
-//            ->andWhere('p.exampleField = :val')
-//            ->setParameter('val', $value)
-//            ->getQuery()
-//            ->getOneOrNullResult()
-//        ;
-//    }
+    /**
+     * @return Poste[]
+     */
+    public function findArchivesByVisibiliteKeyword(string $keyword): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.visibilitePostes', 'vp')
+            ->innerJoin('vp.visibilite', 'v')
+            ->andWhere('LOWER(v.libelle) LIKE :kw')
+            ->andWhere('vp.archive = 1')
+            ->setParameter('kw', '%' . mb_strtolower($keyword) . '%')
+            ->orderBy('p.libelle', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return Poste[]
+     */
+    public function findActifsByVisibiliteKeyword(string $keyword): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.visibilitePostes', 'vp')
+            ->innerJoin('vp.visibilite', 'v')
+            ->addSelect('vp', 'v')
+            ->addSelect('COALESCE(vp.ordre, p.ordre, 999999) AS HIDDEN sortOrder')
+            ->andWhere('LOWER(v.libelle) LIKE :kw')
+            ->andWhere('vp.archive = 0 OR vp.archive IS NULL')
+            ->setParameter('kw', '%' . mb_strtolower($keyword) . '%')
+            ->orderBy('sortOrder', 'ASC')
+            ->addOrderBy('p.id', 'ASC')
+            ->getQuery()
+            ->getResult();
+    }
 }
