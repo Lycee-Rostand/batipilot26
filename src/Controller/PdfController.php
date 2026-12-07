@@ -36,6 +36,10 @@ class PdfController extends AbstractController
         // Récupère tous les postes depuis la base triés par 'ordre'
         $postes = $this->posteRepository->findBy([], ['ordre' => 'ASC']);
 
+        $ttc20 = 0.0;
+        $ttc10 = 0.0;
+        $ttc55 = 0.0;
+
         // Groupe les prestations du devis par poste_id
         $prestationsParPoste = [];
         foreach ($devis->getDevisPrestations() as $dp) {
@@ -43,20 +47,36 @@ class PdfController extends AbstractController
             $poste = $prestation?->getPoste();
 
             if ($prestation !== null && $poste !== null) {
-                $tauxTva = $prestation->getTva()?->getTaux();
+                $ht = (float) ($dp->getMontantHt() ?? 0);
+                $taux = (float) ($prestation->getTva()?->getTaux() ?? 0);
+                $ttc = $ht * (1 + $taux / 100);
+
+                if ($taux == 20.0) {
+                    $ttc20 += $ttc;
+                } elseif ($taux == 10.0) {
+                    $ttc10 += $ttc;
+                } elseif ($taux == 5.5) {
+                    $ttc55 += $ttc;
+                }
 
                 $prestationsParPoste[$poste->getId()][] = [
                     'description' => $prestation->getDescription(),
                     'montant_ht'  => $dp->getMontantHt(),
-                    'taux_tva'    => $tauxTva !== null ? (float) $tauxTva : 0.0,
+                    'montant_ttc' => $ttc,
                 ];
             }
         }
+
+        $totalGeneral = $ttc20 + $ttc10 + $ttc55;
 
         $html = $this->twig->render('pdf/index.html.twig', [
             'devis'               => $devis,
             'postes'              => $postes,
             'prestationsParPoste' => $prestationsParPoste,
+            'ttc20'               => $ttc20,
+            'ttc10'               => $ttc10,
+            'ttc55'               => $ttc55,
+            'totalGeneral'        => $totalGeneral,
         ]);
 
         $options = new Options();
@@ -80,6 +100,6 @@ class PdfController extends AbstractController
         );
         $response->headers->set('Content-Disposition', $disposition);
 
-        return $response;
+        return $response; 
     }
 }

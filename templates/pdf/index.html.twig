@@ -91,12 +91,7 @@
                     {% for ligne in lignes %}
                         <li>
                             {{ ligne.description }}
-                            {% if ligne.montant_ht is not null %}
-                                {% set taux = ligne.taux_tva ?? 0 %}
-                                {% set montant_ttc = ligne.montant_ht * (1 + taux / 100) %}
-
-                                — {{ montant_ttc|number_format(2, ',', ' ') }} € TTC
-                            {% endif %}
+                            — {{ ligne.montant_ttc|number_format(2, ',', ' ') }} € TTC
                         </li>
                     {% endfor %}
                 </ul>
@@ -118,7 +113,30 @@
 
     {# ───────── MONTANT TOTAL (SOMME DES PRESTATION HT)  ───────── #}
 
-    
+    <table border="1" cellpadding="6" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+    {% if ttc20 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 20%</td>
+            <td align="right">{{ ttc20}} €</td>
+        </tr>
+    {% endif %}
+    {% if ttc10 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 10%</td>
+            <td align="right">{{ ttc10}} €</td>
+        </tr>
+    {% endif %}
+    {% if ttc55 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 5.5%</td>
+            <td align="right">{{ ttc55}} €</td>
+        </tr>
+    {% endif %}
+        <tr>
+            <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
+            <td align="right"><strong>{{ totalGeneral}} €</strong></td>
+        </tr>
+    </table>
 
 
     {# ───────── CONDITIONS GÉNÉRALES ───────── #}
