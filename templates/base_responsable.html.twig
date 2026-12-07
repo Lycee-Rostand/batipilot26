@@ -13,7 +13,7 @@
     {% block menu_admin %}{% endblock %}
 
     {{ menu.heading('Espace de travail') }}
-    {{ menu.link('devis', 'fa-regular fa-file-lines', 'Devis', ['devis_edition', 'devis_archives']) }}
+    {{ menu.link('app_devis_index', 'fa-regular fa-file-lines', 'Devis', ['devis_edition', 'devis_archives']) }}
     {{ menu.link('chantiers', 'fa-solid fa-helmet-safety', 'Chantiers', ['chantier_suivi', 'chantiers_archives', 'rentabilite']) }}
 
     {{ menu.heading('Saisie des données') }}

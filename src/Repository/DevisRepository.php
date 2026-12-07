@@ -16,6 +16,36 @@ class DevisRepository extends ServiceEntityRepository
         parent::__construct($registry, Devis::class);
     }
 
+    /**
+     * @return Devis[]
+     */
+    public function findByEtatCode(string $codeEtat): array
+    {
+        return $this->createQueryBuilder('d')
+            ->innerJoin('d.etatDevis', 'e')
+            ->leftJoin('d.maison', 'm')->addSelect('m')
+            ->leftJoin('m.client', 'c')->addSelect('c')
+            ->leftJoin('d.devisModifs', 'dm')->addSelect('dm')
+            ->andWhere('d.archive = 0')
+            ->andWhere('e.nom = :code')
+            ->setParameter('code', $codeEtat)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
+     * @return int
+     */
+    public function findMaxId(): int
+    {
+        $maxId = $this->createQueryBuilder('d')
+            ->select('MAX(d.id)')
+            ->getQuery()
+            ->getSingleScalarResult();
+
+        return $maxId ?? 0;
+    }
+
 //    /**
 //     * @return Devis[] Returns an array of Devis objects
 //     */
