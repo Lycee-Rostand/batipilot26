@@ -78,6 +78,9 @@ class Devis
     #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
     private ?string $montantPrime = null;
 
+    #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 2)]
+    private ?string $montantTTC = null;
+
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
@@ -349,6 +352,18 @@ class Devis
         return $this;
     }
 
+    public function getMontantTTC(): ?string
+    {
+        return $this->montantTTC;
+    }
+
+    public function setMontantTTC(string $montantTTC): static
+    {
+        $this->montantTTC = $montantTTC;
+
+        return $this;
+    }
+}
 
     public function getLastVersion(): int {
         if ($this->devisModifs->isEmpty()) {
