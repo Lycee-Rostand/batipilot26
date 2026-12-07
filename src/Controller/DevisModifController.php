@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\DevisModif;
+use App\Entity\Devis;
 use App\Form\DevisModifType;
 use App\Repository\DevisModifRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -77,5 +78,17 @@ final class DevisModifController extends AbstractController
         }
 
         return $this->redirectToRoute('app_devis_modif_index', [], Response::HTTP_SEE_OTHER);
+    }
+
+    #[Route('/devis/{id}', name: 'app_devis_modif_show_by_devis', methods: ['GET'], requirements: ['id' => '\d+'])]
+    public function showByDevis(Devis $devis, DevisModifRepository $devisModifRepository): Response
+    {
+        return $this->render('devis_modif/show_by_devis.html.twig', [
+            'devis' => $devis,
+            'devis_modifs' => $devisModifRepository->findBy(
+                ['devis' => $devis],
+                ['version' => 'DESC']
+            ),
+        ]);
     }
 }
