@@ -2,6 +2,7 @@
 
 namespace App\Entity;
 
+use Doctrine\DBAL\Types\Types;
 use App\Repository\LigneDevisRepository;
 use Doctrine\ORM\Mapping as ORM;
 
@@ -16,8 +17,8 @@ class LigneDevis
     #[ORM\Column]
     private ?int $quantite = null;
 
-    #[ORM\Column]
-    private ?int $montantHT = null;
+    #[ORM\Column(type: Types::DECIMAL, precision: 10, scale: 2)]
+    private ?string $montantHT = null;
 
     #[ORM\ManyToOne(inversedBy: 'ligneDevis')]
     private ?Prestation $Prestation = null;
@@ -42,15 +43,14 @@ class LigneDevis
         return $this;
     }
 
-    public function getMontantHT(): ?int
+    public function getMontantHT(): ?string
     {
         return $this->montantHT;
     }
 
-    public function setMontantHT(int $montantHT): static
+    public function setMontantHT(string $montantHT): static
     {
         $this->montantHT = $montantHT;
-
         return $this;
     }
 
