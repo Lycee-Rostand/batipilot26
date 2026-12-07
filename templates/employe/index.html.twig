@@ -6,7 +6,7 @@
     <div class="page-header">
         <div>
             <h1>Employés</h1>
-            <p class="subtitle">Employés et informations professionnelles.</p>
+            <p class="subtitle">Employés et coût horaire de main-d'œuvre.</p>
         </div>
         <div class="page-header__actions">
             <a href="{{ path('app_employe_new') }}" class="m-btn m-btn--primary">
@@ -14,44 +14,24 @@
                 Ajouter un employé
             </a>
 
-            <a class="bp-link bp-link--muted" href="/employe/archived">Voir les archives →</a>
+            <a class="m-btn m-btn--ghost" href="/employe/archived"><i class="fa-solid fa-archive" aria-hidden="true"></i>Voir les employés archivés →</a>
         </div>
     </div>
 
     <section class="m-card">
         <div class="bp-table-wrap">
             <table class="bp-table bp-table--cards">
-                <thead>
-                    <tr>
-                        <th>Employé</th>
-                        <th>Coût horaire HT</th>
-                        <th>Type de charpente</th>
-                        <th class="is-end">Actions</th>
-                    </tr>
-                </thead>
+                <thead><tr><th>Employé</th><th>Coût horaire HT</th><th>Type de charpente</th><th class="is-end">Actions</th></tr></thead>
                 <tbody>
                 {% for employe in employes %}
                     <tr>
-                        <td class="bp-table__ref" data-label="Employé">
-                            {{ employe.prenom ~ ' ' ~ employe.nom }}
-                        </td>
-                        <td data-label="Coût horaire HT">
-                            {{ employe.coutHrHT|number_format(2, ',', ' ') }} €
-                        </td>
-                        <td data-label="Type de charpente">
-                            {{ employe.TypeCharpente ? employe.TypeCharpente.nom : '-' }}
-                        </td>
-                        <td class="is-end">
-                            <div class="bp-actions">
-                                <a class="bp-link" href="{{ path('app_employe_show', {'id': employe.id}) }}">Voir</a>
-                                <a class="bp-link" href="{{ path('app_employe_edit', {'id': employe.id}) }}">Modifier</a>
-                            </div>
-                        </td>
+                    <td class="bp-table__ref" data-label="Employé">{{ employe.prenom ~ ' ' ~ employe.nom }}</td>
+                    <td data-label="Coût horaire HT">{{ employe.coutHrHt is not null ? employe.coutHrHt|number_format(2, ',', ' ') ~ ' €' : '-' }}</td>
+                    <td data-label="Type de charpente">{{ employe.typeCharpente ? employe.typeCharpente.nom : '-' }}</td>
+                    <td class="is-end"><div class="bp-actions"><a class="bp-link" href="{{ path('app_employe_show', {'id': employe.id}) }}">Voir</a><a class="bp-link" href="{{ path('app_employe_edit', {'id': employe.id}) }}">Modifier</a></div></td>
                     </tr>
                 {% else %}
-                    <tr>
-                        <td colspan="4" class="bp-table__empty">Aucun employé.</td>
-                    </tr>
+                    <tr><td colspan="4" class="bp-table__empty">Aucun employé.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
