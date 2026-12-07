@@ -1,7 +1,7 @@
 <td class="is-end" data-label="Actions">
     <form method="post"
-          action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}" style="display:inline;">
-        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ prestataire.id) }}">
+          action="{{ path('app_produit_archive', {'id': produit.id}) }}" style="display:inline;">
+        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ produit.id) }}">
         <button type="submit" class="bp-link">Activer</button>
     </form>
 </td>
