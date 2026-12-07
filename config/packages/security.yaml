@@ -44,14 +44,38 @@ security:
     # AJOUTER LES RESTRICTIONS POUR LES PAGES ICI SI PAS MIS ALORS TOUS LES USERS CONNECTES ONT ACCES
     access_control:
         - { path: ^/login, roles: PUBLIC_ACCESS }
-        # ADMIN (anciennes pages /admin/...)
-        - { path: ^/admin, roles: ROLE_ADMIN }
-        # RESPONSABLE (anciennes pages /responsable/...)
-        - { path: ^/(accueil|devisListe|chantiers)(/|$), roles: ROLE_RESPONSABLE }
-        # EMPLOYE
+        - { path: ^/logout, roles: ROLE_EMPLOYE }
+
+        ######### Access Responsable  #########
+        ### Dashboard
+        - { path: ^/accueil, roles: ROLE_RESPONSABLE }
+        ### Routes
+        - { path: ^/chantierTache/list, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/\d+/edit$, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/\d+(/|$), roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/\d+/edit/?$, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/\d+(/|$), roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/\d+/edit/?$, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/\d+(/|$), roles: ROLE_RESPONSABLE }
+
+        ######### Access Employé  #########
+        ### Dashboard
         - { path: ^/espaceEmploye, roles: ROLE_EMPLOYE }
+        ### Routes
+        - { path: ^/espaceEmploye/chantiers, roles: ROLE_EMPLOYE }
+
+        ######### Par défaut : bloqué pour Employé / Responsable, réservé Admin #########
+        - { path: ^/, roles: ROLE_ADMIN }
+
         # CAS OU OUBLIE D'AJOUTE ROUTE PATH ICI
-        - { path: ^/, roles: ROLE_USER }
+        ## - { path: ^/, roles: ROLE_USER }
+
+
 
 when@test:
     security:
