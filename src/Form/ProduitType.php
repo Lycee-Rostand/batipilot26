@@ -26,7 +26,7 @@ class ProduitType extends AbstractType
                 'required' => false,
                 'query_builder' => function (PosteRepository $repo) {
                     return $repo->createQueryBuilder('p')
-                        ->orderBy('p.libelle', 'ASC');
+                    ->orderBy('p.libelle', 'ASC');
                 },
             ])
         ;

@@ -76,7 +76,7 @@ class Produit
         return $this->poste;
     }
 
-    public function setPoste(?Poste $ProduitPoste): static
+    public function setPoste(?Poste $poste): static
     {
         $this->poste = $poste;
 
