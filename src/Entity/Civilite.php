@@ -3,8 +3,6 @@
 namespace App\Entity;
 
 use App\Repository\CiviliteRepository;
-use Doctrine\Common\Collections\ArrayCollection;
-use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: CiviliteRepository::class)]
@@ -20,17 +18,6 @@ class Civilite
 
     #[ORM\Column(length: 50)]
     private ?string $nom_long = null;
-
-    /**
-     * @var Collection<int, Client>
-     */
-    #[ORM\OneToMany(targetEntity: Client::class, mappedBy: 'civilite')]
-    private Collection $client;
-
-    public function __construct()
-    {
-        $this->client = new ArrayCollection();
-    }
 
     public function getId(): ?int
     {
@@ -61,33 +48,8 @@ class Civilite
         return $this;
     }
 
-    /**
-     * @return Collection<int, Client>
-     */
-    public function getClient(): Collection
+    public function __toString(): string
     {
-        return $this->client;
-    }
-
-    public function addClient(Client $client): static
-    {
-        if (!$this->client->contains($client)) {
-            $this->client->add($client);
-            $client->setCivilite($this);
-        }
-
-        return $this;
-    }
-
-    public function removeClient(Client $client): static
-    {
-        if ($this->client->removeElement($client)) {
-            // set the owning side to null (unless already changed)
-            if ($client->getCivilite() === $this) {
-                $client->setCivilite(null);
-            }
-        }
-
-        return $this;
+        return $this->nom_long ?? '';
     }
 }
