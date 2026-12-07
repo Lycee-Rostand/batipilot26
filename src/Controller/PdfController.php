@@ -45,7 +45,7 @@ class PdfController extends AbstractController
             if ($prestation !== null && $poste !== null) {
                 $prestationsParPoste[$poste->getId()][] = [
                     'description' => $prestation->getDescription(),
-                    'montant_ht'  => $dp->getMontantHt(), // adaptez selon le getter : getMontantHT() ou getMontantHt()
+                    'montant_ht'  => $dp->getMontantHt(), 
                 ];
             }
         }
