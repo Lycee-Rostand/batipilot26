@@ -29,10 +29,10 @@
                             <td>{{ poste.libelle }}</td>
                             <td>{{ vendusHt[poste.id] }} €</td>
                             <td>{{ fournituresHt[poste.id] }} €</td>
-                            <td>... €</td>
-                            <td>{{coutsMainOeuvre[poste.id]}} €</td>
-                            <td>... €</td>
-                            <td>... €</td>
+                            <td>{{ coutsPrestations[poste.id] }} €</td>
+                            <td>{{ coutsMainOeuvre[poste.id] }} €</td>
+                            <td>{{ margesHt[poste.id] }} €</td>
+                            <td>{{ margesVentes[poste.id]|round(1) }} %</td>
                         </tr>
                     {% else %}
                         <tr>
