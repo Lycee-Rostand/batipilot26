@@ -1,0 +1,27 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_menu.html.twig' as menu %}
+
+{% block space %}Espace responsable{% endblock %}
+{% block user_role %}Responsable de chantier{% endblock %}
+{% block home_url %}{{ path('app_accueil_index') }}{% endblock %}
+
+{% block menu %}
+    {% block menu_accueil %}
+        {{ menu.link('app_accueil_index', 'fa-solid fa-house', 'Accueil') }}
+    {% endblock %}
+
+    {% block menu_admin %}{% endblock %}
+
+    {{ menu.heading('Espace de travail') }}
+    {{ menu.link('devis', 'fa-regular fa-file-lines', 'Devis', ['devis_edition', 'devis_archives']) }}
+    {{ menu.link('chantiers', 'fa-solid fa-helmet-safety', 'Chantiers', ['chantier_suivi', 'chantiers_archives', 'rentabilite']) }}
+
+    {{ menu.heading('Saisie des données') }}
+    {{ menu.link('app_chantier_tache_index', 'fa-solid fa-clipboard-check', 'Tâches des chantiers') }}
+    {{ menu.link('app_inter_employe_index', 'fa-regular fa-clock', 'Heures des employés') }}
+    {{ menu.link('app_devis_modif_index', 'fa-solid fa-file-pen', 'Modifications des devis') }}
+    {{ menu.link('app_devis_document_index', 'fa-regular fa-file-lines', 'Documents des devis') }}
+
+    {{ menu.heading('Ressources') }}
+    {{ menu.link('app_design_system_index', 'fa-solid fa-swatchbook', 'Design system') }}
+{% endblock %}
