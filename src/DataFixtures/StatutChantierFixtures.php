@@ -4,11 +4,10 @@ namespace App\DataFixtures;
 
 use App\Entity\StatutChantier;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-/** Statuts des chantiers */
-class StatutChantierFixtures extends Fixture implements FixtureGroupInterface
+/** Statuts des chantiers (PROPOSITION, à valider avec l'équipe). */
+class StatutChantierFixtures extends Fixture
 {
     /** clé de référence => nom */
     private const VALEURS = [
@@ -18,11 +17,6 @@ class StatutChantierFixtures extends Fixture implements FixtureGroupInterface
         'termine'     => 'Terminé',
         'archive'     => 'Archivé',
     ];
-
-    public static function getGroups(): array
-    {
-        return ['reference'];
-    }
 
     public function load(ObjectManager $manager): void
     {

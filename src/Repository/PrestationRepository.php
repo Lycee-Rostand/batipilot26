@@ -52,15 +52,4 @@ class PrestationRepository extends ServiceEntityRepository
             ->getQuery()
             ->getResult();
     }
-    
-    /** Ordre à donner à une prestation ajoutée à la fin d'un poste. */
-    public function prochainOrdre(Poste $poste): int
-    {
-        return (int) $this->createQueryBuilder('p')
-            ->select('COALESCE(MAX(p.ordre), 0) + 1')
-            ->andWhere('p.poste = :poste')
-            ->setParameter('poste', $poste)
-            ->getQuery()
-            ->getSingleScalarResult();
-    }
 }

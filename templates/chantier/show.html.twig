@@ -5,41 +5,13 @@
 {% block body %}
     <div class="page-header">
         <div>
-            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane">
-                <a href="{{ path('app_chantier_index') }}">Chantiers</a>
-                <span aria-hidden="true">/</span>
-                <span>{{ chantier.reference }}</span>
-            </nav>
-            <h1>
-                {{ chantier.reference }}
-                {% if chantier.archive %}
-                    <span class="bp-badge">Archivé</span>
-                {% endif %}
-            </h1>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_chantier_index') }}">Chantiers</a><span aria-hidden="true">/</span><span>{{ chantier.reference }}</span></nav>
+            <h1>{{ chantier.reference }}</h1>
         </div>
         <div class="page-header__actions">
-            <a href="{{ chantier.archive ? path('app_chantier_archives') : path('app_chantier_index') }}" class="m-btn m-btn--ghost">
-                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour
-            </a>
-            <a href="{{ path('app_chantier_suivi', {'id': chantier.id}) }}" class="m-btn m-btn--ghost">
-                <i class="fa-solid fa-list-check" aria-hidden="true"></i> Suivi
-            </a>
-            {% if chantier.archive %}
-                <form method="post"
-                      action="{{ path('app_chantier_restaurer', {'id': chantier.id}) }}"
-                      data-bp-confirm="Restaurer ce chantier ?"
-                      data-bp-confirm-label="Restaurer"
-                      data-edit-only="">
-                    <input type="hidden" name="_token" value="{{ csrf_token('restaurer' ~ chantier.id) }}">
-                    <button type="submit" class="m-btn m-btn--primary">
-                        <i class="fa-solid fa-rotate-left" aria-hidden="true"></i> Restaurer
-                    </button>
-                </form>
-            {% else %}
-                <a href="{{ path('app_chantier_edit', {'id': chantier.id}) }}" class="m-btn m-btn--primary" data-edit-only="">
-                    <i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier
-                </a>
-            {% endif %}
+            <a href="{{ path('app_chantier_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+            <a href="{{ path('app_chantier_suivi', {'id': chantier.id}) }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-list-check" aria-hidden="true"></i> Suivi</a>
+            <a href="{{ path('app_chantier_edit', {'id': chantier.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
         </div>
     </div>
 
@@ -48,30 +20,13 @@
         <a href="{{ path('app_chantier_suivi', {'id': chantier.id}) }}" class="bp-subtab">Suivi</a>
     </nav>
 
-    {% if chantier.archive %}
-        <div class="bp-notice bp-notice--warning">
-            <i class="fa-solid fa-triangle-exclamation" aria-hidden="true"></i>
-            <span><strong>Attention.</strong> Ce chantier est archivé : il ne peut pas être modifié. Vous pouvez le restaurer pour le réactiver.</span>
-        </div>
-    {% endif %}
-
     <section class="m-card">
         <dl class="bp-dl">
             <dt>Référence</dt><dd>{{ chantier.reference ?: '-' }}</dd>
             <dt>Statut</dt><dd>{{ chantier.statut ? chantier.statut.nom : '-' }}</dd>
             <dt>Date de démarrage</dt><dd>{{ chantier.dateDemarrage ? chantier.dateDemarrage|date('d/m/Y') : '-' }}</dd>
             <dt>Date de fin prévue</dt><dd>{{ chantier.dateFinPrevue ? chantier.dateFinPrevue|date('d/m/Y') : '-' }}</dd>
-            <dt>État</dt>
-            <dd>
-                {% if chantier.archive %}
-                    <span class="bp-badge">Archivé</span>
-                {% else %}
-                    <span class="bp-badge bp-badge--success">Actif</span>
-                {% endif %}
-            </dd>
-            {% if chantier.commentaire %}
-                <dt>Commentaire de suivi</dt><dd>{{ chantier.commentaire|nl2br }}</dd>
-            {% endif %}
+            <dt>Archivé</dt><dd>{% if chantier.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</dd>
         </dl>
     </section>
 
@@ -80,83 +35,71 @@
             <div>
                 <h2>Postes du chantier</h2>
             </div>
-            {% if not chantier.archive %}
-                <div class="page-header__actions">
-                    <a href="{{ path('app_chantier_poste_new', {'chantier': chantier.id}) }}" class="m-btn m-btn--primary" data-edit-only="">
-                        <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un poste
-                    </a>
-                </div>
-            {% endif %}
+            <div class="page-header__actions">
+                <a href="{{ path('app_chantier_poste_new', {'chantier': chantier.id}) }}" class="m-btn m-btn--primary">
+                    <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un poste
+                </a>
+            </div>
         </div>
 
         {% if chantier.chantierPostes is empty %}
             <p>Aucun poste rattaché à ce chantier.</p>
         {% else %}
-            <div class="bp-table-wrap">
-                <table class="bp-table bp-table--cards">
-                    <thead>
-                        <tr>
-                            <th>Poste</th>
-                            <th class="is-num">Montant vendu HT</th>
-                            <th class="is-num">Montant fournitures HT</th>
-                            <th class="is-num">Marge brute HT</th>
-                            {% if not chantier.archive %}
-                                <th class="is-end">Actions</th>
-                            {% endif %}
-                        </tr>
-                    </thead>
-                    <tbody>
-                        {% set totalVendu = 0 %}
-                        {% set totalFournitures = 0 %}
+            <table class="bp-table">
+                <thead>
+                    <tr>
+                        <th>Poste</th>
+                        <th>Montant vendu HT</th>
+                        <th>Montant fournitures HT</th>
+                        <th>Marge brute HT</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% set totalVendu = 0 %}
+                    {% set totalFournitures = 0 %}
 
-                        {% for cp in chantier.chantierPostes %}
-                            {% set vendu = cp.montantVenduHT ?? 0 %}
-                            {% set fournitures = cp.montantFournituresHT ?? 0 %}
-                            {% set marge = vendu - fournitures %}
-                            {% set totalVendu = totalVendu + vendu %}
-                            {% set totalFournitures = totalFournitures + fournitures %}
+                    {% for cp in chantier.chantierPostes %}
+                        {% set vendu = cp.montantVenduHT ?? 0 %}
+                        {% set fournitures = cp.montantFournituresHT ?? 0 %}
+                        {% set marge = vendu - fournitures %}
+                        {% set totalVendu = totalVendu + vendu %}
+                        {% set totalFournitures = totalFournitures + fournitures %}
 
-                            <tr>
-                                <td data-label="Poste">{{ cp.poste ? (cp.poste.libelle ?: ('Poste #' ~ cp.poste.id)) : ('Poste #' ~ cp.id) }}</td>
-                                <td class="is-num" data-label="Montant vendu HT">{{ vendu|number_format(2, ',', ' ') }} €</td>
-                                <td class="is-num" data-label="Montant fournitures HT">{{ fournitures|number_format(2, ',', ' ') }} €</td>
-                                <td class="is-num" data-label="Marge brute HT">{{ marge|number_format(2, ',', ' ') }} €</td>
-                                {% if not chantier.archive %}
-                                    <td class="is-end">
-                                        <div class="bp-actions">
-                                            <a href="{{ path('app_chantier_poste_edit', {'id': cp.id}) }}" class="bp-link" data-edit-only="">Modifier</a>
-                                            <form method="post"
-                                                  action="{{ path('app_chantier_poste_delete', {'id': cp.id}) }}"
-                                                  data-bp-confirm="Supprimer ce poste du chantier ?"
-                                                  data-edit-only="">
-                                                <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ cp.id) }}">
-                                                <button type="submit" class="bp-link bp-link--danger">Supprimer</button>
-                                            </form>
-                                        </div>
-                                    </td>
-                                {% endif %}
-                            </tr>
-                        {% endfor %}
-                    </tbody>
-                    <tfoot>
                         <tr>
-                            <th>Total</th>
-                            <th class="is-num">{{ totalVendu|number_format(2, ',', ' ') }} €</th>
-                            <th class="is-num">{{ totalFournitures|number_format(2, ',', ' ') }} €</th>
-                            <th class="is-num">{{ (totalVendu - totalFournitures)|number_format(2, ',', ' ') }} €</th>
-                            {% if not chantier.archive %}
-                                <th></th>
-                            {% endif %}
+                            <td>{{ cp.poste ? (cp.poste.libelle ?: ('Poste #' ~ cp.poste.id)) : ('Poste #' ~ cp.id) }}</td>
+                            <td>{{ vendu|number_format(2, ',', ' ') }} €</td>
+                            <td>{{ fournitures|number_format(2, ',', ' ') }} €</td>
+                            <td>{{ marge|number_format(2, ',', ' ') }} €</td>
+                            <td>
+                                <a href="{{ path('app_chantier_poste_edit', {'id': cp.id}) }}" class="m-btn m-btn--ghost">
+                                    Modifier
+                                </a>
+                                <form method="post"
+                                      action="{{ path('app_chantier_poste_delete', {'id': cp.id}) }}"
+                                      style="display: inline;"
+                                      onsubmit="return confirm('Supprimer ce poste du chantier ?');">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ cp.id) }}">
+                                    <button type="submit" class="m-btn m-btn--danger">Supprimer</button>
+                                </form>
+                            </td>
                         </tr>
-                    </tfoot>
-                </table>
-            </div>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr>
+                        <th>Total</th>
+                        <th>{{ totalVendu|number_format(2, ',', ' ') }} €</th>
+                        <th>{{ totalFournitures|number_format(2, ',', ' ') }} €</th>
+                        <th>{{ (totalVendu - totalFournitures)|number_format(2, ',', ' ') }} €</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
         {% endif %}
     </section>
 
-    {% if not chantier.archive %}
-        <div class="bp-form-actions" data-edit-only="">
-            {{ include('chantier/_delete_form.html.twig') }}
-        </div>
-    {% endif %}
+    <div class="bp-form-actions">
+        {{ include('chantier/_delete_form.html.twig') }}
+    </div>
 {% endblock %}

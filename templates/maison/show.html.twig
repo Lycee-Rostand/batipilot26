@@ -19,7 +19,7 @@
             <dt>Rue</dt><dd>{{ maison.rue ?: '-' }}</dd>
             <dt>Code postal</dt><dd>{{ maison.copos ?: '-' }}</dd>
             <dt>Ville</dt><dd>{{ maison.ville ?: '-' }}</dd>
-            <dt>Client</dt><dd>{{ maison.client ? maison.client.prenom1 ~ ' ' ~ maison.client.nom1 : '-' }}</dd>
+            <dt>Client</dt><dd>{{ maison.client ? maison.client.prenom ~ ' ' ~ maison.client.nom : '-' }}</dd>
             <dt>Type de charpente</dt><dd>{{ maison.typeCharpente ? maison.typeCharpente.nom : '-' }}</dd>
             <dt>Année de construction</dt><dd>{{ maison.anneeConstruction ? maison.anneeConstruction|date('d/m/Y') : '-' }}</dd>
             <dt>Section cadastrale</dt><dd>{{ maison.sectionCadastrale ?: '-' }}</dd>

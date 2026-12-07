@@ -132,7 +132,7 @@ class Prestation
         return $this->dateDebutValidite;
     }
 
-    public function setDateDebutValidite(?\DateTimeInterface $dateDebutValidite): static
+    public function setDateDebutValidite(\DateTimeInterface $dateDebutValidite): static
     {
         $this->dateDebutValidite = $dateDebutValidite;
         return $this;

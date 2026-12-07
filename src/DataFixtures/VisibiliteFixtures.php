@@ -6,25 +6,24 @@ use App\Entity\Visibilite;
 use Doctrine\Bundle\FixturesBundle\Fixture;
 use Doctrine\Persistence\ObjectManager;
 
-/** Endroits de l'application où un poste peut être affiché (code sur 3 lettres). */
+/** Visibilite des poste (PROPOSITION, à valider avec l'équipe). */
 class VisibiliteFixtures extends Fixture
 {
-    /** code => libellé */
-    public const VISIBILITES = [
-        'DEV' => 'Devis',
-        'CHA' => 'Suivi de chantier',
-        'HEU' => 'Saisie des heures',
+    /** clé de référence => libelle */
+    private const VALEURS = [
+        'chantier'  => ['c', 'Chantier'],
+        'devis' => ['d', 'Devis'],
     ];
 
     public function load(ObjectManager $manager): void
     {
-        foreach (self::VISIBILITES as $code => $libelle) {
-            $visibilite = (new Visibilite())
+        foreach (self::VALEURS as $cle => [$code, $libelle]) {
+            $objet = (new Visibilite())
                 ->setCode($code)
                 ->setLibelle($libelle);
 
-            $manager->persist($visibilite);
-            $this->addReference('visibilite_' . $code, $visibilite);
+            $manager->persist($objet);
+            $this->addReference('visibilite_' . $cle, $objet);
         }
 
         $manager->flush();

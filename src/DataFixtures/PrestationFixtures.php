@@ -7,7 +7,6 @@ use App\Entity\Prestation;
 use App\Entity\Tva;
 use App\Entity\Unite;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Common\DataFixtures\DependentFixtureInterface;
 use Doctrine\Persistence\ObjectManager;
 
@@ -15,7 +14,7 @@ use Doctrine\Persistence\ObjectManager;
  * Catalogue des prestations (tableur chiffrages_ouvrages_2026), tarifs valables du 01/01/2026 au 31/12/2026.
  * Montants en HT (prix TTC du tableur / (1 + TVA)), null quand le tableur n'a pas de prix exploitable.
  */
-class PrestationFixtures extends Fixture implements DependentFixtureInterface, FixtureGroupInterface
+class PrestationFixtures extends Fixture implements DependentFixtureInterface
 {
     /** clé du poste => TVA appliquée à ses prestations */
     private const TVA_PAR_POSTE = [
@@ -52,7 +51,6 @@ class PrestationFixtures extends Fixture implements DependentFixtureInterface, F
             ['CH15', 'Déplacement du groupe de ventilation mécanique y compris modification des gaines si nécessaire', null, null],
             ['CH16', 'Dévoiement ou modification du câblage électrique si nécessaire à l\'exécution des travaux', null, null],
             ['CH17', 'Mise en sac d’une partie de la laine de roche/verre soufflée existante pour pouvoir effectuer les travaux et repose entre les solives avant pose du plancher', null, null],
-            // Chiffrage structure (sans code dans le tableur)
             ['', 'charpente < 10m2', '409.09', 'm2'],
             ['', 'charpente 10-20m2', '386.36', 'm2'],
             ['', 'charpente 21-30m2', '363.64', 'm2'],
@@ -279,11 +277,6 @@ class PrestationFixtures extends Fixture implements DependentFixtureInterface, F
         ],
     ];
 
-    public static function getGroups(): array
-    {
-        return ['reference'];
-    }
-
     public function load(ObjectManager $manager): void
     {
         foreach (self::PRESTATIONS as $cleePoste => $lignes) {
@@ -304,9 +297,6 @@ class PrestationFixtures extends Fixture implements DependentFixtureInterface, F
                     ->setUnite($cleeUnite ? $this->getReference('unite_' . $cleeUnite, Unite::class) : null);
 
                 $manager->persist($prestation);
-                if ($code !== '') {
-                    $this->addReference('prestation_' . $code, $prestation);
-                }
             }
         }
 

@@ -39,7 +39,7 @@ class Poste
     #[ORM\OneToMany(targetEntity: ChantierPoste::class, mappedBy: 'poste')]
     private Collection $chantierPostes;
 
-    #[ORM\ManyToOne(inversedBy: 'poste')]
+    #[ORM\ManyToOne(inversedBy: 'posteTemp')]
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     /**

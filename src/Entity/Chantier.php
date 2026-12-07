@@ -26,7 +26,7 @@ class Chantier
     private ?\DateTime $dateFinPrevue = null;
 
     #[ORM\Column]
-    private ?int $archive = 0;
+    private ?int $archive = null;
 
     #[ORM\Column(type: Types::TEXT, nullable: true)]
     private ?string $commentaire = null;
@@ -55,7 +55,8 @@ class Chantier
     public function __construct()
     {
         $this->chantierTaches = new ArrayCollection();
-        $this->chantierPostes = new ArrayCollection();$this->interPrestataires = new ArrayCollection();
+        $this->chantierPostes = new ArrayCollection();
+        $this->interPrestataires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -70,7 +71,7 @@ class Chantier
 
     public function setReference(string $reference): static
     {
-        $this->reference =$reference;
+        $this->reference = $reference;
 
         return $this;
     }
@@ -82,7 +83,7 @@ class Chantier
 
     public function setDateDemarrage(\DateTime $dateDemarrage): static
     {
-        $this->dateDemarrage =$dateDemarrage;
+        $this->dateDemarrage = $dateDemarrage;
 
         return $this;
     }
@@ -94,7 +95,7 @@ class Chantier
 
     public function setDateFinPrevue(\DateTime $dateFinPrevue): static
     {
-        $this->dateFinPrevue =$dateFinPrevue;
+        $this->dateFinPrevue = $dateFinPrevue;
 
         return $this;
     }
@@ -106,7 +107,7 @@ class Chantier
 
     public function setArchive(int $archive): static
     {
-        $this->archive =$archive;
+        $this->archive = $archive;
 
         return $this;
     }
@@ -118,7 +119,7 @@ class Chantier
 
     public function setCommentaire(?string $commentaire): static
     {
-        $this->commentaire =$commentaire;
+        $this->commentaire = $commentaire;
 
         return $this;
     }
@@ -130,7 +131,7 @@ class Chantier
 
     public function setStatut(?StatutChantier $statut): static
     {
-        $this->statut =$statut;
+        $this->statut = $statut;
 
         return $this;
     }
@@ -156,7 +157,9 @@ class Chantier
     public function removeChantierTach(ChantierTache $chantierTach): static
     {
         if ($this->chantierTaches->removeElement($chantierTach)) {
-            if ($chantierTach->getChantier() === $this) {$chantierTach->setChantier(null);
+            // set the owning side to null (unless already changed)
+            if ($chantierTach->getChantier() === $this) {
+                $chantierTach->setChantier(null);
             }
         }
 
@@ -184,7 +187,9 @@ class Chantier
     public function removeChantierPoste(ChantierPoste $chantierPoste): static
     {
         if ($this->chantierPostes->removeElement($chantierPoste)) {
-            if ($chantierPoste->getChantier() === $this) {$chantierPoste->setChantier(null);
+            // set the owning side to null (unless already changed)
+            if ($chantierPoste->getChantier() === $this) {
+                $chantierPoste->setChantier(null);
             }
         }
 
@@ -212,7 +217,9 @@ class Chantier
     public function removeInterPrestataire(InterPrestataire $interPrestataire): static
     {
         if ($this->interPrestataires->removeElement($interPrestataire)) {
-            if ($interPrestataire->getChantier() === $this) {$interPrestataire->setChantier(null);
+            // set the owning side to null (unless already changed)
+            if ($interPrestataire->getChantier() === $this) {
+                $interPrestataire->setChantier(null);
             }
         }
 

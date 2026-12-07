@@ -4,14 +4,13 @@ namespace App\DataFixtures;
 
 use App\Entity\TarifStructure;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
 /**
  * Tranches "charpente" de la feuille STRUCTURE chiffrage 2026.
  * Prix au m² en HT (prix TTC du tableur / 1,10).
  */
-class TarifStructureFixtures extends Fixture implements FixtureGroupInterface
+class TarifStructureFixtures extends Fixture
 {
     /** [surface min, surface max, montant HT au m²] */
     private const TRANCHES = [
@@ -25,11 +24,6 @@ class TarifStructureFixtures extends Fixture implements FixtureGroupInterface
         ['61.00', '70.99',   '250.00'],
         ['71.00', '9999.99', '227.27'],
     ];
-
-    public static function getGroups(): array
-    {
-        return ['reference'];
-    }
 
     public function load(ObjectManager $manager): void
     {

@@ -4,10 +4,9 @@ namespace App\DataFixtures;
 
 use App\Entity\Unite;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class UniteFixtures extends Fixture implements FixtureGroupInterface
+class UniteFixtures extends Fixture
 {
     /** clé de référence => [libellé, description] */
     private const UNITES = [
@@ -17,11 +16,6 @@ class UniteFixtures extends Fixture implements FixtureGroupInterface
         'unite'   => ['unité', "À l'unité"],
         'forfait' => ['forfait', 'Prix forfaitaire'],
     ];
-
-    public static function getGroups(): array
-    {
-        return ['reference'];
-    }
 
     public function load(ObjectManager $manager): void
     {

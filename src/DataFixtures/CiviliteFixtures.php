@@ -4,21 +4,15 @@ namespace App\DataFixtures;
 
 use App\Entity\Civilite;
 use Doctrine\Bundle\FixturesBundle\Fixture;
-use Doctrine\Bundle\FixturesBundle\FixtureGroupInterface;
 use Doctrine\Persistence\ObjectManager;
 
-class CiviliteFixtures extends Fixture implements FixtureGroupInterface
+class CiviliteFixtures extends Fixture
 {
     /** clé de référence => [nom court, nom long] */
     private const CIVILITES = [
         'm'   => ['M.', 'Monsieur'],
         'mme' => ['Mme', 'Madame'],
     ];
-
-    public static function getGroups(): array
-    {
-        return ['reference'];
-    }
 
     public function load(ObjectManager $manager): void
     {
