@@ -4,7 +4,7 @@
     {% set profil = app.request.cookies.get('bp_profil', 'responsable') %}
 {% endif %}
 {% extends {
-    admin: 'admin/base.html.twig',
-    responsable: 'responsable/base.html.twig',
-    employe: 'espace_employe/base.html.twig'
-}[profil] ?? 'responsable/base.html.twig' %}
+    admin: 'base_admin.html.twig',
+    responsable: 'base_responsable.html.twig',
+    employe: 'base_employe.html.twig'
+}[profil] ?? 'base_responsable.html.twig' %}

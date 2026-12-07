@@ -9,26 +9,60 @@
             <p class="subtitle">Statuts possibles d'un chantier.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('app_statut_chantier_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un statut</a>
+            <button type="button" class="m-btn m-btn--primary" data-inline-add="js-statut-chantier-table">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un statut
+            </button>
         </div>
     </div>
 
     <section class="m-card">
         <div class="bp-table-wrap">
-            <table class="bp-table bp-table--cards">
+            <table class="bp-table bp-table--cards js-inline-crud" id="js-statut-chantier-table"
+                   data-new-url="{{ path('app_statut_chantier_new') }}"
+                   data-form-name="statut_chantier"
+                   data-csrf="{{ csrf_token('submit') }}"
+                   data-max-length="50"
+                   data-placeholder="Nom du statut…"
+                   data-duplicate-message="Ce statut existe déjà.">
                 <thead><tr><th>Nom</th><th>Archivé</th><th class="is-end">Actions</th></tr></thead>
                 <tbody>
                 {% for statut_chantier in statut_chantiers %}
-                    <tr>
-                    <td class="bp-table__ref" data-label="Nom">{{ statut_chantier.nom }}</td>
-                    <td data-label="Archivé">{% if statut_chantier.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</td>
-                    <td class="is-end"><div class="bp-actions"><a class="bp-link" href="{{ path('app_statut_chantier_show', {'id': statut_chantier.id}) }}">Voir</a><a class="bp-link" href="{{ path('app_statut_chantier_edit', {'id': statut_chantier.id}) }}">Modifier</a></div></td>
+                    <tr data-row-id="{{ statut_chantier.id }}"
+                        data-edit-url="{{ path('app_statut_chantier_edit', {'id': statut_chantier.id}) }}"
+                        data-nom="{{ statut_chantier.nom }}"
+                        data-archive="{{ statut_chantier.archive ? 1 : 0 }}">
+                        <td class="bp-table__ref js-nom-cell" data-label="Nom">{{ statut_chantier.nom }}</td>
+                        <td data-label="Archivé">
+                            {% if statut_chantier.archive %}
+                                <span class="bp-badge">Archivé</span>
+                            {% else %}
+                                <span class="bp-badge bp-badge--success">Actif</span>
+                            {% endif %}
+                        </td>
+                        <td class="is-end" data-label="Actions">
+                            <div class="bp-actions js-row-actions">
+                                <form method="post" class="bp-inline-form"
+                                      action="{{ path('app_statut_chantier_archive', {'id': statut_chantier.id}) }}"
+                                      data-bp-confirm="{{ statut_chantier.archive ? 'Activer ce statut ?' : 'Archiver ce statut ?' }}"
+                                      data-bp-confirm-label="{{ statut_chantier.archive ? 'Activer' : 'Archiver' }}"
+                                      data-bp-confirm-color="{{ statut_chantier.archive ? '#16a34a' : '#dc2626' }}">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ statut_chantier.id) }}">
+                                    <button type="submit" class="bp-link bp-link-btn">{{ statut_chantier.archive ? 'Activer' : 'Archiver' }}</button>
+                                </form>
+                                <button type="button" class="bp-link bp-link-btn" data-inline-rename>Renommer</button>
+                            </div>
+                        </td>
                     </tr>
                 {% else %}
-                    <tr><td colspan="3" class="bp-table__empty">Aucun statut.</td></tr>
+                    <tr class="js-inline-empty"><td colspan="3" class="bp-table__empty">Aucun statut.</td></tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     </section>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('js/batipilot/inline-crud.js') }}"></script>
 {% endblock %}
