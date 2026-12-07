@@ -9,8 +9,12 @@
             <p class="subtitle">Employés et coût horaire de main-d'œuvre.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('app_employe_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un employé</a>
-            <a href="{{ path('app_employe_archived') }}" class="bp-link bp-link--muted">Voir les employés archivés →</a>
+            <a href="{{ path('app_employe_new') }}" class="m-btn m-btn--primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                Ajouter un employé
+            </a>
+
+            <a class="m-btn m-btn--ghost" href="/employe/archived"><i class="fa-solid fa-archive" aria-hidden="true"></i>Voir les employés archivés →</a>
         </div>
     </div>
 

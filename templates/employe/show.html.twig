@@ -9,10 +9,19 @@
             <h1>{{ employe.prenom ~ ' ' ~ employe.nom }}</h1>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path(employe.archive ? 'app_employe_archived' : 'app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
-            {% if not employe.archive %}
-                <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
+
+            {% if employe.archive == 0 %}
+                <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+                {{ include('employe/_delete_form.html.twig') }}
+            {% else %}
+                <a href="/employe/archived" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+                <style>
+                body.app {
+                    --m-bg: rgb(255, 255, 208);
+                }
+                </style>
             {% endif %}
+            
         </div>
     </div>
 
@@ -26,9 +35,9 @@
         </dl>
     </section>
 
-    {% if not employe.archive %}
-        <div class="bp-form-actions">
-            {{ include('employe/_delete_form.html.twig') }}
-        </div>
+    {% if employe.archive == 0 %}
+    <div class="bp-form-actions">
+            <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
+    </div>
     {% endif %}
 {% endblock %}
