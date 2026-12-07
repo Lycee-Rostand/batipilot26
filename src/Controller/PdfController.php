@@ -63,6 +63,7 @@ class PdfController extends AbstractController
                     'description' => $prestation->getDescription(),
                     'montant_ht'  => $dp->getMontantHt(),
                     'montant_ttc' => $ttc,
+                    'taux_tva'    => $taux,
                 ];
             }
         }
