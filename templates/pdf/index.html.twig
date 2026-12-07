@@ -72,47 +72,75 @@
             <td>{{ devis.tarifStructure.montantHT ?? '-' }}</td>
         </tr>
         <tr>
-            <th>Préstations éffectués : </th>
-            <td>{% if devis.devisPrestations is not empty %}  {#  si il y a bien des préstations  #}
-                    <ul>
-                        {% for dp in devis.devisPrestations %} {# Parcourt toutes les lignes de prestations liées au devis #}
-                            {% if dp.prestation %}{# Vérifie que la prestation associée existe bien #}
-                                <li>{{ dp.prestation.description }} </li>{# Affiche la description de la prestation dans une liste #}
-                            {% endif %}
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    - {# Affiche un tiret si il n'y a pas de prestation #}
-                {% endif %}
-            </td>
-        <tr>
-            <th>Structure / Charpente : </th>
-        </tr>
-        <tr>
-            <th>Plancher / Isolation : </th>
-        </tr>
-        <tr>
-            <th>Couverture : </th>
-        </tr>
-        <tr>
-            <th>Escalier : </th>
-        </tr>
-        <tr>
-            <th>Plâtrerie - Isolation : </th>
-        </tr>
-
-        <tr>
-            <th>Plâtrerie - Cloison : </th>
-        </tr>
-        <tr>
-            <th>Sols - Murs : </th>
-        </tr>
-        <tr>
-            <th>Électricité : </th>
-        </tr>
-        <tr>
-            <th>Plomberie : </th>
-        </tr>        
+            {% for poste in postes %}
+            {% set lignes = prestationsParPoste[poste.id] ?? [] %}
+            <tr>
+                <th>{{ poste.libelle }} :</th>
+                <td>
+                    {% if lignes is not empty %}
+                        <ul>
+                            {% for ligne in lignes %}
+                                <li>
+                                    {{ ligne.description }}
+                                    {% if ligne.montant_ht is not null %}
+                                        — {{ ligne.montant_ht|number_format(2, ',', ' ') }} € HT
+                                    {% endif %}
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    {% endif %}
+                </td>
+            </tr>
+        {% endfor %}
     </table>
+
+    <h1>CONDITIONS GENERALES</h1>
+    <h4>1/ CONDITIONS DE VENTE :</h4>
+    <p>Les prix sont fermes et définitifs le jour de la signature du présent devis. Le présent devis est valable pour une durée de 1 mois, passé ce délai les prix seront actualisés conformément à l’indice du coût de la construction.</p>
+    
+    <h4>2/ RESERVES DE PROPRIETE :</h4>
+    <p>Les marchandises livrées restant notre propriété jusqu’au paiement intégral de la facture, nous nous réservons le droit de les reprendre au cas où elles ne seraient pas payées à l’échéance prévue.Le client reste responsable de la protection et de l’assurance des marchandises livrées.</p>
+    
+    <h4>3/ GESTION DES DECHETS :</h4>
+    <p>L’ensemble des déchets générés sur le chantier suite à l’intervention de notre entreprise sera évacué par nos équipes et traité en interne par notre société. Notre partenaire Véolia recyclage valorisation Normandie met à notre disposition, à notre demande une benne de 15 m3 pour effectuer le tri des déchets à destination du site INF – ISDND – Les Aucrais 2 – 14190 URVILLE.</p>
+    
+    <h4>4/ GARANTIES :</h4>
+    <p>Conformément aux dispositions légales et réglementaires relatives à l’assurance dans le domaine du bâtiment, tous nos travaux sont garantis pendant 10 ans sans limite de somme. Sont également comprises : La garantie du bon fonctionnement et la responsabilité civile du chef d’entreprise dans les limites posées par les articles 1792 – 1792.2 – 1792.3 et 2270 du code civil.</p>
+    
+    <h4>5/ QUALIFICATION :</h4>
+    <p>Agrée RGE mention Efficacité Energétique n° E-E81737.QUALIBAT n°8621</p>
+    <p>Compagnie : AXA Agent MM Chavanes et Fauche 32 Place 36 Régiment Infanterie 14000 CAEN N° 5826431604, assuré en France</p>
+    <p>NB.  La garantie n’est acquise qu’après le paiement des sommes dues par le client ou la société de crédit</p>
+
+    <h4>6/ MEDIATION EN CAS DE LITIGE :</h4>
+    <p>Lorsqu'une des parties ne se conforme pas aux conditions du devis, l'autre partie la met en demeure d'y satisfaire par lettre recommandée avec accusé de réception.</p>
+    <p>Conformément aux articles L.616-1 et R.616-1 du Code de la consommation, le maître de l’ouvrage, consommateur personne physique, peut, après échec de la procédure prévue à l’alinéa ci-dessus, recourir à la médiation de la consommation en s’adressant au CM2C :</p>
+    <p>• soit par courrier postal au CM2C, 49 Rue de Ponthieu 75008 PARIS ;</p>
+    <p>• soit par dépôt en ligne de son dossier sur le site https://cm2c.net/</p>
+    <p>En cas de litige avec un maître de l’ouvrage consommateur, les litiges seront portés devant le tribunal du lieu d’exécution des travaux ou du domicile du maître de l’ouvrage. En cas de litige avec un maître d’ouvrage professionnel, les litiges seront portés devant les tribunaux du ressort de la cour d’appel de Caen. </p>
+
+    <h4>7/ PROTECTION DES DONNEES PERSONNELLES :</h4>
+    <p>Les données personnelles collectées par l’entreprise sont enregistrées dans son fichier clients. L’ensemble des informations collectées sont nécessaires à la conclusion et à l’exécution du contrat et seront principalement utilisées pour la bonne gestion des relations avec le maître de l’ouvrage et le traitement des commandes avec les fournisseurs.</p>
+    <p>Les informations personnelles collectées seront conservées aussi longtemps que nécessaire à l’exécution du contrat, à l’accomplissement par l’entreprise de ses obligations légales et réglementaires ou encore à l’exercice des prérogatives lui étant reconnues par la loi et la jurisprudence. L’accès aux données personnelles est strictement limité aux employés et préposés de l’entreprise, habilités à les traiter en raison de leurs fonctions.</p>
+    <p>Les informations recueillies pourront éventuellement être communiquées à des tiers liés à l’entreprise par contrat pour l’exécution des tâches sous-traitées nécessaires à la gestion du contrat, sans qu’une autorisation du maitre de l’ouvrage soit nécessaire. En dehors des cas énoncés ci-dessus, l’entreprise s’engage à ne pas vendre, louer, céder ou donner accès à des tiers aux données sans consentement préalable du maître de l’ouvrage, à moins d’y être contrainte en raison d’un motif légitime (obligation légale, lutte contre la fraude ou l’abus, exercice des droits de la défense, etc.).</p>
+    <p>Conformément aux dispositions légales et réglementaires applicables, le maître de l’ouvrage bénéficie d’un droit d’accès, de rectification, de portabilité et d’effacement de ses données ou encore de limitation du traitement. Il peut également, pour de motifs légitimes, s’opposer au traitement des données le concernant. Le maître de l’ouvrage peut, sous réserve de la production d’un justificatif d’identité valide, exercer ses droits en contactant Madame D.A, Présidente, au 02 xx xx xx xx. Le maître de l’ouvrage peut également s’inscrire sur la liste d’opposition au démarchage téléphonique bloctel.gouv.fr. En cas de difficultés en lien avec la gestion de ses données personnelles, le maître de l’ouvrage peut adresser une réclamation auprès de la Commission Nationale de l’Informatique et des Libertés ou de toute autre autorité compétente.</p>
+
+    <h4>8/ DELAI D’EXECUTION :</h4>
+    <p>Entre 2 et 8 semaines suivant l’importance du chantier</p>
+    
+    <h4>9/ CONDITIONS DE PAIEMENT :</h4>
+    <p>•  5 % à la commande</p>
+    <p>• 45 % au démarrage des travaux</p>
+    <p>• 30 % après la pose plâtrerie</p>
+    <p>• Solde à la réception du chantier</p>
+
+    <h4>10/ ATTESTATION DE TVA :</h4>
+    <p>En qualité de preneur de la prestation, Mr A et Mme B attestent que les conditions d’application du taux réduit de la TVA sont remplies en ce que les travaux sont effectués dans des locaux à usage d’habitation de plus de deux ans ou destinés à être affectés à l’habitation à l’issue des travaux, ne répondent pas aux conditions d’exclusion prévues par les textes, et portent sur des travaux éligibles.</p>
+
+    <h4>L’Entreprise</h4>
+    <p>Date et signature</p>
+    
+    <h4>Le Client</h4>
+    <p>Date et signature précédées de la mention « bon pour travaux »</p>
 </body>
 </html>

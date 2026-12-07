@@ -6,6 +6,7 @@ namespace App\Controller;
 
 use App\Entity\Devis;
 use App\Repository\DevisRepository;
+use App\Repository\PosteRepository;
 use Dompdf\Dompdf;
 use Dompdf\Options;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -19,22 +20,40 @@ class PdfController extends AbstractController
     public function __construct(
         private readonly Environment $twig,
         private readonly DevisRepository $devisRepository,
+        private readonly PosteRepository $posteRepository,
     ) {
     }
 
     #[Route('/generer-pdf', name: 'app_generer_pdf', methods: ['GET', 'POST'])]
     public function pdf(): Response
     {
-        // Récupère le dernier devis (ou remplacez par find($id) / findOneBy(...))
         $devis = $this->devisRepository->findOneBy([], ['id' => 'DESC']);
-        //$devis = $this->devisRepository->find(41);
 
         if (!$devis instanceof Devis) {
             throw $this->createNotFoundException('Aucun devis trouvé.');
         }
 
+        // Récupère tous les postes depuis la base triés par 'ordre'
+        $postes = $this->posteRepository->findBy([], ['ordre' => 'ASC']);
+
+        // Groupe les prestations du devis par poste_id
+        $prestationsParPoste = [];
+        foreach ($devis->getDevisPrestations() as $dp) {
+            $prestation = $dp->getPrestation();
+            $poste = $prestation?->getPoste();
+
+            if ($prestation !== null && $poste !== null) {
+                $prestationsParPoste[$poste->getId()][] = [
+                    'description' => $prestation->getDescription(),
+                    'montant_ht'  => $dp->getMontantHt(), // adaptez selon le getter : getMontantHT() ou getMontantHt()
+                ];
+            }
+        }
+
         $html = $this->twig->render('pdf/index.html.twig', [
-            'devis' => $devis,
+            'devis'               => $devis,
+            'postes'              => $postes,
+            'prestationsParPoste' => $prestationsParPoste,
         ]);
 
         $options = new Options();
