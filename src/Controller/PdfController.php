@@ -26,8 +26,8 @@ class PdfController extends AbstractController
     public function pdf(): Response
     {
         // Récupère le dernier devis (ou remplacez par find($id) / findOneBy(...))
-        //$devis = $this->devisRepository->findOneBy([], ['id' => 'DESC']);
-        $devis = $this->devisRepository->find(32);
+        $devis = $this->devisRepository->findOneBy([], ['id' => 'DESC']);
+        //$devis = $this->devisRepository->find(41);
 
         if (!$devis instanceof Devis) {
             throw $this->createNotFoundException('Aucun devis trouvé.');
