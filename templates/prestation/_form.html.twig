@@ -1,0 +1,44 @@
+<style>
+  .pf{--bleu:#0b6fd4;--bord:#e3e7ec;--gris:#5f6873;--texte:#262c35;--rouge:#c62828;color:var(--texte);max-width:900px}
+  .pf-carte{background:#fff;border:1px solid var(--bord);border-radius:8px;padding:20px}
+  .pf-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .pf-large{grid-column:1/-1}
+  .pf label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
+  .pf input,.pf select,.pf textarea{width:100%;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--bord);border-radius:6px;font:inherit;background:#fff;color:inherit}
+  .pf textarea{min-height:110px;resize:vertical}
+  .pf input:focus,.pf select:focus,.pf textarea:focus{outline:2px solid var(--bleu);outline-offset:1px}
+  .pf-case label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0}
+  .pf-case input{width:auto;min-height:0}
+  .pf ul{margin:6px 0 0;padding:0;list-style:none;color:var(--rouge);font-size:13px}
+  .pf-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
+  .pf-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--bord);border-radius:6px;background:#fff;color:var(--texte);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+  .pf-btn:hover{border-color:var(--bleu);color:var(--bleu)}
+  .pf-btn--principal{background:var(--bleu);border-color:var(--bleu);color:#fff}
+  .pf-btn--principal:hover{color:#fff;opacity:.9}
+  @media (max-width:640px){.pf-grille{grid-template-columns:1fr}}
+</style>
+
+{{ form_start(form, {attr: {class: 'pf'}}) }}
+  <div class="pf-carte">
+    {{ form_errors(form) }}
+    <div class="pf-grille">
+      <div>{{ form_row(form.poste) }}</div>
+      <div>{{ form_row(form.code) }}</div>
+      <div class="pf-large">{{ form_row(form.description) }}</div>
+      <div>{{ form_row(form.unite) }}</div>
+      <div>{{ form_row(form.montantUnitaire) }}</div>
+      <div>{{ form_row(form.tva) }}</div>
+      <div></div>
+      <div>{{ form_row(form.dateDebutValidite) }}</div>
+      <div>{{ form_row(form.dateFinValidite) }}</div>
+      {% if form.archive is defined %}
+        <div class="pf-large pf-case">{{ form_row(form.archive) }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="pf-actions">
+    <a href="{{ path('app_prestation_index') }}" class="pf-btn">Annuler</a>
+    <button type="submit" class="pf-btn pf-btn--principal">{{ bouton|default('Enregistrer') }}</button>
+  </div>
+{{ form_end(form) }}

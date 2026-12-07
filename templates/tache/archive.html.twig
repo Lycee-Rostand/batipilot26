@@ -1,0 +1,22 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Tâches archivées{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_tache_index') }}">Tâches par poste</a><span aria-hidden="true">/</span><span>Archives</span></nav>
+            <h1>Tâches archivées</h1>
+            <p class="subtitle">Tâches archivées, regroupées par poste.</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_tache_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour aux tâches</a>
+        </div>
+    </div>
+
+    {{ include('tache/_liste_par_poste.html.twig', {vide: 'Aucune tâche archivée.'}) }}
+{% endblock %}
+
+{% block javascripts %}
+    <script src="{{ asset('js/batipilot/pagination.js') }}"></script>
+{% endblock %}

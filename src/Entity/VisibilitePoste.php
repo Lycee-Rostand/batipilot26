@@ -17,6 +17,9 @@ class VisibilitePoste
     #[ORM\Column(nullable: true)]
     private ?int $archive = null;
 
+    #[ORM\Column(nullable: true)]
+    private ?int $ordre = null;
+
     #[ORM\ManyToOne(inversedBy: 'visibilitePostes')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Poste $poste = null;
@@ -38,6 +41,18 @@ class VisibilitePoste
     public function setArchive(?int $archive): static
     {
         $this->archive = $archive;
+
+        return $this;
+    }
+
+    public function getOrdre(): ?int
+    {
+        return $this->ordre;
+    }
+
+    public function setOrdre(?int $ordre): static
+    {
+        $this->ordre = $ordre;
 
         return $this;
     }

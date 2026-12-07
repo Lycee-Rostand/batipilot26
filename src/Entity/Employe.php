@@ -3,6 +3,8 @@
 namespace App\Entity;
 
 use App\Repository\EmployeRepository;
+use Doctrine\Common\Collections\ArrayCollection;
+use Doctrine\Common\Collections\Collection;
 use Doctrine\ORM\Mapping as ORM;
 
 #[ORM\Entity(repositoryClass: EmployeRepository::class)]
@@ -28,6 +30,17 @@ class Employe
     #[ORM\ManyToOne(inversedBy: 'employes')]
     #[ORM\JoinColumn(nullable: true)]
     private ?TypeCharpente $type_charpente = null;
+
+    /**
+     * @var Collection<int, InterEmploye>
+     */
+    #[ORM\OneToMany(targetEntity: InterEmploye::class, mappedBy: 'employe')]
+    private Collection $interEmployes;
+
+    public function __construct()
+    {
+        $this->interEmployes = new ArrayCollection();
+    }
 
     public function getId(): ?int
     {
@@ -90,6 +103,36 @@ class Employe
     public function setTypeCharpente(?TypeCharpente $type_charpente): static
     {
         $this->type_charpente = $type_charpente;
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, InterEmploye>
+     */
+    public function getInterEmployes(): Collection
+    {
+        return $this->interEmployes;
+    }
+
+    public function addInterEmploye(InterEmploye $interEmploye): static
+    {
+        if (!$this->interEmployes->contains($interEmploye)) {
+            $this->interEmployes->add($interEmploye);
+            $interEmploye->setEmploye($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterEmploye(InterEmploye $interEmploye): static
+    {
+        if ($this->interEmployes->removeElement($interEmploye)) {
+            // set the owning side to null (unless already changed)
+            if ($interEmploye->getEmploye() === $this) {
+                $interEmploye->setEmploye(null);
+            }
+        }
 
         return $this;
     }

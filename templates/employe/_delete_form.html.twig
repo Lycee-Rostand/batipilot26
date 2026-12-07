@@ -1,4 +1,4 @@
-<form method="post" action="{{ path('app_employe_delete', {'id': employe.id}) }}" onsubmit="return confirm('Are you sure you want to delete this item?');">
+<form method="post" action="{{ path('app_employe_delete', {'id': employe.id}) }}" data-bp-confirm="Archiver cet employé ?" data-bp-confirm-label="Archiver">
     <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ employe.id) }}">
-    <button class="m-btn m-btn--danger">Archiver</button>
+    <button class="m-btn m-btn--danger"><i class="fa-solid fa-archive" aria-hidden="true"></i>Archiver</button>
 </form>
