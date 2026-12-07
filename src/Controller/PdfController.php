@@ -43,9 +43,12 @@ class PdfController extends AbstractController
             $poste = $prestation?->getPoste();
 
             if ($prestation !== null && $poste !== null) {
+                $tauxTva = $prestation->getTva()?->getTaux();
+
                 $prestationsParPoste[$poste->getId()][] = [
                     'description' => $prestation->getDescription(),
-                    'montant_ht'  => $dp->getMontantHt(), 
+                    'montant_ht'  => $dp->getMontantHt(),
+                    'taux_tva'    => $tauxTva !== null ? (float) $tauxTva : 0.0,
                 ];
             }
         }

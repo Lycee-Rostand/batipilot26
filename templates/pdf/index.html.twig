@@ -83,7 +83,7 @@
 
     {# ───────── POSTES ───────── #}
     {% for poste in postes %}
-        {% set lignes = prestationsParPoste[poste.id] ?? [] %}
+    {% set lignes = prestationsParPoste[poste.id] ?? [] %}
         {% if lignes is not empty %}
             <div class="poste">
                 <h3>{{ poste.libelle }}</h3>
@@ -92,7 +92,10 @@
                         <li>
                             {{ ligne.description }}
                             {% if ligne.montant_ht is not null %}
-                                — {{ ligne.montant_ht}} € HT
+                                {% set taux = ligne.taux_tva ?? 0 %}
+                                {% set montant_ttc = ligne.montant_ht * (1 + taux / 100) %}
+
+                                — {{ montant_ttc|number_format(2, ',', ' ') }} € TTC
                             {% endif %}
                         </li>
                     {% endfor %}
