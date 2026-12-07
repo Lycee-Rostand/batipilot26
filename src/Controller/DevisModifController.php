@@ -9,6 +9,8 @@ use App\Repository\DevisModifRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -90,5 +92,14 @@ final class DevisModifController extends AbstractController
                 ['version' => 'DESC']
             ),
         ]);
+    }
+
+    #[Route('/{id}/pdf', name: 'app_devis_modif_pdf', methods: ['GET'])]
+    public function pdf(DevisModif $devisModif, #[Autowire('%kernel.project_dir%')] string $projectDir): Response
+    {
+        $devis = $devisModif->getDevis();
+        $path = "$projectDir/var/ressources/{$devis->getMaison()->getId()}/devis/{$devis->getRefInterne()}-V{$devisModif->getVersion()}.pdf";
+
+        return $this->file($path, null, ResponseHeaderBag::DISPOSITION_INLINE);
     }
 }
