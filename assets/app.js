@@ -7,6 +7,8 @@
 
 // IMPORT COMPONENTS
 import './components/bp-sections.js';
+import './batipilot/bp-core.js';
+import './batipilot/bp-ui.js';
 
 
 console.log('ASSET MAPPER FONCTIONNE !!!!');
