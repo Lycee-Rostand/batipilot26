@@ -37,13 +37,16 @@
         .signatures h4 { font-weight: bold; }
     </style>
 </head>
+
 {#  COMMENTAIRE GENERAUX POUR LA COMPREHENSION l'opérateur ?? permet de renvoyer la valeur de gauche si elle est définie et non nulle, sinon la valeur de droite  #}
+{# ~ permet de concatener en twig #}
 <body>
     <div class="footer">
         <div class="page"></div>
     </div>
 
     {# ───────── EN-TÊTE ───────── #}
+
     <table class="header">
         <tr>
             <td style="width:65%">
@@ -72,6 +75,7 @@
     </table>
 
     {# ───────── STRUCTURE / CHARPENTE ───────── #}
+
     <div class="poste">
         <h3>Charpente</h3>
         <ul>
@@ -82,6 +86,7 @@
     </div>
 
     {# ───────── POSTES ───────── #}
+
     {% for poste in postes %}
     {% set prestations = prestationsParPoste[poste.id] ?? [] %}
         {% if prestations is not empty %}
@@ -100,6 +105,7 @@
     {% endfor %}
 
     {# ───────── LIGNE SUPPLÉMENTAIRE / PRIME ───────── #}
+
     <div class="poste">
         <h3>Ligne de devis supplémentaire</h3>
         <ul>
@@ -140,6 +146,7 @@
 
 
     {# ───────── CONDITIONS GÉNÉRALES ───────── #}
+
     <h1 class="cg">CONDITIONS GENERALES</h1>
 
     <h4>1/ CONDITIONS DE VENTE :</h4>
