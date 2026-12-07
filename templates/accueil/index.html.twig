@@ -151,5 +151,6 @@
 {% endblock %}
 
 {% block javascripts %}
+    {% block importmap %}{{ importmap('app') }}{% endblock %}
     <script src="{{ asset('vendor/chartjs/chart.umd.js-4.5.1.min.js') }}"></script>
 {% endblock %}
