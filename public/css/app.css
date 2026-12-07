@@ -6621,11 +6621,3 @@ body.bp-login .bp-login__register strong {
 .bp-inline-edit__error {
   color: #dc2626;
 }
-body.app .page-footer {
-  display: flex;
-  align-items: flex-end;
-  justify-content: end;
-  gap: 16px;
-  flex-wrap: wrap;
-  margin-top: 70px;
-}
