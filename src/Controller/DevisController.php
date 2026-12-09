@@ -14,20 +14,46 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\DevisPdfGenerer;
 
 #[Route('/devis')]
 final class DevisController extends AbstractController
 {
     private const TOTAL_STEPS = 12;
+    private const PER_PAGE = 5;
+    private const PER_PAGE_ARCHIVE = 15;
 
-    #[Route(name: 'app_devis_index', methods: ['GET'])]
-    public function index(DevisRepository $devisRepository): Response
+     #[Route(name: 'app_devis_index', methods: ['GET'])]
+    public function index(Request $request, DevisRepository $repo): Response
     {
         return $this->render('devis/index.html.twig', [
-            'brouillons' => $devisRepository->findByEtatCode('brouillon'),
-            'attenteClient' => $devisRepository->findByEtatCode('en attente'),
-            'signes' => $devisRepository->findByEtatCode('signe'),
+            'brouillons'    => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('brouillon', $p, self::PER_PAGE), $request, 'brouillons', self::PER_PAGE),
+            'attenteClient' => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('en attente', $p, self::PER_PAGE), $request, 'attenteClient', self::PER_PAGE),
+            'signes'        => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('signe', $p, self::PER_PAGE), $request, 'signes', self::PER_PAGE),
         ]);
+    }
+
+    private function paginate(callable $fetch, Request $request, string $key, int $perPage): array
+    {
+        $param = 'page_' . $key;
+        $page  = max(1, $request->query->getInt($param, 1));
+
+        $paginator = $fetch($page);
+        $total     = count($paginator);
+        $pages     = max(1, (int) ceil($total / $perPage));
+
+        if ($page > $pages) {
+            $page      = $pages;
+            $paginator = $fetch($page);
+        }
+
+        return [
+            'items' => iterator_to_array($paginator),
+            'total' => $total,
+            'page'  => $page,
+            'pages' => $pages,
+            'param' => $param,
+        ];
     }
 
     #[Route('/nouveau', name: 'app_devis_new', methods: ['GET'])]
@@ -158,6 +184,19 @@ final class DevisController extends AbstractController
         ]);
     }
 
+    #[Route('/archives', name: 'app_devis_archives', methods: ['GET'])]
+    public function showArchives(Request $request, DevisRepository $repo): Response
+    {
+        return $this->render('devis/archives.html.twig', [
+            'archives' => $this->paginate(
+                fn (int $p) => $repo->paginateArchives($p, self::PER_PAGE_ARCHIVE),
+                $request,
+                'archives',
+                self::PER_PAGE_ARCHIVE
+            ),
+        ]);
+    }
+
     #[Route('/{id}', name: 'app_devis_show', methods: ['GET'])]
     public function show(Devis $devi): Response
     {
@@ -195,15 +234,20 @@ final class DevisController extends AbstractController
         return $this->redirectToRoute('app_devis_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/archives', name: 'app_devis_archives', methods: ['GET'])]
-    public function showArchives(DevisRepository $devisRepository): Response
-    {
-        return $this->render('devis/archives.html.twig', []);
-    }
-
     #[Route('/{id}/pdf', name: 'app_devis_pdf', methods: ['GET'])]
-    public function pdf(Devis $devis, #[Autowire('%kernel.project_dir%')] string $dir): Response
+    public function pdf(Devis $devis, #[Autowire('%kernel.project_dir%')] string $dir, DevisPdfGenerer $pdfGenerer): Response //ajout de DevisPdfGenerer $pdfGenerer pour pouvoir créer des conditions par rapport au stockage du devis
     {
+        if ($devis->getMaison() === null) { // si le devis n'a pas de maison il ne peut pas y avoir de création de stockage d'un devis 
+            throw $this->createNotFoundException('Aucune maison associée à ce devis.');
+        }
+
+        $filePath = $pdfGenerer->getFilePath($devis); // fait le chemin qui va etre crée grâce a l'id de la maison , la reference du devis donc son nom et sa version
+
+        if (!is_file($filePath)) { // vérifie si le pdf est présent dan le stockage pour ne pas le générer plusieurs fois 
+            $filePath = $pdfGenerer->generateAndSave($devis);// génère le pdf si il n'existe pas encore
+        }
+
         return $this->file("$dir/var/ressources/{$devis->getMaison()->getId()}/devis/{$devis->getRefInterne()}-V{$devis->getLastVersion()}.pdf", null, ResponseHeaderBag::DISPOSITION_INLINE);
+        //lit le fichier PDF et l'affiche directemnt dans un nouvel onglet 
     }
 }

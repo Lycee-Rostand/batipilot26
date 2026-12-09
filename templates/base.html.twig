@@ -13,6 +13,7 @@
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-5.3.8.min.css') }}">
     <link rel="stylesheet" href="{{ asset('css/theme.css') }}">
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    <link rel="stylesheet" href="{{ asset('css/dropzone.css') }}">
     {% block stylesheets %}{% endblock %}
 </head>
 {% set user_name = app.user ? app.user.userIdentifier : app.request.cookies.get('bp_profil', 'Utilisateur') %}
@@ -100,11 +101,14 @@
             </main>
         </div>
     </div>
-
+    
+    <script src="{{ asset('batipilot/dropzone.js') }}"></script>
+    <script src="{{ asset('batipilot/dropzone.js') }}" defer></script>
     {% block javascripts %}
         {% block importmap %}{{ importmap('app') }}{% endblock %}
         {{ include('partials/_routes_js.html.twig') }}
         <script src="{{ asset('vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
     {% endblock %}
+
 </body>
 </html>

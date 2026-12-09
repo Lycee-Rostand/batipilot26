@@ -19,7 +19,7 @@ class Prestation
 
     #[ORM\Column]
     #[Assert\PositiveOrZero]
-    private ?int $ordre = 0;
+    private ?int $ordre = NULL;
 
     #[ORM\Column(length: 30)]
     #[Assert\NotBlank]

@@ -23,7 +23,7 @@ class PdfController extends AbstractController
         private readonly PosteRepository $posteRepository,
     ) {
     }
-
+    /*
     #[Route('/generer-pdf', name: 'app_generer_pdf', methods: ['GET', 'POST'])]
     public function pdf(): Response
     {
@@ -102,5 +102,5 @@ class PdfController extends AbstractController
         $response->headers->set('Content-Disposition', $disposition);
 
         return $response; 
-    }
+    }*/
 }
