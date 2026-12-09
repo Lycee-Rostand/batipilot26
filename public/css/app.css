@@ -6588,7 +6588,6 @@ body.bp-login .bp-login__register strong {
   color: #dc2626;
 }
 
-<<<<<<< HEAD
 /* ===== Espace entre les blocs ===== */
 .produits-groupe {
     margin-bottom: 2.5rem;
@@ -6730,21 +6729,3 @@ body.bp-login .bp-login__register strong {
         text-align: left;
     }
 }
-=======
-/* Tâches par poste : mêmes largeurs de colonnes dans chaque tableau (sauf téléphone, en cartes) */
-@media (min-width: 768px) {
-  body.app .bp-table--taches {
-    table-layout: fixed;
-    width: 100%;
-  }
-  body.app .bp-table--taches th:nth-child(1) {
-    width: 50%;
-  }
-  body.app .bp-table--taches th:nth-child(2) {
-    width: 30%;
-  }
-  body.app .bp-table--taches th:nth-child(3) {
-    width: 20%;
-  }
-}
->>>>>>> 3804d81d3b89e6637a30624c85fdd1c6e4ff2c92
