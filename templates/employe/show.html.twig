@@ -26,6 +26,18 @@
     </div>
 
     <section class="m-card">
+        {% if images is not empty %}
+        <div class="employe-gallery">
+            {% for image in images %}
+                <a href="{{ path('app_employe_image', {id: employe.id, filename: image}) }}"
+                   target="_blank" rel="noopener">
+                    <img src="{{ path('app_employe_image', {id: employe.id, filename: image}) }}"
+                         alt="Photo de {{ employe.prenom }} {{ employe.nom }}"
+                         loading="lazy">
+                </a>
+            {% endfor %}
+        </div>
+    {% endif %}
         <dl class="bp-dl">
             <dt>Nom</dt><dd>{{ employe.nom ?: '-' }}</dd>
             <dt>Prénom</dt><dd>{{ employe.prenom ?: '-' }}</dd>
