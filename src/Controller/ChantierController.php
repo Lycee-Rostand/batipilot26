@@ -177,9 +177,7 @@ final class ChantierController extends AbstractController
             $wizardService->mergeData($patch);
             $this->addFlash('success', 'Brouillon enregistré.');
 
-            return $this->redirectToRoute('app_chantier_new', [
-                'step' => $step,
-            ], Response::HTTP_SEE_OTHER);
+            return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);
         }
 
         if ($action === 'next' && $request->isMethod('POST')) {
