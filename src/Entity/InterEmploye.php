@@ -26,7 +26,7 @@ class InterEmploye
 
     #[ORM\ManyToOne(inversedBy: 'interEmployes')]
     #[ORM\JoinColumn(nullable: false)]
-    private ?employe $employe = null;
+    private ?Employe $employe = null;
 
     public function getId(): ?int
     {
@@ -69,12 +69,12 @@ class InterEmploye
         return $this;
     }
 
-    public function getEmploye(): ?employe
+    public function getEmploye(): ?Employe
     {
         return $this->employe;
     }
 
-    public function setEmploye(?employe $employe): static
+    public function setEmploye(?Employe $employe): static
     {
         $this->employe = $employe;
 

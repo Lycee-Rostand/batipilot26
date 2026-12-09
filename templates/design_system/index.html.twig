@@ -38,9 +38,9 @@
                 <thead><tr><th>Template</th><th>Rôle</th></tr></thead>
                 <tbody>
                     <tr><td data-label="Template"><code>templates/base.html.twig</code></td><td data-label="Rôle">Commun : &lt;head&gt;, barre du haut, zone de contenu, pied de page (à venir), scripts</td></tr>
-                    <tr><td data-label="Template"><code>templates/espace_employe/base.html.twig</code></td><td data-label="Rôle">Hérite du commun. Menu employé réduit, consultation seule (<code>data-readonly</code>)</td></tr>
-                    <tr><td data-label="Template"><code>templates/responsable/base.html.twig</code></td><td data-label="Rôle">Hérite du commun. Tout sauf l'administration</td></tr>
-                    <tr><td data-label="Template"><code>templates/admin/base.html.twig</code></td><td data-label="Rôle">Hérite du responsable : tout son menu + bloc <code>menu_admin</code> (données référentielles)</td></tr>
+                    <tr><td data-label="Template"><code>templates/base_employe.html.twig</code></td><td data-label="Rôle">Hérite du commun. Menu employé réduit, consultation seule (<code>data-readonly</code>)</td></tr>
+                    <tr><td data-label="Template"><code>templates/base_responsable.html.twig</code></td><td data-label="Rôle">Hérite du commun. Tout sauf l'administration</td></tr>
+                    <tr><td data-label="Template"><code>templates/base_admin.html.twig</code></td><td data-label="Rôle">Hérite du responsable : tout son menu + bloc <code>menu_admin</code> (données référentielles)</td></tr>
                     <tr><td data-label="Template"><code>templates/layout.html.twig</code></td><td data-label="Rôle">Étendu par toutes les pages : choisit le gabarit du profil connecté</td></tr>
                 </tbody>
             </table>
@@ -51,7 +51,7 @@
             <li>Écrire le titre de l'onglet dans <code>{% verbatim %}{% block title %}{% endverbatim %}</code> et le contenu dans <code>{% verbatim %}{% block body %}{% endverbatim %}</code>.</li>
             <li>Les scripts propres à la page vont dans <code>{% verbatim %}{% block javascripts %}{% endverbatim %}</code> (facultatif).</li>
             <li>Pas de <code>extends</code> dans les fichiers qui commencent par <code>_</code> (<code>_form.html.twig</code>, <code>_delete_form.html.twig</code>) : ils sont inclus dans une page.</li>
-            <li>Ne jamais étendre <code>base.html.twig</code> ni <code>admin/base.html.twig</code> directement.</li>
+            <li>Ne jamais étendre <code>base.html.twig</code> ni <code>base_admin.html.twig</code> directement.</li>
         </ol>
         <p class="bp-label mb-1">Page : templates/client/index.html.twig</p>
 {% verbatim %}
@@ -71,8 +71,8 @@
 {% endblock %}</pre>
 {% endverbatim %}
         <h3 class="bp-subcard__title mt-4">Ajouter sa page dans le menu</h3>
-        <p class="bp-help">Pour le responsable <strong>et</strong> l'administrateur (héritage) : <code>templates/responsable/base.html.twig</code>. Pour l'administrateur seulement : bloc <code>menu_admin</code> de <code>templates/admin/base.html.twig</code>. Pour l'employé : <code>templates/espace_employe/base.html.twig</code>.</p>
-        <p class="bp-label mb-1">Menu : templates/responsable/base.html.twig</p>
+        <p class="bp-help">Pour le responsable <strong>et</strong> l'administrateur (héritage) : <code>templates/base_responsable.html.twig</code>. Pour l'administrateur seulement : bloc <code>menu_admin</code> de <code>templates/base_admin.html.twig</code>. Pour l'employé : <code>templates/base_employe.html.twig</code>.</p>
+        <p class="bp-label mb-1">Menu : templates/base_responsable.html.twig</p>
 {% verbatim %}
 <pre class="bp-code">{{ menu.link('app_client_index', 'fa-solid fa-users', 'Clients &amp; maisons') }}</pre>
 {% endverbatim %}

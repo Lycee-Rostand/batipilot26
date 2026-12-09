@@ -28,7 +28,7 @@
 
         <aside class="menu-sidebar" id="main-sidebar">
             <div class="logo">
-                <a class="logo-link" href="{% block home_url %}{{ path('connexion') }}{% endblock %}" aria-label="Accueil BatiPilot">
+                <a class="logo-link" aria-label="Accueil BatiPilot">
                     <img class="bp-logo-full" src="{{ asset('images/batipilot/logo-batipilot-blanc.png') }}" alt="BatiPilot" width="131" height="44">
                     <img class="bp-logo-icon" src="{{ asset('images/batipilot/logo-batipilot-icon-blanc.png') }}" alt="" width="36" height="36">
                 </a>
@@ -68,7 +68,7 @@
                                                 </div>
                                             </div>
                                             <div class="account-dropdown__footer">
-                                                <a href="{{ path('connexion') }}"><i class="fa-solid fa-power-off"></i>Se déconnecter</a>
+                                                <a href="{{ logout_path() }}"><i class="fa-solid fa-power-off"></i>Se déconnecter</a>
                                             </div>
                                         </div>
                                     </div>
@@ -82,6 +82,17 @@
             <main id="main-content" class="main-content">
                 <div class="section__content section__content--p30">
                     <div class="container-fluid">
+                        
+                        <div class="page-header">
+                            <div>
+                                <h1>{% block title_page %}{% endblock %}</h1>
+                                <p class="subtitle">{% block subtitle_page %}{% endblock %}</p>
+                            </div>
+                            <div class="page-header__actions">
+                                {% block page_header_actions %}{% endblock %}
+                            </div>
+                        </div>
+
                         {% block body %}{% endblock %}
                     </div>
                 </div>
@@ -90,10 +101,10 @@
         </div>
     </div>
 
-    <script src="{{ asset('vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
-    {{ include('partials/_routes_js.html.twig') }}
-    <script src="{{ asset('js/batipilot/bp-ui.js') }}"></script>
-    <script src="{{ asset('js/batipilot/bp-core.js') }}"></script>
-    {% block javascripts %}{% endblock %}
+    {% block javascripts %}
+        {% block importmap %}{{ importmap('app') }}{% endblock %}
+        {{ include('partials/_routes_js.html.twig') }}
+        <script src="{{ asset('vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
+    {% endblock %}
 </body>
 </html>

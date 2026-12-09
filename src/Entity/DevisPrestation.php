@@ -17,7 +17,13 @@ class DevisPrestation
     private ?Devis $Devis = null;
 
     #[ORM\ManyToOne(inversedBy: 'devisPrestations')]
-    private ?Prestation $Prestation = null;
+    private ?Prestation $prestation = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?int $quantite = null;
+
+    #[ORM\Column(nullable: true)]
+    private ?float $montantHT = null;
 
     #[ORM\Column(nullable: true)]
     private ?int $quantite = null;
@@ -68,14 +74,13 @@ class DevisPrestation
 
     public function getPrestation(): ?Prestation
     {
-        return $this->Prestation;
+        return $this->prestation;
     }
 
-    public function setPrestation(?Prestation $Prestation): static
+    public function setPrestation(?Prestation $prestation): static
     {
-        $this->Prestation = $Prestation;
+        $this->prestation = $prestation;
 
         return $this;
     }
-
 }

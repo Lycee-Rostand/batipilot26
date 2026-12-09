@@ -9,10 +9,19 @@
             <h1>{{ employe.prenom ~ ' ' ~ employe.nom }}</h1>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+
             {% if employe.archive == 0 %}
-                <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
+                <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+                {{ include('employe/_delete_form.html.twig') }}
+            {% else %}
+                <a href="/employe/archived" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
+                <style>
+                body.app {
+                    --m-bg: rgb(255, 255, 208);
+                }
+                </style>
             {% endif %}
+            
         </div>
     </div>
 
@@ -20,15 +29,15 @@
         <dl class="bp-dl">
             <dt>Nom</dt><dd>{{ employe.nom ?: '-' }}</dd>
             <dt>Prénom</dt><dd>{{ employe.prenom ?: '-' }}</dd>
-            <dt>Coût horaire main-d'œuvre hors taxe</dt><dd>{{ employe.coutHrHT is not null ? employe.coutHrHT : '-' }}</dd>
-            <dt>Type de charpente</dt><dd>{{ employe.typeCharpente.nom ?? '-' }}</dd>
-            <dt>Archivé</dt><dd>{{ employe.archive ? 'Oui' : 'Non' }}</dd>
+            <dt>Coût horaire main-d'œuvre HT</dt><dd>{{ employe.coutHrHt is not null ? employe.coutHrHt|number_format(2, ',', ' ') ~ ' €' : '-' }}</dd>
+            <dt>Type de charpente</dt><dd>{{ employe.typeCharpente ? employe.typeCharpente.nom : '-' }}</dd>
+            <dt>Statut</dt><dd>{% if employe.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</dd>
         </dl>
     </section>
 
+    {% if employe.archive == 0 %}
     <div class="bp-form-actions">
-        {% if employe.archive == 0 %}
-            {{ include('employe/_delete_form.html.twig') }}
-        {% endif %}
+            <a href="{{ path('app_employe_edit', {'id': employe.id}) }}" class="m-btn m-btn--primary"><i class="fa-regular fa-pen-to-square" aria-hidden="true"></i> Modifier</a>
     </div>
+    {% endif %}
 {% endblock %}
