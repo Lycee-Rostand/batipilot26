@@ -1,15 +1,26 @@
-{{ form_start(form, {attr: {class: 'bp-form-card', novalidate: 'novalidate'}}) }}
+{{ form_start(form, { attr: { class: 'bp-form-card', novalidate: 'novalidate' } }) }}
+
     <div class="bp-form-grid">
         {{ form_row(form.nom, {label: 'Nom'}) }}
         {{ form_row(form.prenom, {label: 'Prénom'}) }}
         {{ form_row(form.coutHrHt, {label: 'Coût horaire main-d\'œuvre HT (€)'}) }}
         {{ form_row(form.typeCharpente, {label: 'Type de charpente', placeholder: '-'}) }}
+        {% include 'employe/_dropzone.html.twig' with {field: form.photo, current_image: has_photo|default(false) ? path('app_employe_image', {id: employe.id, filename: employe.id ~ '.jpg'}) : null } %}
     </div>
+
+
+
     {{ form_rest(form) }}
+
     <div class="bp-form-actions">
         <a href="{{ path('app_employe_index') }}" class="m-btn m-btn--ghost">Annuler</a>
+
         <div class="bp-form-actions__right">
-            <button class="m-btn m-btn--primary"><i class="fa-solid fa-check" aria-hidden="true"></i> {{ button_label|default('Enregistrer') }}</button>
+            <button class="m-btn m-btn--primary">
+                <i class="fa-solid fa-check" aria-hidden="true"></i>
+                {{ button_label|default('Enregistrer') }}
+            </button>
         </div>
     </div>
+
 {{ form_end(form) }}

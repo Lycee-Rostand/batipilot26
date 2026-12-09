@@ -3,8 +3,15 @@
 {% block title %}Modifier {{ prestation.code }}{% endblock %}
 
 {% block body %}
-  <h1 style="margin:0 0 4px;font-size:24px">Modifier la prestation {{ prestation.code }}</h1>
-  <p style="margin:0 0 18px;color:#5f6873">{{ prestation.poste ? prestation.poste.libelle }}</p>
+<div class="pf-page">
+  <div class="pf-entete">
+    <div>
+      <h1 class="pf-titre">Modifier la prestation {{ prestation.code }}</h1>
+      <p class="pf-sous-titre">{{ prestation.poste ? prestation.poste.libelle }}</p>
+    </div>
+    <a href="{{ path('app_prestation_index') }}" class="pf-btn">← Retour à la liste</a>
+  </div>
 
   {{ include('prestation/_form.html.twig', {bouton: 'Enregistrer les modifications'}) }}
+</div>
 {% endblock %}
