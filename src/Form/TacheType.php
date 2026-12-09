@@ -40,7 +40,7 @@ class TacheType extends AbstractType
     {
         $resolver->setDefaults([
             'data_class' => Tache::class,
-            'show_archive' => false,
+            'show_archive' => true,
         ]);
     }
 }
