@@ -9,6 +9,8 @@ use App\Repository\DevisRepository;
 use App\Service\WizardStepService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -197,5 +199,11 @@ final class DevisController extends AbstractController
     public function showArchives(DevisRepository $devisRepository): Response
     {
         return $this->render('devis/archives.html.twig', []);
+    }
+
+    #[Route('/{id}/pdf', name: 'app_devis_pdf', methods: ['GET'])]
+    public function pdf(Devis $devis, #[Autowire('%kernel.project_dir%')] string $dir): Response
+    {
+        return $this->file("$dir/var/ressources/{$devis->getMaison()->getId()}/devis/{$devis->getRefInterne()}-V{$devis->getLastVersion()}.pdf", null, ResponseHeaderBag::DISPOSITION_INLINE);
     }
 }
