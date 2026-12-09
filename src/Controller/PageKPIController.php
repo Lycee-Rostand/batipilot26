@@ -36,6 +36,7 @@ final class PageKPIController extends AbstractController
         PrestataireRepository $prestataireRepository,
         DevisPrestationRepository $devisPrestationRepository,
         InterPrestataireRepository $interPrestataireRepository,
+
     ): Response {
         $postes = $posteRepository->findAll();
         $chantierPostes = $chantierPosteRepository->findAll();
@@ -51,12 +52,13 @@ final class PageKPIController extends AbstractController
         $devisPresta = $devisPrestationRepository->findAll();
         $interPresta = $interPrestataireRepository->findAll();
 
-        // filtrage des postes actifs
+        // postes actifs ou non
         $posteActifs = [];
         foreach ($postes as $poste) {
             if ($poste->isVisible('CHA')) {
                 
                     $posteActifs[] = $poste;
+                
             }
         }
 
