@@ -1,0 +1,220 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Page KPI{% endblock %}
+
+{% block body %}
+    <!-- Style des annimations des cellules quand -->
+    <style>
+        .ligne-poste {
+            cursor: pointer;
+        }
+        .chevron-poste {
+            display: inline-block;
+            transition: transform 0.2s ease;
+        }
+        .ligne-poste[aria-expanded="true"] .chevron-poste {
+            transform: rotate(90deg);
+        }
+    </style>
+
+    <div class="page-header mb-4">
+        <div>
+            <h1>Page KPI</h1>
+        </div>
+    </div>
+
+    <!--        Style fait avec IA    -->
+    <!-- |number_format(2, ',', ' ') permet de mettre les espaces apres les centaines des nombres 1000 à 1 000, c'est du style mais c lisible -->
+    <!-- utilisation de collapse, fonction native dans bootstrap pour afficher plus d'information quand on clique sur la cellule du tableau -->
+
+    <!-- Partie Vue ensemble, 4 blocs  -->
+    <section class="mb-4">
+        <h2 class="h5 fw-bold mb-1">Vue d'ensemble</h2>
+        <p class="text-muted small mb-3">Suivi des ventes, coûts et marges par poste — uniquement hors taxes</p>
+
+        <div class="row g-3">
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border rounded-3">
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">Montant vendu HT</p>
+                        <p class="fs-3 fw-bold text-dark mb-2">{{ totalVenduHt|number_format(2, ',', ' ') }} €</p>
+                        <p class="text-muted small mb-0">Chiffre d'affaires</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border rounded-3">
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">Coût de revient HT</p>
+                        <p class="fs-3 fw-bold text-dark mb-2">{{ coutRevientHT|number_format(2, ',', ' ') }} €</p>
+                        <p class="text-muted small mb-0">Fournitures + prestations + salariés</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border rounded-3">
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">Marge HT</p>
+                        <p class="fs-3 fw-bold text-success mb-2">{{ sommeMargeHT|number_format(2, ',', ' ') }} €</p>
+                        <p class="text-muted small mb-0">Ventes moins coûts</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12 col-sm-6 col-xl-3">
+                <div class="card h-100 border rounded-3">
+                    <div class="card-body">
+                        <p class="text-muted small mb-2">Taux de marge sur ventes</p>
+                        <p class="fs-3 fw-bold text-dark mb-2">{{ tauxMargeSurVentes|number_format(2, ',', ' ') }} %</p>
+                        <p class="text-muted small mb-0">Marge / montant vendu</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+    <!-- 2 boutons pour deplier, replier les cellules  -->
+    <div class="d-flex flex-wrap justify-content-between align-items-end gap-2 mb-3">
+        <div>
+            <h2 class="h5 fw-bold mb-1">Détail par poste</h2>
+            <p class="text-muted small mb-0">Cliquez sur un poste pour voir les achats, prestations et employés.</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button type="button" class="btn btn-outline-secondary btn-sm bg-white" id="btn-tout-deplier">Tout déplier</button>
+            <button type="button" class="btn btn-outline-secondary btn-sm bg-white" id="btn-tout-replier">Tout replier</button>
+        </div>
+    </div>
+
+
+    <!-- Tableau details par poste avec cellule grande ou petite, collapse -->
+    <section class="m-card">
+        <div class="bp-table-wrap">
+            <table class="bp-table bp-table--cards">
+                <thead>
+                    <tr>
+                        <th>POSTE</th>
+                        <th>VENDU HT</th>
+                        <th>FOURNITURES</th>
+                        <th>PRESTATIONS</th>
+                        <th>MAIN-D'ŒUVRE</th>
+                        <th>MARGE HT</th>
+                        <th>MARGE / VENTES</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for poste in postes %}
+                    
+                        <!-- Partie plié de la cellule du tableau -->
+                        <tr class="ligne-poste" data-bs-toggle="collapse" data-bs-target="#details-{{ poste.id }}" aria-expanded="false">
+                            <td class="fw-bold">
+                                <span class="chevron-poste me-2 text-muted">&#8250;</span>
+                                {{ poste.libelle }}
+                            </td>
+                            <td>{{ vendusHt[poste.id]|number_format(2, ',', ' ') }} €</td>
+                            <td>{{ fournituresHt[poste.id]|number_format(2, ',', ' ') }} €</td>
+                            <td>{{ coutsPrestations[poste.id]|number_format(2, ',', ' ') }} €</td>
+                            <td>{{ coutsMainOeuvre[poste.id]|number_format(2, ',', ' ') }} €</td>
+                            <td class="text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</td>
+                            <td class="text-success">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</td>
+                        </tr>
+
+                        <!-- Partie deplié de la cellule du tableau -->
+                        <tr class="collapse detail-poste" id="details-{{ poste.id }}">
+                            <td colspan="7" class="bg-light p-3">
+                                <div class="row g-3">
+                                    <div class="col-12 col-lg-6">
+                                        <div class="card h-100 border rounded-3">
+                                            <div class="card-body">
+                                                <h3 class="h6 fw-bold mb-3">Ventes et achats</h3>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label text-muted small mb-1">Montant vendu HT (€)</label>
+                                                    <input type="text" class="form-control" value="{{ vendusHt[poste.id]|number_format(2, ',', ' ') }}" readonly>
+                                                </div>
+
+                                                <div class="mb-3">
+                                                    <label class="form-label text-muted small mb-1">Fournitures HT (€)</label>
+                                                    <input type="text" class="form-control" value="{{ fournituresHt[poste.id]|number_format(2, ',', ' ') }}" readonly>
+                                                </div>
+
+                                                <div>
+                                                    <label class="form-label text-muted small mb-1">Prestations externes HT (€)</label>
+                                                    <input type="text" class="form-control" value="{{ coutsPrestations[poste.id]|number_format(2, ',', ' ') }}" readonly>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div class="col-12 col-lg-6">
+                                        <div class="card h-100 border rounded-3">
+                                            <div class="card-body">
+                                                <h3 class="h6 fw-bold mb-3">Résultat du poste</h3>
+
+                                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                                    <span class="text-muted">Coût main-d'œuvre</span>
+                                                    <span class="fw-bold">{{ coutsMainOeuvre[poste.id]|number_format(2, ',', ' ') }} €</span>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                                    <span class="text-muted">Coût de revient HT</span>
+                                                    <span class="fw-bold">{{ coutRevient|number_format(2, ',', ' ') }} €</span>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                                    <span class="text-muted">Marge HT</span>
+                                                    <span class="fw-bold text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</span>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between py-2 border-bottom">
+                                                    <span class="text-muted">Marge sur ventes</span>
+                                                    <span class="fw-bold">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</span>
+                                                </div>
+
+                                                <div class="d-flex justify-content-between pt-2">
+                                                    <span class="text-muted">Rentabilité sur coût</span>
+                                                    <span class="fw-bold">{{ rentabiliteCout|number_format(2, ',', ' ') }} %</span>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="7">Aucune valeur saisie.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Gestion des boutons deplier et replier au niveau du tableau, Afficher on non les details des cellules du tableau, en JS 
+        - Creation des variables
+        - Creation des fonctions ouverture et fermeture
+    -->
+    <script>
+        const btnDeplier = document.getElementById('btn-tout-deplier');
+        const btnReplier = document.getElementById('btn-tout-replier');
+        const panneaux = document.querySelectorAll('.detail-poste');
+
+        btnDeplier.addEventListener('click', function () {
+            panneaux.forEach(function (panneau) {
+                const instance = bootstrap.Collapse.getOrCreateInstance(panneau);
+                instance.show();
+            });
+        });
+
+        btnReplier.addEventListener('click', function () {
+            panneaux.forEach(function (panneau) {
+                const instance = bootstrap.Collapse.getOrCreateInstance(panneau);
+                instance.hide();
+            });
+        });
+    </script>
+
+{% endblock %}

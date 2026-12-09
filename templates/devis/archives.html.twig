@@ -1,40 +1,31 @@
-{% extends 'layout.html.twig' %}
+{% extends './layout.html.twig' %}
 
 {% block title %}Devis archivés{% endblock %}
+{% block title_page %}Devis archivés{% endblock %}
+{% block subtitle_page %}{% endblock %}
+
+{% block page_header_actions %}
+    <twig:Cta
+        route="app_devis_index"
+        message="Retour aux devis"
+        :secondaire="true"
+    />
+{% endblock %}
 
 {% block body %}
-    <div class="page-header">
-        <div>
-            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane">
-                <a href="{{ path('app_devis_index') }}">Devis</a>
-                <span aria-hidden="true">/</span>
-                <span>Archives</span>
-            </nav>
-            <h1>Devis archivés</h1>
-            <p class="subtitle">Retrouvez les devis précédemment archivés.</p>
-        </div>
-        <div class="page-header__actions">
-            <a href="{{ path('app_devis_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour aux devis</a>
-        </div>
-    </div>
-
-    <section class="bp-section is-open">
-        <div class="bp-section__body pt-3">
-            <div class="bp-table-wrap">
-                <table class="bp-table bp-table--cards">
-                    <thead>
-                        <tr>
-                            <th>Référence</th>
-                            <th>Date</th>
-                            <th>Nom et prénom du client</th>
-                            <th>Ville</th>
-                            <th>Dernière version</th>
-                            <th class="is-end">Action</th>
-                        </tr>
-                    </thead>
-                    <tbody id="archives-rows"></tbody>
-                </table>
-            </div>
-        </div>
-    </section>
+    <twig:BpSection
+        nom="archives"
+        titre="Archives"
+        sousTitre="Devis archivés"
+        :nombre="archives.total"
+        :colonnes="['Référence', 'Date de Creation', 'Nom ', 'Prénom du client', 'Ville', 'Dernière version']"
+        messageEmpty="Aucun devis archivé"
+        :elements="archives.items"
+        :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
+        lastVersionRoute="app_devis_modif_show_by_devis"
+        pdfRoute="app_devis_pdf"
+        :page="archives.page"
+        :pages="archives.pages"
+        pageParam="page_archives"
+    />
 {% endblock %}
