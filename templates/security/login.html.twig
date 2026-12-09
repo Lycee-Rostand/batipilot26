@@ -8,7 +8,7 @@
     <link rel="icon" type="image/png" href="{{ asset('images/batipilot/logo-batipilot-icon.png') }}">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@500&family=Poppins:wght@700&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@600;700&display=swap">
     <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=cabinet-grotesk@500,700,800&display=swap">
     <link rel="stylesheet" href="{{ asset('vendor/fontawesome-7.3.1/css/all.min.css') }}">
     <link rel="stylesheet" href="{{ asset('vendor/bootstrap-5.3.8.min.css') }}">
@@ -16,81 +16,73 @@
     <link rel="stylesheet" href="{{ asset('css/app.css') }}">
 </head>
 <body class="app bp-login">
-<div class="bp-login__layout">
-    <aside class="bp-login__visual">
-        <img class="bp-login__photo" src="{{ asset('images/batipilot/connexion/photo-grue.jpg') }}" alt="BatiPilot">
-    </aside>
 
-    <main class="bp-login__panel">
-        <img class="bp-login__shapes" src="{{ asset('images/batipilot/connexion/fond-formes.png') }}" alt="">
+<div class="bp-login__scene" aria-hidden="true"></div>
 
-        <div class="bp-login__box">
-            <h1 class="bp-login__title">Bienvenue</h1>
-            <p class="bp-login__subtitle">Connexion avec votre identifiant</p>
+<main class="bp-login__layout">
+    <div class="bp-login__brand">
+        <img class="bp-login__logo" src="{{ asset('images/batipilot/logo-batipilot-boussole-blanc.png') }}" alt="BatiPilot">
+    </div>
 
-            <div class="bp-notice bp-notice--danger bp-login__error" id="login-error" role="alert" hidden>
-                <i class="fa-solid fa-circle-exclamation" aria-hidden="true"></i>
-                <span id="login-error-text"></span>
-            </div>
+    <div class="bp-login__form-col">
+        <div class="bp-login__card">
+            <div class="bp-login__box">
+                <div class="bp-login__header">
+                    <h1 class="bp-login__title">Bienvenue</h1>
+                    <p class="bp-login__subtitle">Connectez-vous avec votre identifiant</p>
+                </div>
 
-            <form id="login-form" action="{{ path('app_login') }}" method="post" novalidate>
-                {% if error %}
-                    <div class="alert alert-danger">{{ error.messageKey|trans(error.messageData, 'security') }}</div>
-                {% endif %}
+                <form id="login-form" action="{{ path('app_login') }}" method="post" novalidate>
+                    {% if error %}
+                        {% set messages_fr = {
+                            'Invalid credentials.': 'Identifiant ou mot de passe incorrect.',
+                            'Invalid CSRF token.': 'Votre session a expiré, veuillez réessayer.',
+                            'Account is disabled.': 'Ce compte est désactivé. Contactez l\'administrateur.',
+                            'Account is locked.': 'Ce compte est verrouillé. Contactez l\'administrateur.'
+                        } %}
+                        <div class="bp-login__error" role="alert">{{ messages_fr[error.messageKey] ?? error.messageKey|trans(error.messageData, 'security') }}</div>
+                    {% endif %}
 
-                {% if app.user %}
-                    <div class="mb-3">
-                        You are logged in as {{ app.user.userIdentifier }}, <a href="{{ logout_path() }}">Logout</a>
+                    <div class="bp-login__field">
+                        <label class="bp-login__label" for="username">Identifiant</label>
+                        <span class="bp-login__field-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="3"/>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"/>
+                            </svg>
+                        </span>
+                        <input class="bp-login__input" type="text" id="username" name="_username" value="{{ last_username }}" placeholder="Votre identifiant" autocomplete="username" autofocus required>
                     </div>
-                {% endif %}
+                    <p class="bp-login__feedback">Saisissez votre identifiant.</p>
 
-                <div class="bp-login__field">
-                    <label class="bp-login__label" for="username">Identifiant</label>
-                    <img src="{{ asset('images/batipilot/connexion/icone-mail.svg') }}" alt="" width="24" height="24">
-                    <input class="bp-login__input" type="text" value="{{ last_username }}" name="_username" id="username" autofocus placeholder="Votre identifiant" autocomplete="username" required>
-                </div>
-                <p class="bp-login__feedback">Saisissez votre identifiant.</p>
+                    <div class="bp-login__field">
+                        <label class="bp-login__label" for="password">Mot de passe</label>
+                        <span class="bp-login__field-icon" aria-hidden="true">
+                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="2"/>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                            </svg>
+                        </span>
+                        <input class="bp-login__input" type="password" id="password" name="_password" placeholder="••••••••••••" autocomplete="current-password" required>
+                    </div>
+                    <p class="bp-login__feedback" id="password-feedback" hidden>Saisissez votre mot de passe.</p>
 
-                <div class="bp-login__field">
-                    <label class="bp-login__label" for="_password">Mot de passe</label>
-                    <img src="{{ asset('images/batipilot/connexion/icone-cadenas.svg') }}" alt="" width="24" height="24">
-                    <input class="bp-login__input" type="password" name="_password" id="password" placeholder="Votre mot de passe" autocomplete="current-password" required>
-                </div>
-                <p class="bp-login__feedback" id="password-feedback" hidden>Saisissez votre mot de passe.</p>
+                    <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
 
-                <input type="hidden" name="_csrf_token" data-controller="csrf-protection" value="{{ csrf_token('authenticate') }}">
+                    <button type="button" class="bp-login__forgot" id="login-forgot">Mot de passe oublié ?</button>
 
-                <button type="button" class="bp-login__forgot" id="login-forgot">Mot de passe oublié ?</button>
+                    <button type="submit" class="bp-login__submit">Connexion</button>
+                </form>
 
-                <button class="bp-login__submit" type="submit">Connexion</button>
-            </form>
-
-            <div class="bp-login__or">
-                <img src="{{ asset('images/batipilot/connexion/separateur.svg') }}" alt="" width="225" height="1">
-                <span>OU</span>
+                <p class="bp-login__register">Pas encore de compte ? <strong>Veuillez contacter l'administrateur</strong></p>
             </div>
-
-            <div class="bp-login__social">
-                <button type="button" class="bp-login__social-btn" data-login-social="Google" aria-label="Connexion avec Google">
-                    <img src="{{ asset('images/batipilot/connexion/google.svg') }}" alt="" width="23.5215" height="24">
-                </button>
-                <button type="button" class="bp-login__social-btn" data-login-social="Facebook" aria-label="Connexion avec Facebook">
-                    <img src="{{ asset('images/batipilot/connexion/facebook.svg') }}" alt="" width="24.007" height="24">
-                </button>
-                <button type="button" class="bp-login__social-btn bp-login__social-btn--image" data-login-social="Apple" aria-label="Connexion avec Apple">
-                    <img src="{{ asset('images/batipilot/connexion/bouton-apple.svg') }}" alt="" width="95" height="54">
-                </button>
-            </div>
-
-            <p class="bp-login__register">Pas encore de compte ? <strong>Contactez l’administrateur</strong></p>
         </div>
-    </main>
-</div>
+    </div>
+</main>
 
+{{ importmap('app') }}
 {{ include('partials/_routes_js.html.twig') }}
 <script src="{{ asset('vendor/bootstrap-5.3.8.bundle.min.js') }}"></script>
-<script src="{{ asset('js/batipilot/bp-ui.js') }}"></script>
-<script src="{{ asset('js/batipilot/bp-core.js') }}"></script>
-<script src="{{ asset('js/batipilot/login.js') }}"></script>
+<script type="module" src="{{ asset('batipilot/login.js') }}"></script>
 </body>
 </html>

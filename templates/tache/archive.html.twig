@@ -18,5 +18,6 @@
 {% endblock %}
 
 {% block javascripts %}
-    <script src="{{ asset('js/batipilot/pagination.js') }}"></script>
+    {{ parent() }}
+    <script type="module" src="{{ asset('batipilot/pagination.js') }}"></script>
 {% endblock %}

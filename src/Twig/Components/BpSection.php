@@ -17,6 +17,8 @@ final class BpSection
     public array $elements;
     public array $proprietesElement = [];
     public ?string $lastVersionRoute = null;
+    public ?string $editRoute = null;
+    public ?string $pdfRoute = null;
 
     public function getStepRouteParams(int $id): array
     {
