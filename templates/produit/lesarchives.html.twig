@@ -1,0 +1,83 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Produits archivés{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <h1>Produits archivés</h1>
+            <p class="subtitle">Liste des produits archivés, regroupés par poste.</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_produit_index') }}" class="m-btn">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour aux produits
+            </a>
+        </div>
+    </div>
+
+    {# On regroupe les produits par poste #}
+    {% set groupes = {} %}
+    {% for produit in produits %}
+        {% set cle = produit.poste ? produit.poste.libelle : 'Sans poste' %}
+        {% set groupes = groupes|merge({ (cle): (groupes[cle] ?? [])|merge([produit]) }) %}
+    {% endfor %}
+
+    {% for nomPoste in groupes|keys|sort %}
+        <section class="m-card produits-groupe">
+            <h2 class="produits-groupe__titre">{{ nomPoste }}</h2>
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards bp-table--produits">
+                    <colgroup>
+                        <col class="col-court">
+                        <col class="col-long">
+                        <col class="col-montant">
+                        <col class="col-statut">
+                        <col class="col-actions">
+                    </colgroup>
+                    <thead>
+                        <tr>
+                            <th>Nom court</th>
+                            <th>Nom long</th>
+                            <th class="bp-num">Montant HT</th>
+                            <th>Statut</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                    {% for produit in groupes[nomPoste] %}
+                        <tr>
+                            <td class="bp-table__ref" data-label="NomCourt">{{ produit.nomCourt }}</td>
+                            <td data-label="NomLong">{{ produit.nomLong }}</td>
+                            <td class="bp-num" data-label="MontantHT">{{ produit.montantHT }}</td>
+                            <td data-label="Statut">
+                                <span class="bp-badge">Archivé</span>
+                            </td>
+                            <td class="is-end" data-label="Actions">
+                                <div class="bp-actions">
+                                    <form method="post"
+                                          action="{{ path('app_produit_archive', {'id': produit.id}) }}"
+                                          data-bp-confirm="Stocker ce produit ?"
+                                          style="display:inline;">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ produit.id) }}">
+                                        <button type="submit"
+                                                class="bp-link js-archive-trigger"
+                                                data-action-label="Stocker"
+                                                data-action-color="#16a34a"
+                                                style="background:none; border:none; padding:0; cursor:pointer; font:inherit;">
+                                            Stocker
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    {% else %}
+        <section class="m-card">
+            <p class="bp-table__empty">Aucun produit archivé.</p>
+        </section>
+    {% endfor %}
+{% endblock %}

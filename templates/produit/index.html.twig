@@ -6,9 +6,10 @@
     <div class="page-header">
         <div>
             <h1>Produits</h1>
-            <p class="subtitle">Liste des produits regroupés par poste.</p>
+            <p class="subtitle">Liste des produits en stock, regroupés par poste.</p>
         </div>
         <div class="page-header__actions">
+            <a href="{{ path('app_produit_lesarchives') }}" class="m-btn"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archives des produits</a>
             <a href="{{ path('app_produit_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un produit</a>
         </div>
     </div>
@@ -36,7 +37,7 @@
                             <th>Nom court</th>
                             <th>Nom long</th>
                             <th class="bp-num">Montant HT</th>
-                            <th>Archivé</th>
+                            <th>Statut</th>
                             <th class="is-end">Actions</th>
                         </tr>
                     </thead>
@@ -46,27 +47,23 @@
                             <td class="bp-table__ref" data-label="NomCourt">{{ produit.nomCourt }}</td>
                             <td data-label="NomLong">{{ produit.nomLong }}</td>
                             <td class="bp-num" data-label="MontantHT">{{ produit.montantHT }}</td>
-                            <td data-label="Archivé">
-                                {% if produit.archive %}
-                                    <span class="bp-badge">Archivé</span>
-                                {% else %}
-                                    <span class="bp-badge bp-badge--success">En stock</span>
-                                {% endif %}
+                            <td data-label="Statut">
+                                <span class="bp-badge bp-badge--success">En stock</span>
                             </td>
                             <td class="is-end" data-label="Actions">
                                 <div class="bp-actions">
                                     <a class="bp-link" href="{{ path('app_produit_edit', {'id': produit.id}) }}">Modifier</a>
                                     <form method="post"
                                           action="{{ path('app_produit_archive', {'id': produit.id}) }}"
-                                          data-bp-confirm="{{ produit.archive ? 'Stocker ce produit ?' : 'Archiver ce produit ?' }}"
+                                          data-bp-confirm="Archiver ce produit ?"
                                           style="display:inline;">
                                         <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ produit.id) }}">
                                         <button type="submit"
                                                 class="bp-link js-archive-trigger"
-                                                data-action-label="{{ produit.archive ? 'Stocker' : 'Archiver' }}"
-                                                data-action-color="{{ produit.archive ? '#16a34a' : '#dc2626' }}"
+                                                data-action-label="Archiver"
+                                                data-action-color="#dc2626"
                                                 style="background:none; border:none; padding:0; cursor:pointer; font:inherit;">
-                                            {{ produit.archive ? 'Stocker' : 'Archiver' }}
+                                            Archiver
                                         </button>
                                     </form>
                                 </div>
@@ -79,7 +76,7 @@
         </section>
     {% else %}
         <section class="m-card">
-            <p class="bp-table__empty">Aucun produit.</p>
+            <p class="bp-table__empty">Aucun produit en stock.</p>
         </section>
     {% endfor %}
 {% endblock %}

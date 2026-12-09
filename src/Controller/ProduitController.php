@@ -9,7 +9,6 @@ use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
-use App\Repository\PosteRepository;
 use Symfony\Component\Routing\Attribute\Route;
 
 #[Route('/produit')]
@@ -18,15 +17,26 @@ final class ProduitController extends AbstractController
     #[Route(name: 'app_produit_index', methods: ['GET'])]
     public function index(ProduitRepository $produitRepository): Response
     {
-    return $this->render('produit/index.html.twig', [
-        'produits' => $produitRepository->findBy(
-            [],
-            ['archive' => 'ASC', 'nomLong' => 'ASC']
-        ),
-    ]);
-}
+        return $this->render('produit/index.html.twig', [
+            'produits' => $produitRepository->findBy(
+                ['archive' => 0],
+                ['nomLong' => 'ASC']
+            ),
+        ]);
+    }
 
-    #[Route('/new', name: 'app_produit_new', methods: ['GET', 'POST'])]
+    #[Route('/lesarchives', name: 'app_produit_lesarchives', methods: ['GET'], priority: 10)]
+    public function lesArchives(ProduitRepository $produitRepository): Response
+    {
+        return $this->render('produit/lesarchives.html.twig', [
+            'produits' => $produitRepository->findBy(
+                ['archive' => 1],
+                ['nomLong' => 'ASC']
+            ),
+        ]);
+    }
+
+    #[Route('/new', name: 'app_produit_new', methods: ['GET', 'POST'], priority: 10)]
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $produit = new Produit();
@@ -46,7 +56,7 @@ final class ProduitController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_produit_show', methods: ['GET'])]
+    #[Route('/{id}', name: 'app_produit_show', requirements: ['id' => '\d+'], methods: ['GET'])]
     public function show(Produit $produit): Response
     {
         return $this->render('produit/show.html.twig', [
@@ -54,7 +64,7 @@ final class ProduitController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}/edit', name: 'app_produit_edit', methods: ['GET', 'POST'])]
+    #[Route('/{id}/edit', name: 'app_produit_edit', requirements: ['id' => '\d+'], methods: ['GET', 'POST'])]
     public function edit(Request $request, Produit $produit, EntityManagerInterface $entityManager): Response
     {
         $form = $this->createForm(ProduitType::class, $produit);
@@ -72,7 +82,7 @@ final class ProduitController extends AbstractController
         ]);
     }
 
-    #[Route('/{id}', name: 'app_produit_delete', methods: ['POST'])]
+    #[Route('/{id}', name: 'app_produit_delete', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function delete(Request $request, Produit $produit, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('delete'.$produit->getId(), $request->getPayload()->getString('_token'))) {
@@ -83,12 +93,17 @@ final class ProduitController extends AbstractController
         return $this->redirectToRoute('app_produit_index', [], Response::HTTP_SEE_OTHER);
     }
 
-    #[Route('/{id}/archive', name: 'app_produit_archive', methods: ['POST'])]
+    #[Route('/{id}/archive', name: 'app_produit_archive', requirements: ['id' => '\d+'], methods: ['POST'])]
     public function archive(Request $request, Produit $produit, EntityManagerInterface $entityManager): Response
     {
         if ($this->isCsrfTokenValid('archive'.$produit->getId(), $request->getPayload()->getString('_token'))) {
             $produit->setArchive($produit->getArchive() ? 0 : 1);
             $entityManager->flush();
+        }
+
+        $retour = $request->headers->get('referer');
+        if ($retour) {
+            return $this->redirect($retour);
         }
 
         return $this->redirectToRoute('app_produit_index', [], Response::HTTP_SEE_OTHER);
