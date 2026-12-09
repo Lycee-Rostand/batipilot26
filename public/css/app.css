@@ -6588,6 +6588,97 @@ body.bp-login .bp-login__register strong {
   color: #dc2626;
 }
 
+<<<<<<< HEAD
+/* ===== Espace entre les blocs ===== */
+.produits-groupe {
+    margin-bottom: 2.5rem;
+}
+
+.produits-groupe__titre {
+    margin: 0 0 1rem;
+    font-size: 1.25rem;
+}
+
+/* ===== Tableau ===== */
+.bp-table-wrap {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.bp-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.bp-table th,
+.bp-table td {
+    padding: 0.75rem 1rem;
+    text-align: left;
+    vertical-align: middle;
+    border-bottom: 1px solid #e5e7eb;
+}
+
+.bp-table th {
+    background: #f3f4f6;
+    font-weight: 600;
+    font-size: 0.9rem;
+}
+
+.bp-table__ref {
+    font-weight: 600;
+}
+
+.bp-table__empty {
+    text-align: center;
+    color: #6b7280;
+}
+
+.bp-num,
+.bp-table th.bp-num {
+    text-align: right;
+}
+
+.bp-table th.is-end,
+.bp-table td.is-end {
+    text-align: right;
+}
+
+/* ===== Badges ===== */
+.bp-badge {
+    display: inline-block;
+    padding: 0.2rem 0.6rem;
+    border-radius: 999px;
+    background: #e5e7eb;
+    color: #374151;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.bp-badge--success {
+    background: #dcfce7;
+    color: #166534;
+}
+
+/* ===== Actions ===== */
+.bp-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 1rem;
+}
+
+.bp-link {
+    color: #2563eb;
+    text-decoration: none;
+    font-size: 0.95rem;
+}
+
+.bp-link:hover {
+    text-decoration: underline;
+}
+
+/* ===== Colonnes alignées (ordinateur) ===== */
+=======
 .employe-gallery {
     margin-bottom: 1.5rem;
 }
@@ -6601,18 +6692,56 @@ body.bp-login .bp-login__register strong {
 }
 
 /* Tâches par poste : mêmes largeurs de colonnes dans chaque tableau (sauf téléphone, en cartes) */
+>>>>>>> 0ff3be74a49be9900066053107444c9b6f98c49b
 @media (min-width: 768px) {
-  body.app .bp-table--taches {
-    table-layout: fixed;
-    width: 100%;
-  }
-  body.app .bp-table--taches th:nth-child(1) {
-    width: 50%;
-  }
-  body.app .bp-table--taches th:nth-child(2) {
-    width: 30%;
-  }
-  body.app .bp-table--taches th:nth-child(3) {
-    width: 20%;
-  }
+    .bp-table--produits {
+        table-layout: fixed;
+    }
+
+    .bp-table--produits .col-court   { width: 18%; }
+    .bp-table--produits .col-long    { width: 34%; }
+    .bp-table--produits .col-montant { width: 14%; }
+    .bp-table--produits .col-statut  { width: 14%; }
+    .bp-table--produits .col-actions { width: 20%; }
+
+    .bp-table--produits th,
+    .bp-table--produits td {
+        overflow-wrap: anywhere;
+    }
+}
+
+/* ===== Mobile : chaque ligne devient une carte ===== */
+@media (max-width: 767px) {
+    .bp-table--cards thead {
+        display: none;
+    }
+
+    .bp-table--cards,
+    .bp-table--cards tbody,
+    .bp-table--cards tr,
+    .bp-table--cards td {
+        display: block;
+        width: 100%;
+    }
+
+    .bp-table--cards tr {
+        margin-bottom: 1rem;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 0.5rem 0;
+    }
+
+    .bp-table--cards td {
+        display: flex;
+        justify-content: space-between;
+        gap: 1rem;
+        border-bottom: none;
+        text-align: right;
+    }
+
+    .bp-table--cards td::before {
+        content: attr(data-label);
+        font-weight: 600;
+        text-align: left;
+    }
 }

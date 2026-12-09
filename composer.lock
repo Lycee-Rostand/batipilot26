@@ -4,7 +4,15 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
+<<<<<<< HEAD
+<<<<<<< HEAD
+    "content-hash": "4da7fefcef9d63214d2c350e6456acf5",
+=======
+    "content-hash": "30c6399b5707655c0d5e0e776c5a046b",
+>>>>>>> 3804d81d3b89e6637a30624c85fdd1c6e4ff2c92
+=======
     "content-hash": "78f7385b37656643d581a585825d5358",
+>>>>>>> 0ff3be74a49be9900066053107444c9b6f98c49b
     "packages": [
         {
             "name": "composer/semver",
@@ -1219,6 +1227,8 @@
             },
             "time": "2026-02-08T16:21:46+00:00",
             "published-time": "2026-02-08T16:22:50+00:00"
+<<<<<<< HEAD
+=======
         },
         {
             "name": "dompdf/dompdf",
@@ -1446,6 +1456,7 @@
             },
             "time": "2026-12-08T21:56:46+00:00",
             "published-time": "2026-12-08T21:57:45+00:00"
+>>>>>>> 3804d81d3b89e6637a30624c85fdd1c6e4ff2c92
         },
         {
             "name": "psr/cache",
@@ -1701,6 +1712,8 @@
             },
             "time": "2024-09-11T13:17:53+00:00",
             "published-time": "2024-09-11T13:21:14+00:00"
+<<<<<<< HEAD
+=======
         },
         {
             "name": "sabberworm/php-css-parser",
@@ -1780,6 +1793,7 @@
             },
             "time": "2026-09-20T15:02:00+00:00",
             "published-time": "2026-09-20T15:20:25+00:00"
+>>>>>>> 3804d81d3b89e6637a30624c85fdd1c6e4ff2c92
         },
         {
             "name": "symfony/asset",
