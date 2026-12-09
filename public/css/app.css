@@ -6588,6 +6588,18 @@ body.bp-login .bp-login__register strong {
   color: #dc2626;
 }
 
+.employe-gallery {
+    margin-bottom: 1.5rem;
+}
+
+.employe-gallery img {
+    width: 160px;
+    height: 160px;
+    object-fit: cover;
+    border-radius: 12px;
+    display: block;
+}
+
 /* Tâches par poste : mêmes largeurs de colonnes dans chaque tableau (sauf téléphone, en cartes) */
 @media (min-width: 768px) {
   body.app .bp-table--taches {

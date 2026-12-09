@@ -3,8 +3,15 @@
 {% block title %}Nouvelle prestation{% endblock %}
 
 {% block body %}
-  <h1 style="margin:0 0 4px;font-size:24px">Nouvelle prestation</h1>
-  <p style="margin:0 0 18px;color:#5f6873">Elle sera ajoutée à la fin de son poste.</p>
+<div class="pf-page">
+  <div class="pf-entete">
+    <div>
+      <h1 class="pf-titre">Nouvelle prestation</h1>
+      <p class="pf-sous-titre">Elle sera ajoutée à la fin de son poste.</p>
+    </div>
+    <a href="{{ path('app_prestation_index') }}" class="pf-btn">← Retour à la liste</a>
+  </div>
 
   {{ include('prestation/_form.html.twig', {bouton: 'Ajouter la prestation'}) }}
+</div>
 {% endblock %}

@@ -9,6 +9,7 @@ use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\AbstractType;
 use Symfony\Component\Form\FormBuilderInterface;
 use Symfony\Component\OptionsResolver\OptionsResolver;
+use Symfony\Component\Form\Extension\Core\Type\ChoiceType;
 
 class TacheType extends AbstractType
 {
@@ -18,19 +19,28 @@ class TacheType extends AbstractType
             ->add('libelle')
             ->add('TacheFormat', EntityType::class, [
                 'class' => TacheFormat::class,
-                'choice_label' => 'id',
+                'choice_label' => 'nom',
             ])
             ->add('PosteId', EntityType::class, [
                 'class' => Poste::class,
-                'choice_label' => 'id',
+                'choice_label' => 'libelle',
             ])
         ;
+        if ($options['show_archive']) {
+        $builder->add('archive', ChoiceType::class, [
+            'choices' => [
+                'Non archivée' => 0,
+                'Archivée' => 1,
+            ],
+        ]);
+}
     }
 
     public function configureOptions(OptionsResolver $resolver): void
     {
         $resolver->setDefaults([
             'data_class' => Tache::class,
+            'show_archive' => true,
         ]);
     }
 }

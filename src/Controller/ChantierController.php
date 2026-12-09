@@ -3,12 +3,16 @@
 namespace App\Controller;
 
 use App\Entity\Chantier;
+use App\Entity\ChantierPoste;
 use App\Entity\ChantierTache;
 use App\Form\ChantierType;
 use App\Repository\ChantierRepository;
+use App\Repository\PosteRepository;
 use App\Repository\StatutChantierRepository;
+use App\Service\ChantierWizardService;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Form\FormError;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -22,14 +26,14 @@ final class ChantierController extends AbstractController
         ChantierRepository $chantierRepository
     ): Response {
         $statutsActifs = array_filter(
-        $statutChantierRepository->findBy([], ['id' => 'ASC']),
-        static fn ($statut) => !(bool) $statut->getArchive()
-        && in_array(
-            mb_strtolower(trim((string) $statut->getNom())),
-            ['à planifier', 'a planifier', 'à venir', 'a venir', 'en cours', 'terminé', 'termine'],
-            true
-        )
-);
+            $statutChantierRepository->findBy([], ['id' => 'ASC']),
+            static fn ($statut) => !(bool) $statut->getArchive()
+                && in_array(
+                    mb_strtolower(trim((string) $statut->getNom())),
+                    ['à planifier', 'a planifier', 'à venir', 'a venir', 'en cours', 'terminé', 'termine'],
+                    true
+                )
+        );
 
         $archivesCount = $chantierRepository->count(['archive' => 1]);
 
@@ -53,25 +57,223 @@ final class ChantierController extends AbstractController
     }
 
     #[Route('/new', name: 'app_chantier_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
-    {
-        $chantier = new Chantier();
-        $chantier->setArchive(0);
+    public function new(
+        Request $request,
+        EntityManagerInterface $entityManager,
+        ChantierWizardService $wizardService,
+        StatutChantierRepository $statutChantierRepository,
+        PosteRepository $posteRepository
+    ): Response {
+        $action = (string) $request->request->get('action', 'next');
 
-        $form = $this->createForm(ChantierType::class, $chantier);
-        $form->handleRequest($request);
-
-        if ($form->isSubmitted() && $form->isValid()) {
-            $chantier->setArchive(0);
-            $entityManager->persist($chantier);
-            $entityManager->flush();
+        if ($action === 'cancel') {
+            $wizardService->clear();
+            $this->addFlash('info', 'Création du chantier annulée.');
 
             return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);
         }
 
+        $totalSteps = $wizardService->getTotalSteps();
+        $rawStep = $request->isMethod('POST')
+            ? (int) $request->request->get('step', 1)
+            : (int) $request->query->get('step', 1);
+
+        $step = $wizardService->getCurrentStep($rawStep);
+
+        $chantier = new Chantier();
+        $chantier->setArchive(0);
+        $wizardService->hydrateChantier($chantier);
+
+        $savedData = $wizardService->getData();
+        if ($chantier->getStatut() === null && !empty($savedData['statutId'])) {
+            $statut = $statutChantierRepository->find((int) $savedData['statutId']);
+            if ($statut !== null) {
+                $chantier->setStatut($statut);
+            }
+        }
+
+        // Si on arrive en GET sur une étape avancée alors que les étapes précédentes sont incomplètes, on recule
+        if (!$request->isMethod('POST') && !$wizardService->canReachStep($chantier, $step)) {
+            $step = 1;
+        }
+
+        $currentPoste = $wizardService->getPosteForStep($step);
+        $currentPosteData = $currentPoste !== null
+            ? $wizardService->getPosteData((int) $currentPoste->getId())
+            : [];
+
+        $form = $this->createForm(ChantierType::class, $chantier, [
+            'step' => $step,
+            'validation_groups' => false,
+        ]);
+        $form->handleRequest($request);
+
+        $captureCurrentStep = function () use ($request, $step, $form, $chantier, $wizardService, $currentPoste): void {
+            if ($step <= 2) {
+                if ($form->isSubmitted()) {
+                    $wizardService->mergeData($wizardService->extractFromChantier($chantier));
+                }
+
+                return;
+            }
+
+            if ($currentPoste !== null && $request->isMethod('POST')) {
+                $posteInput = $request->request->all('poste_step');
+                $actif = isset($posteInput['actif']) && in_array($posteInput['actif'], ['1', 'true', 'on', 1, true], true);
+                $montantVendu = str_replace(',', '.', trim((string) ($posteInput['montant_vendu_ht'] ?? '0')));
+                $montantFournitures = str_replace(',', '.', trim((string) ($posteInput['montant_fournitures_ht'] ?? '0')));
+
+                $wizardService->setPosteData((int) $currentPoste->getId(), [
+                    'actif' => $actif,
+                    'montant_vendu_ht' => is_numeric($montantVendu) ? (float) $montantVendu : 0.0,
+                    'montant_fournitures_ht' => is_numeric($montantFournitures) ? (float) $montantFournitures : 0.0,
+                ]);
+            }
+        };
+
+        if ($action === 'prev') {
+            $captureCurrentStep();
+
+            return $this->redirectToRoute('app_chantier_new', [
+                'step' => max(1, $step - 1),
+            ], Response::HTTP_SEE_OTHER);
+        }
+
+        if ($action === 'goto_step') {
+            $captureCurrentStep();
+            $targetStep = $wizardService->getCurrentStep((int) $request->request->get('target_step', 1));
+
+            // Reculer est toujours autorisé ; avancer n'est autorisé que si les étapes intermédiaires sont valides
+            if ($targetStep <= $step || $wizardService->canReachStep($chantier, $targetStep)) {
+                return $this->redirectToRoute('app_chantier_new', [
+                    'step' => $targetStep,
+                ], Response::HTTP_SEE_OTHER);
+            }
+
+            $stepErrors = $wizardService->validateStep($chantier, $step);
+            foreach ($stepErrors as $fieldName => $message) {
+                if ($form->has($fieldName)) {
+                    $form->get($fieldName)->addError(new FormError($message));
+                } else {
+                    $form->addError(new FormError($message));
+                }
+            }
+            $this->addFlash('warning', 'Remplissez d\'abord les champs obligatoires avant d\'avancer.');
+        }
+
+        if ($action === 'draft') {
+            $captureCurrentStep();
+            $patch = $wizardService->extractFromChantier($chantier);
+
+            if ($chantier->getStatut() === null) {
+                $fallbackStatut = $statutChantierRepository->findOneBy(['nom' => 'À planifier'])
+                    ?? $statutChantierRepository->findOneBy(['archive' => 0]);
+                if ($fallbackStatut !== null) {
+                    $chantier->setStatut($fallbackStatut);
+                    $patch['statutId'] = $fallbackStatut->getId();
+                }
+            }
+
+            $wizardService->mergeData($patch);
+            $this->addFlash('success', 'Brouillon enregistré.');
+
+            return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);
+        }
+
+        if ($action === 'next' && $request->isMethod('POST')) {
+            $captureCurrentStep();
+
+            if ($step < $totalSteps) {
+                $stepErrors = $wizardService->validateStep($chantier, $step);
+                foreach ($stepErrors as $fieldName => $message) {
+                    if ($form->has($fieldName)) {
+                        $form->get($fieldName)->addError(new FormError($message));
+                    } else {
+                        $form->addError(new FormError($message));
+                    }
+                }
+
+                if ($stepErrors === []) {
+                    return $this->redirectToRoute('app_chantier_new', [
+                        'step' => $step + 1,
+                    ], Response::HTTP_SEE_OTHER);
+                }
+            } else {
+                $allErrors = $wizardService->validateStep($chantier, null);
+                if ($allErrors !== []) {
+                    $this->addFlash('danger', implode(' ', array_values($allErrors)));
+
+                    return $this->redirectToRoute('app_chantier_new', [
+                        'step' => 1,
+                    ], Response::HTTP_SEE_OTHER);
+                }
+
+                $chantier->setArchive(0);
+                $entityManager->persist($chantier);
+
+                $postesSession = is_array($wizardService->getData()['postes'] ?? null)
+                    ? $wizardService->getData()['postes']
+                    : [];
+
+                foreach ($postesSession as $posteId => $cfg) {
+                    if (!is_array($cfg) || empty($cfg['actif'])) {
+                        continue;
+                    }
+
+                    $posteEntity = $posteRepository->find((int) $posteId);
+                    if ($posteEntity === null) {
+                        continue;
+                    }
+
+                    $chantierPoste = (new ChantierPoste())
+                        ->setChantier($chantier)
+                        ->setPoste($posteEntity)
+                        ->setMontantVenduHt((float) ($cfg['montant_vendu_ht'] ?? 0))
+                        ->setMontantFournituresHt((float) ($cfg['montant_fournitures_ht'] ?? 0));
+
+                    $entityManager->persist($chantierPoste);
+                }
+
+                $entityManager->flush();
+                $wizardService->clear();
+
+                $this->addFlash('success', 'Le chantier a bien été créé.');
+
+                return $this->redirectToRoute('app_chantier_index', [], Response::HTTP_SEE_OTHER);
+            }
+        }
+
+        $allowedSteps = [1 => true];
+        for ($s = 2; $s <= $totalSteps; $s++) {
+            $allowedSteps[$s] = $wizardService->canReachStep($chantier, $s);
+        }
+
+        $postesSelectionnes = [];
+        $allPostesData = is_array($wizardService->getData()['postes'] ?? null)
+            ? $wizardService->getData()['postes']
+            : [];
+
+        foreach ($wizardService->getPostesChantier() as $p) {
+            $cfg = $allPostesData[(string) $p->getId()] ?? null;
+            if (is_array($cfg) && !empty($cfg['actif'])) {
+                $postesSelectionnes[] = [
+                    'poste' => $p,
+                    'montant_vendu_ht' => (float) ($cfg['montant_vendu_ht'] ?? 0),
+                    'montant_fournitures_ht' => (float) ($cfg['montant_fournitures_ht'] ?? 0),
+                ];
+            }
+        }
+
         return $this->render('chantier/new.html.twig', [
             'chantier' => $chantier,
-            'form' => $form,
+            'form' => $form->createView(),
+            'currentStep' => $step,
+            'totalSteps' => $totalSteps,
+            'steps' => $wizardService->getSteps(),
+            'allowedSteps' => $allowedSteps,
+            'currentPoste' => $currentPoste,
+            'currentPosteData' => $currentPosteData,
+            'postesSelectionnes' => $postesSelectionnes,
         ]);
     }
 
@@ -95,7 +297,7 @@ final class ChantierController extends AbstractController
             }
 
             $poste = $tache->getPosteId();
-            if ($poste !== null && !$poste->isVisible('SUI')) {
+            if ($poste !== null && !$poste->isVisible('CHA')) {
                 continue;
             }
 

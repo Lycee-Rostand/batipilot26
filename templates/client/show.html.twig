@@ -1,12 +1,12 @@
 {% extends 'layout.html.twig' %}
 
-{% block title %}{{ client.prenom ~ ' ' ~ client.nom }} - Clients{% endblock %}
+{% block title %}{{ client.prenom1 ~ ' ' ~ client.nom1 }} - Clients{% endblock %}
 
 {% block body %}
     <div class="page-header">
         <div>
-            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_client_index') }}">Clients</a><span aria-hidden="true">/</span><span>{{ client.prenom ~ ' ' ~ client.nom }}</span></nav>
-            <h1>{{ client.prenom ~ ' ' ~ client.nom }}</h1>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_client_index') }}">Clients</a><span aria-hidden="true">/</span><span>{{ client.prenom1 ~ ' ' ~ client.nom1 }}</span></nav>
+            <h1>{{ client.prenom1 ~ ' ' ~ client.nom1 }}</h1>
         </div>
         <div class="page-header__actions">
             <a href="{{ path('app_client_index') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour</a>
@@ -16,9 +16,9 @@
 
     <section class="m-card">
         <dl class="bp-dl">
-            <dt>Nom</dt><dd>{{ client.nom ?: '-' }}</dd>
-            <dt>Prénom</dt><dd>{{ client.prenom ?: '-' }}</dd>
-            <dt>Lieu de naissance</dt><dd>{{ client.lieuNaissance ?: '-' }}</dd>
+            <dt>Nom</dt><dd>{{ client.nom1 ?: '-' }}</dd>
+            <dt>Prénom</dt><dd>{{ client.prenom1 ?: '-' }}</dd>
+            <dt>Lieu de naissance</dt><dd>{{ client.lieuNaissance1 ?: '-' }}</dd>
             <dt>Date de naissance</dt><dd>{{ client.dateNaissance1 ? client.dateNaissance1|date('d/m/Y') : '-' }}</dd>
             <dt>Téléphone</dt><dd>{{ client.telephone1 ?: '-' }}</dd>
             <dt>Mail</dt><dd>{{ client.mail1 ?: '-' }}</dd>
