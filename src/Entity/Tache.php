@@ -31,7 +31,7 @@ class Tache
     private Collection $chantierTaches;
 
     #[ORM\Column]
-    private ?int $archive = null;
+    private int $archive = 0;
 
     public function __construct()
     {
@@ -109,7 +109,7 @@ class Tache
         return $this;
     }
 
-    public function getArchive(): ?int
+    public function getArchive(): int
     {
         return $this->archive;
     }

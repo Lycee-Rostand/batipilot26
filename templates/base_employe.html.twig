@@ -1,0 +1,12 @@
+{% extends 'base.html.twig' %}
+{% import 'partials/_menu.html.twig' as menu %}
+
+{% block body_attributes %} data-readonly{% endblock %}
+{% block space %}Espace employé{% endblock %}
+{% block user_role %}Employé{% endblock %}
+{% block home_url %}{{ path('app_espace_employe_index') }}{% endblock %}
+
+{% block menu %}
+    {{ menu.link('app_espace_employe_index', 'fa-solid fa-house', 'Accueil') }}
+    {{ menu.link('app_espace_employe_chantiers', 'fa-solid fa-helmet-safety', 'Mes chantiers', ['app_espace_employe_chantier_suivi']) }}
+{% endblock %}

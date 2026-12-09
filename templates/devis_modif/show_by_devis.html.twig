@@ -1,0 +1,39 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Modifications du devis {{ devis.id }}{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <h1>Modifications du devis {{ devis.refInterne }}</h1>
+            <p class="subtitle">Historique des modifications enregistrées pour ce devis.</p>
+        </div>
+    </div>
+
+    <section class="m-card">
+        <div class="bp-table-wrap">
+            <table class="bp-table bp-table--cards">
+                <thead>
+                    <tr>
+                        <th>Version</th>
+                        <th>Date de modification</th>
+                        <th>Objet</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for devis_modif in devis_modifs|sort((a, b) => b.dateModif <=> a.dateModif) %}
+                    <tr>
+                        <td class="bp-table__ref" data-label="Version">{{ devis_modif.version }}</td>
+                        <td data-label="Date de modification">{{ devis_modif.dateModif ? devis_modif.dateModif|date('d/m/Y') : '-' }}</td>
+                        <td data-label="Objet">{{ devis_modif.objet }}</td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="3" class="bp-table__empty">Aucune modification enregistrée pour ce devis.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

@@ -1,0 +1,93 @@
+<section class="bp-section is-open" data-controller="bp-section-toggle">
+    <button
+        type="button"
+        class="bp-section__toggle"
+        aria-expanded="true"
+        data-action="click->bp-section-toggle#toggle"
+        data-bp-section-toggle-target="button"
+    >
+        <h2 class="bp-section__title">{{ titre }}</h2>
+        {% if nombre is defined and nombre is not null %}
+            <span class="bp-badge bp-badge--{{ couleur }}">{{ nombre }}</span>
+        {% endif %}
+        <i class="fa-solid fa-chevron-down bp-section__chevron" aria-hidden="true"></i>
+    </button>
+    <div class="bp-section__body" data-bp-section-toggle-target="body">
+        <p class="bp-section__desc">{{ sousTitre }}</p>
+        <div class="bp-table-wrap">
+            <table class="bp-table bp-table--cards">
+                <thead>
+                <tr>
+                    {% for colonne in colonnes %}
+                        <th>{{ colonne }}</th>
+                    {% endfor %}
+                    {% if pdfRoute %}
+                        <th>PDF</th>
+                    {% endif %}
+                    <th class="is-end">Action</th>
+                </tr>
+                </thead>
+                <tbody>
+                {% if elements is empty %}
+                    <tr>
+                        <td colspan="{{ colonnes|length + 1 + (pdfRoute ? 1 : 0) }}" class="bp-table__empty">{{ messageEmpty }}</td>
+                    </tr>
+                {% else %}
+                    {% for element in elements %}
+                        <tr>
+                            {% for propriete in proprietesElement %}
+                                {% set parts = propriete|split('.') %}
+                                {% set currentVal = element %}
+                                {% for part in parts %}
+                                    {% set currentVal = currentVal is not null ? attribute(currentVal, part) : null %}
+                                {% endfor %}
+                                <td>
+                                    {% if currentVal is not null and currentVal.format is defined %}
+                                        {{ currentVal|date('d/m/Y') }}
+                                    {% elseif propriete === 'lastVersion' %}
+                                        {% if lastVersionRoute is not null %}
+                                            <a class="bp-tag" href="{{ path(lastVersionRoute, this.getStepRouteParams(element.id)) }}">V{{ currentVal }}</a>
+                                        {% else %}
+                                            <span class="bp-tag">V{{currentVal}}</span>
+                                        {% endif %}
+                                    {% else %}
+                                        {{ currentVal ?? '-' }}
+                                    {% endif %}
+                                </td>
+                            {% endfor %}
+                            {% if pdfRoute %}
+                                <td>
+                                    <a href="{{ path(pdfRoute, this.getStepRouteParams(element.id)) }}" target="_blank" rel="noopener" title="Voir le PDF" aria-label="Voir le PDF">
+                                        <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                                    </a>
+                                </td>
+                            {% endif %}
+                            <td class="is-end">
+                                {% if editRoute %}
+                                    <a href="{{ path(editRoute, this.getStepRouteParams(element.id)) }}" title="Modifier">
+                                        <i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier
+                                    </a>
+                                {% endif %}
+                            </td>
+                        </tr>
+                    {% endfor %}
+                {% endif %}
+                </tbody>
+            </table>
+        </div>
+        <div class="bp-pagination">
+            <span>
+                {% if elements is empty %}
+                    {{ messageEmpty }}
+                {% else %}
+                    {{ nombre }} devis
+                {% endif %}
+            </span>
+            <div class="bp-pagination__pages">
+                <button type="button" class="bp-page-btn" data-page="draft" data-to="0" disabled="" aria-label="Page précédente">‹</button>
+                <button type="button" class="bp-page-btn is-current" data-page="draft" data-to="1">1</button>
+                <button type="button" class="bp-page-btn" data-page="draft" data-to="2" disabled="" aria-label="Page suivante">›</button>
+            </div>
+        </div>
+    </div>
+</section>

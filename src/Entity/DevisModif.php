@@ -23,9 +23,6 @@ class DevisModif
     #[ORM\Column(length: 255, nullable: true)]
     private ?string $objet = null;
 
-    #[ORM\ManyToOne]
-    private ?Devis $Devis = null;
-
     #[ORM\ManyToOne(inversedBy: 'devisModifs')]
     #[ORM\JoinColumn(nullable: false)]
     private ?Devis $devis = null;
@@ -73,12 +70,12 @@ class DevisModif
 
     public function getDevis(): ?Devis
     {
-        return $this->Devis;
+        return $this->devis;
     }
 
-    public function setDevis(?Devis $Devis): static
+    public function setDevis(?Devis $devis): static
     {
-        $this->Devis = $Devis;
+        $this->devis = $devis;
 
         return $this;
     }

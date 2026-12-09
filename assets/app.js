@@ -1,0 +1,14 @@
+/*
+ * Welcome to your app's main JavaScript file!
+ *
+ * This file will be included onto the page via the importmap() Twig function,
+ * which should already be in your base.html.twig.
+ */
+
+// IMPORT COMPONENTS
+import './components/bp-sections.js';
+import './batipilot/bp-core.js';
+import './batipilot/bp-ui.js';
+
+
+console.log('ASSET MAPPER FONCTIONNE !!!!');
