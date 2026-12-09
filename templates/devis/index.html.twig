@@ -36,6 +36,7 @@
             messageEmpty="Aucun devis"
             :elements="brouillons"
             :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
+            editRoute="app_devis_edit"
         />
         <twig:BpSection
             nom="attenteClient"
@@ -47,6 +48,8 @@
             :elements="attenteClient"
             :proprietesElement="['refInterne', 'dateValidite', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
             lastVersionRoute="app_devis_modif_show_by_devis"
+            editRoute="app_devis_edit"
+            pdfRoute="app_devis_pdf"
             couleur="info"
         />
         <twig:BpSection
@@ -59,6 +62,8 @@
             :elements="signes"
             :proprietesElement="['refInterne', 'dateSignature', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
             lastVersionRoute="app_devis_modif_show_by_devis"
+            editRoute="app_devis_edit"
+            pdfRoute="app_devis_pdf"
             couleur="success"
         />
     </div>

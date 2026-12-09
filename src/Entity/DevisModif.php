@@ -70,12 +70,12 @@ class DevisModif
 
     public function getDevis(): ?Devis
     {
-        return $this->Devis;
+        return $this->devis;
     }
 
-    public function setDevis(?Devis $Devis): static
+    public function setDevis(?Devis $devis): static
     {
-        $this->Devis = $Devis;
+        $this->devis = $devis;
 
         return $this;
     }
