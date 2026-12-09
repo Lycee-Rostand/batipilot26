@@ -171,14 +171,18 @@ final class PageKPIController extends AbstractController
         $coutRevientHT = 0;
         $sommeMargeHT = 0;
         $tauxMargeSurVentes = 0;
+        $rentabiliteCout = 0 ;
+        $coutRevient = 0;
 
         foreach ($posteActifs as $poste) {
             $id = $poste->getId();
 
+            $coutRevient = $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
             $totalVenduHT = $totalVenduHT + $vendusHt[$id];
             $coutRevientHT = $coutRevientHT + $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
             $sommeMargeHT = $totalVenduHT - $coutRevientHT;
             $tauxMargeSurVentes = round($coutRevientHT / $totalVenduHT,4) * 100;
+            $rentabiliteCout = ($margesHt[$id] / $coutRevient) * 100 ;
         }
 
         return $this->render('page_kpi/index.html.twig', [
@@ -194,6 +198,8 @@ final class PageKPIController extends AbstractController
             'coutRevientHT' => $coutRevientHT,
             'sommeMargeHT' => $sommeMargeHT,
             'tauxMargeSurVentes' => $tauxMargeSurVentes,
+            'rentabiliteCout' => $rentabiliteCout,
+            'coutRevient' => $coutRevient,
         ]);
     }
 }

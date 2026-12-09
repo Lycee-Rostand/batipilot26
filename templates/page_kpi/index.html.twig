@@ -105,13 +105,8 @@
                 </thead>
                 <tbody>
                     {% for poste in postes %}
-                        {% set coutRevient = fournituresHt[poste.id] + coutsPrestations[poste.id] + coutsMainOeuvre[poste.id] %}
-                        {% set rentabiliteCout = 0 %}
-                        {% if coutRevient > 0 %}
-                            {% set rentabiliteCout = (margesHt[poste.id] / coutRevient) * 100 %}
-                        {% endif %}
-
-                        {# Ligne principale cliquable #}
+                    
+                        <!-- Partie plié de la cellule -->
                         <tr class="ligne-poste" data-bs-toggle="collapse" data-bs-target="#details-{{ poste.id }}" aria-expanded="false">
                             <td class="fw-bold">
                                 <span class="chevron-poste me-2 text-muted">&#8250;</span>
@@ -125,7 +120,7 @@
                             <td class="text-success">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</td>
                         </tr>
 
-                        {# Ligne dépliable avec la classe detail-poste pour le JS #}
+                        <!-- Partie deplié de la cellule -->
                         <tr class="collapse detail-poste" id="details-{{ poste.id }}">
                             <td colspan="7" class="bg-light p-3">
                                 <div class="row g-3">
