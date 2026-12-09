@@ -1,4 +1,8 @@
 document.querySelectorAll('[data-dropzone]').forEach(dropZone => {
+    // Évite de brancher deux fois les écouteurs si le script est chargé en double
+    if (dropZone.dataset.dropzoneReady) return;
+    dropZone.dataset.dropzoneReady = '1';
+
     const input = dropZone.querySelector('[data-dropzone-input]');
     const filename = dropZone.querySelector('[data-dropzone-filename]');
     const preview = dropZone.querySelector('[data-dropzone-preview]');
@@ -12,6 +16,11 @@ document.querySelectorAll('[data-dropzone]').forEach(dropZone => {
     const initialPreview = Array.from(preview.children);
     const initialLabel = filename.textContent.trim();
     let objectUrl = null;
+
+    // Uniquement les fichiers .jpg (ni .jpeg, ni .jfif, ni les autres variantes)
+    function isJpg(file) {
+        return /\.jpg$/i.test(file.name) && file.type === 'image/jpeg';
+    }
 
     function updatePreview() {
         if (objectUrl) {
@@ -58,7 +67,7 @@ document.querySelectorAll('[data-dropzone]').forEach(dropZone => {
     // Sélection via la fenêtre de dialogue
     input.addEventListener('change', () => {
         const file = input.files[0];
-        if (file && file.type !== 'image/jpeg') {
+        if (file && !isJpg(file)) {
             reject();
             return;
         }
@@ -89,7 +98,7 @@ document.querySelectorAll('[data-dropzone]').forEach(dropZone => {
         const file = e.dataTransfer.files[0];
         if (!file) return;
 
-        if (file.type !== 'image/jpeg') {
+        if (!isJpg(file)) {
             reject();
             return;
         }

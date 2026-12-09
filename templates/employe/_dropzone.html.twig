@@ -3,11 +3,17 @@
     {{ form_label(field, label|default('Photo')) }}
 
     <div class="dropzone" data-dropzone role="button" tabindex="0" aria-label="Sélectionner ou déposer une photo">
-        {{ form_widget(field, {attr: {
-            class: 'dropzone__input',
-            'data-dropzone-input': '',
-            accept: '.jpg,.jpeg,image/jpeg'
-        }}) }}
+        <input type="file"
+            id="{{ field.vars.id }}"
+            name="{{ field.vars.full_name }}"
+            class="dropzone__input"
+            data-dropzone-input
+            accept=".jpg">
+        {% do field.setRendered %}
+
+        <span class="dropzone__icon"><i class="fa-solid fa-cloud-arrow-up" aria-hidden="true"></i></span>
+
+        <span class="dropzone__title">Sélectionnez ou déposez une photo (.jpg, 5 Mo max)</span>
 
         <div class="dropzone__preview" data-dropzone-preview>
             {% if current_image|default(null) %}
@@ -15,6 +21,9 @@
             {% endif %}
         </div>
 
+        <span class="dropzone__filename" data-dropzone-filename aria-live="polite">
+            {{ current_image|default(null) ? 'Photo actuelle (sélectionnez un fichier pour la remplacer)' : 'Aucun fichier sélectionné' }}
+        </span>
     </div>
 
     {{ form_errors(field) }}

@@ -10,6 +10,10 @@ use Symfony\Component\OptionsResolver\OptionsResolver;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\FileType;
 use Symfony\Component\Validator\Constraints\File;
+use Symfony\Component\Validator\Constraints\Callback;
+use Symfony\Component\Validator\Context\ExecutionContextInterface;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
+
 
 class EmployeType extends AbstractType
 {
@@ -32,8 +36,13 @@ class EmployeType extends AbstractType
                     new File(
                         maxSize: '5M',
                         mimeTypes: ['image/jpeg'],
-                        mimeTypesMessage: 'Seules les images JPEG sont acceptées (type détecté : {{ type }}).',
+                        mimeTypesMessage: 'Seules les images .jpg sont acceptées.',
                     ),
+                    new Callback(function (mixed $file, ExecutionContextInterface $context): void {
+                        if ($file instanceof UploadedFile && strtolower($file->getClientOriginalExtension()) !== 'jpg') {
+                            $context->buildViolation('Seules les images .jpg sont acceptées.')->addViolation();
+                        }
+                    }),
                 ],
             ])
         ;
