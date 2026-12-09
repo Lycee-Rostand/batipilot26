@@ -55,9 +55,8 @@ final class PageKPIController extends AbstractController
         $posteActifs = [];
         foreach ($postes as $poste) {
             if ($poste->isVisible('CHA')) {
-                if ($poste->isVisible(0)) {
+                
                     $posteActifs[] = $poste;
-                }
             }
         }
 
