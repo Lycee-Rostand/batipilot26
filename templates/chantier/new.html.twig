@@ -60,44 +60,96 @@
 
         {% if currentStep < totalSteps %}
             <h2 class="bp-form-card__title">{{ steps[currentStep - 1].label }}</h2>
-            <p class="bp-form-card__intro">
-                {% if currentStep == 1 %}
-                    Renseignez la référence obligatoire et les observations générales du chantier.
-                {% else %}
-                    Définissez le statut et les dates prévisionnelles obligatoires du chantier.
-                {% endif %}
-            </p>
 
-            <div class="bp-form-grid">
-                {% for child in form %}
-                    {% if child.vars.name != '_token' %}
-                        {% set isInvalid = child.vars.errors|length > 0 %}
-                        {% set isChoice = child.vars.block_prefixes is defined and 'choice' in child.vars.block_prefixes %}
-                        {% set baseControlClass = isChoice ? 'form-select' : 'form-control' %}
-                        {% set controlClass = isInvalid ? baseControlClass ~ ' is-invalid' : baseControlClass %}
-                        {% set isRequiredField = child.vars.name in ['reference', 'statut', 'dateDemarrage', 'dateFinPrevue'] or child.vars.required %}
-
-                        <div class="bp-field {% if child.vars.name == 'commentaire' %}bp-field--full{% endif %}">
-                            <label for="{{ child.vars.id }}">
-                                {{ child.vars.label ?? child.vars.name|capitalize }}
-                                {% if isRequiredField %}
-                                    <span class="bp-required" aria-hidden="true">*</span>
-                                {% endif %}
-                            </label>
-
-                            {{ form_widget(child, { attr: { class: controlClass } }) }}
-
-                            {% if isInvalid %}
-                                <div class="invalid-feedback d-block">
-                                    {% for error in child.vars.errors %}
-                                        {{ error.message }}{% if not loop.last %}<br>{% endif %}
-                                    {% endfor %}
-                                </div>
-                            {% endif %}
-                        </div>
+            {% if currentStep == 1 or currentStep == 2 %}
+                <p class="bp-form-card__intro">
+                    {% if currentStep == 1 %}
+                        Renseignez la référence obligatoire et les observations générales du chantier.
+                    {% else %}
+                        Définissez le statut et les dates prévisionnelles obligatoires du chantier.
                     {% endif %}
-                {% endfor %}
-            </div>
+                </p>
+
+                <div class="bp-form-grid">
+                    {% for child in form %}
+                        {% if child.vars.name != '_token' %}
+                            {% set isInvalid = child.vars.errors|length > 0 %}
+                            {% set isChoice = child.vars.block_prefixes is defined and 'choice' in child.vars.block_prefixes %}
+                            {% set baseControlClass = isChoice ? 'form-select' : 'form-control' %}
+                            {% set controlClass = isInvalid ? baseControlClass ~ ' is-invalid' : baseControlClass %}
+                            {% set isRequiredField = child.vars.name in ['reference', 'statut', 'dateDemarrage', 'dateFinPrevue'] or child.vars.required %}
+
+                            <div class="bp-field {% if child.vars.name == 'commentaire' %}bp-field--full{% endif %}">
+                                <label for="{{ child.vars.id }}">
+                                    {{ child.vars.label ?? child.vars.name|capitalize }}
+                                    {% if isRequiredField %}
+                                        <span class="bp-required" aria-hidden="true">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ form_widget(child, { attr: { class: controlClass } }) }}
+
+                                {% if isInvalid %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in child.vars.errors %}
+                                            {{ error.message }}{% if not loop.last %}<br>{% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% elseif currentPoste is not null %}
+                <p class="bp-form-card__intro">
+                    Indiquez si le poste <strong>{{ currentPoste.libelle }}</strong> est concerné par ce chantier et renseignez ses montants HT.
+                </p>
+
+                {% set isActif = currentPosteData.actif ?? false %}
+                {% set venduHt = currentPosteData.montant_vendu_ht ?? '' %}
+                {% set fournituresHt = currentPosteData.montant_fournitures_ht ?? '' %}
+
+                <div class="bp-form-grid">
+                    <div class="bp-field bp-field--full">
+                        <label class="form-check">
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                name="poste_step[actif]"
+                                value="1"
+                                {{ isActif ? 'checked' : '' }}
+                            >
+                            <span>Inclure le poste « {{ currentPoste.libelle }} » sur ce chantier</span>
+                        </label>
+                    </div>
+
+                    <div class="bp-field">
+                        <label for="poste_vendu_ht">Montant vendu HT (€)</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            id="poste_vendu_ht"
+                            name="poste_step[montant_vendu_ht]"
+                            class="form-control"
+                            value="{{ venduHt }}"
+                        >
+                    </div>
+
+                    <div class="bp-field">
+                        <label for="poste_fournitures_ht">Montant fournitures HT (€)</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            id="poste_fournitures_ht"
+                            name="poste_step[montant_fournitures_ht]"
+                            class="form-control"
+                            value="{{ fournituresHt }}"
+                        >
+                    </div>
+                </div>
+            {% endif %}
         {% else %}
             <h2 class="bp-form-card__title">Récapitulatif</h2>
             <p class="bp-form-card__intro">Vérifiez les informations avant d'enregistrer le chantier en base.</p>
@@ -117,6 +169,23 @@
                     <dt>Date de fin prévue</dt>
                     <dd>{{ chantier.dateFinPrevue ? chantier.dateFinPrevue|date('d/m/Y') : '-' }}</dd>
                 </dl>
+            </div>
+
+            <div class="bp-subcard">
+                <h3 class="bp-subcard__title">Postes chantier retenus</h3>
+                {% if postesSelectionnes is not empty %}
+                    <ul>
+                        {% for item in postesSelectionnes %}
+                            <li>
+                                <strong>{{ item.poste.libelle }}</strong> —
+                                Vendu HT : {{ item.montant_vendu_ht|number_format(2, ',', ' ') }} € |
+                                Fournitures HT : {{ item.montant_fournitures_ht|number_format(2, ',', ' ') }} €
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-0">Aucun poste chantier sélectionné.</p>
+                {% endif %}
             </div>
 
             <div class="bp-subcard bp-subcard--soft">

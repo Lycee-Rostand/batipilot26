@@ -3,34 +3,101 @@
 namespace App\Service;
 
 use App\Entity\Chantier;
+use App\Entity\Poste;
 use App\Entity\StatutChantier;
+use App\Repository\PosteRepository;
 use Symfony\Component\HttpFoundation\RequestStack;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
 final class ChantierWizardService
 {
-    public const TOTAL_STEPS = 3;
+    public const BASE_STEPS_BEFORE_POSTES = 2;
     private const SESSION_KEY = 'batipilot_chantier_new_wizard';
 
     public function __construct(
-        private readonly RequestStack $requestStack
+        private readonly RequestStack $requestStack,
+        private readonly PosteRepository $posteRepository
     ) {}
+
+    /**
+     * Retourne les postes actifs visibles sur le suivi de chantier ('CHA'), triés par ordre.
+     *
+     * @return list<Poste>
+     */
+    public function getPostesChantier(): array
+    {
+        if (method_exists($this->posteRepository, 'findActifsByVisibiliteCode')) {
+            /** @var list<Poste> $postes */
+            $postes = $this->posteRepository->findActifsByVisibiliteCode('CHA');
+
+            return $postes;
+        }
+
+        $qb = $this->posteRepository->createQueryBuilder('p')
+            ->innerJoin('p.visibilitePostes', 'vp')
+            ->innerJoin('vp.visibilite', 'v')
+            ->andWhere('v.code = :code')
+            ->andWhere('vp.archive = 0 OR vp.archive IS NULL')
+            ->setParameter('code', 'CHA')
+            ->orderBy('vp.ordre', 'ASC')
+            ->addOrderBy('p.ordre', 'ASC')
+            ->addOrderBy('p.id', 'ASC');
+
+        /** @var list<Poste> $postes */
+        return $qb->getQuery()->getResult();
+    }
+
+    public function getTotalSteps(): int
+    {
+        return self::BASE_STEPS_BEFORE_POSTES + count($this->getPostesChantier()) + 1;
+    }
 
     public function getCurrentStep(int $requestedStep): int
     {
-        return max(1, min(self::TOTAL_STEPS, $requestedStep));
+        return max(1, min($this->getTotalSteps(), $requestedStep));
+    }
+
+    public function getPosteForStep(int $step): ?Poste
+    {
+        $postes = $this->getPostesChantier();
+        $index = $step - self::BASE_STEPS_BEFORE_POSTES - 1;
+
+        if ($index < 0 || $index >= count($postes)) {
+            return null;
+        }
+
+        return $postes[$index];
     }
 
     /**
-     * @return list<array{step: int, label: string}>
+     * @return list<array{step: int, label: string, type: string, poste: ?Poste}>
      */
     public function getSteps(): array
     {
-        return [
-            ['step' => 1, 'label' => 'Informations générales'],
-            ['step' => 2, 'label' => 'Planification & statut'],
-            ['step' => 3, 'label' => 'Récapitulatif'],
+        $total = $this->getTotalSteps();
+        $steps = [
+            ['step' => 1, 'label' => 'Informations générales', 'type' => 'general', 'poste' => null],
+            ['step' => 2, 'label' => 'Planification & statut', 'type' => 'planning', 'poste' => null],
         ];
+
+        foreach ($this->getPostesChantier() as $idx => $poste) {
+            $stepNum = self::BASE_STEPS_BEFORE_POSTES + $idx + 1;
+            $steps[] = [
+                'step' => $stepNum,
+                'label' => $poste->getLibelle() ?? sprintf('Poste %d', $idx + 1),
+                'type' => 'poste',
+                'poste' => $poste,
+            ];
+        }
+
+        $steps[] = [
+            'step' => $total,
+            'label' => 'Récapitulatif',
+            'type' => 'summary',
+            'poste' => null,
+        ];
+
+        return $steps;
     }
 
     /**
@@ -54,8 +121,31 @@ final class ChantierWizardService
             return;
         }
 
-        $current = $this->getData();
-        $session->set(self::SESSION_KEY, array_merge($current, $patch));
+        $session->set(self::SESSION_KEY, array_merge($this->getData(), $patch));
+    }
+
+    /**
+     * @param array<string, mixed> $postePayload
+     */
+    public function setPosteData(int $posteId, array $postePayload): void
+    {
+        $data = $this->getData();
+        $postesData = is_array($data['postes'] ?? null) ? $data['postes'] : [];
+        $postesData[(string) $posteId] = $postePayload;
+
+        $this->mergeData(['postes' => $postesData]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    public function getPosteData(int $posteId): array
+    {
+        $data = $this->getData();
+        $postesData = is_array($data['postes'] ?? null) ? $data['postes'] : [];
+        $item = $postesData[(string) $posteId] ?? [];
+
+        return is_array($item) ? $item : [];
     }
 
     public function hydrateChantier(Chantier $chantier): Chantier
