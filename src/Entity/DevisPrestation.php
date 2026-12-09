@@ -22,7 +22,7 @@ class DevisPrestation
     #[ORM\Column(nullable: true)]
     private ?int $quantite = null;
 
-    #[ORM\Column(nullable: true)]
+    #[ORM\Column(name: 'montant_ht', nullable: true)]
     private ?float $montantHT = null;
 
     public function getId(): ?int
