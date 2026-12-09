@@ -15,23 +15,3 @@ devis_archives:
     path: /devisListe/archives
     controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
     defaults: { template: responsable/devis/archives.html.twig }
-
-chantiers:
-    path: /chantiers
-    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
-    defaults: { template: responsable/chantier/index.html.twig }
-
-chantier_suivi:
-    path: /chantiers/suivi
-    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
-    defaults: { template: responsable/chantier/suivi.html.twig }
-
-chantiers_archives:
-    path: /chantiers/archives
-    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
-    defaults: { template: responsable/chantier/archives.html.twig }
-
-rentabilite:
-    path: /chantiers/rentabilite
-    controller: Symfony\Bundle\FrameworkBundle\Controller\TemplateController
-    defaults: { template: responsable/rentabilite/index.html.twig }
