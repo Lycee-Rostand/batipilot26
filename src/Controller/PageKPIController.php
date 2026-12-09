@@ -4,16 +4,7 @@ namespace App\Controller;
 
 use App\Repository\PosteRepository;
 use App\Repository\ChantierPosteRepository;
-use App\Repository\VisibiliteRepository;
-use App\Repository\VisibilitePosteRepository;
-use App\Repository\DevisRepository;
-use App\Repository\ChantierRepository;
-use App\Repository\LigneDevisRepository;
-use App\Repository\LigneDevisSupplementaireRepository;
 use App\Repository\InterEmployeRepository;
-use App\Repository\EmployeRepository;
-use App\Repository\PrestataireRepository;
-use App\Repository\DevisPrestationRepository;
 use App\Repository\InterPrestataireRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
@@ -25,40 +16,19 @@ final class PageKPIController extends AbstractController
     public function index(
         PosteRepository $posteRepository,
         ChantierPosteRepository $chantierPosteRepository,
-        VisibiliteRepository $visibiliteRepository,
-        VisibilitePosteRepository $visibilitePosteRepository,
-        DevisRepository $devisRepository,
-        ChantierRepository $chantierRepository,
-        LigneDevisRepository $ligneDevisRepository,
-        LigneDevisSupplementaireRepository $ligneDevisSupplementaireRepository,
         InterEmployeRepository $interEmployeRepository,
-        EmployeRepository $employeRepository,
-        PrestataireRepository $prestataireRepository,
-        DevisPrestationRepository $devisPrestationRepository,
-        InterPrestataireRepository $interPrestataireRepository,
-
+        InterPrestataireRepository $interPrestataireRepository
     ): Response {
         $postes = $posteRepository->findAll();
         $chantierPostes = $chantierPosteRepository->findAll();
-        $visibilitePoste = $visibilitePosteRepository->findAll();
-        $visibilite = $visibiliteRepository->findAll();
-        $devis = $devisRepository->findAll();
-        $chantier = $chantierRepository->findAll();
-        $lignesDevis = $ligneDevisRepository->findAll();
-        $ligneDevisSupp = $ligneDevisSupplementaireRepository->findAll();
         $interEmpl = $interEmployeRepository->findAll();
-        $emplo = $employeRepository->findAll();
-        $presta = $prestataireRepository->findAll();
-        $devisPresta = $devisPrestationRepository->findAll();
         $interPresta = $interPrestataireRepository->findAll();
 
-        // postes actifs ou non
+        // filtrage des postes actifs
         $posteActifs = [];
         foreach ($postes as $poste) {
             if ($poste->isVisible('CHA')) {
-                
-                    $posteActifs[] = $poste;
-                
+                $posteActifs[] = $poste;
             }
         }
 
@@ -101,130 +71,84 @@ final class PageKPIController extends AbstractController
         // calcul Vendu HT
         foreach ($chantierPostes as $cp) {
             $poste = $cp->getPoste();
-            if ($poste == null) {
-                continue;
-            }
+            $chantier = $cp->getChantier();
 
-            $posteId = $poste->getId();
-            if (!isset($vendusHt[$posteId])) {
-                continue;
-            }
-
-            $montantVendu = $cp->getMontantVenduHt();
-            if ($montantVendu == null) {
-                $montantVendu = 0;
-            }
-
-            $vendusHt[$posteId] = $vendusHt[$posteId] + $montantVendu;
-        }
-
-        // ajout devis supplementaire dans Vendu HT
-        foreach ($posteActifs as $poste) {
-            $ligneSupp = $poste->getLigneDevisSupplementaire();
-            if ($ligneSupp != null) {
-                $posteId = $poste->getId();
-                $montantSupp = $ligneSupp->getMontant();
-                if ($montantSupp == null) {
-                    $montantSupp = 0;
+            if ($poste && $chantier) {
+                if ($chantier->getArchive() == 0) {
+                    $posteId = $poste->getId();
+                    if (isset($vendusHt[$posteId])) {
+                        $montantVendu = $cp->getMontantVenduHt();
+                        if ($montantVendu == null) {
+                            $montantVendu = 0;
+                        }
+                        $vendusHt[$posteId] = $vendusHt[$posteId] + $montantVendu;
+                    }
                 }
-
-                $vendusHt[$posteId] = $vendusHt[$posteId] + $montantSupp;
             }
         }
 
         // calcul Fourniture
         foreach ($chantierPostes as $cp) {
             $poste = $cp->getPoste();
-            if ($poste == null) {
-                continue;
-            }
+            $chantier = $cp->getChantier();
 
-            $posteId = $poste->getId();
-            if (!isset($fournituresHt[$posteId])) {
-                continue;
+            if ($poste && $chantier) {
+                if ($chantier->getArchive() == 0) {
+                    $posteId = $poste->getId();
+                    if (isset($fournituresHt[$posteId])) {
+                        $montantFourniture = $cp->getMontantFournituresHt();
+                        if ($montantFourniture == null) {
+                            $montantFourniture = 0;
+                        }
+                        $fournituresHt[$posteId] = $fournituresHt[$posteId] + $montantFourniture;
+                    }
+                }
             }
-
-            $montantFourniture = $cp->getMontantFournituresHt();
-            if ($montantFourniture == null) {
-                $montantFourniture = 0;
-            }
-
-            $fournituresHt[$posteId] = $fournituresHt[$posteId] + $montantFourniture;
         }
 
-        // calcul Prestation
-        foreach ($lignesDevis as $ligne) {
-            $prestation = $ligne->getPrestation();
-            if ($prestation == null) {
-                continue;
-            }
+        // calcul Prestation (prestataires)
+        foreach ($interPresta as $interP) {
+            $poste = $interP->getPoste();
+            $chantier = $interP->getChantier();
 
-            $poste = $prestation->getPoste();
-            if ($poste == null) {
-                continue;
+            if ($poste && $chantier) {
+                if ($chantier->getArchive() == 0) {
+                    $posteId = $poste->getId();
+                    if (isset($coutsPrestations[$posteId])) {
+                        $montantPresta = $interP->getMontantHt();
+                        if ($montantPresta == null) {
+                            $montantPresta = 0;
+                        }
+                        $coutsPrestations[$posteId] = $coutsPrestations[$posteId] + $montantPresta;
+                    }
+                }
             }
-
-            $posteId = $poste->getId();
-            if (!isset($coutsPrestations[$posteId])) {
-                continue;
-            }
-
-            $montantLigne = $ligne->getMontantHt();
-            if ($montantLigne == null) {
-                $montantLigne = 0;
-            }
-
-            $coutsPrestations[$posteId] = $coutsPrestations[$posteId] + $montantLigne;
         }
 
         // calcul Main d'oeuvre (employe)
         foreach ($interEmpl as $inter) {
             $poste = $inter->getPoste();
-            if ($poste == null) {
-                continue;
-            }
-
             $employe = $inter->getEmploye();
-            if ($employe == null) {
-                continue;
+            $chantier = $inter->getChantier();
+
+            if ($poste && $employe && $chantier) {
+                if ($chantier->getArchive() == 0) {
+                    $posteId = $poste->getId();
+                    if (isset($coutsMainOeuvre[$posteId])) {
+                        $heures = $inter->getNbHeures();
+                        if ($heures == null) {
+                            $heures = 0;
+                        }
+
+                        $coutHoraire = $employe->getCoutHrHt();
+                        if ($coutHoraire == null) {
+                            $coutHoraire = 0;
+                        }
+
+                        $coutsMainOeuvre[$posteId] = $coutsMainOeuvre[$posteId] + ($heures * $coutHoraire);
+                    }
+                }
             }
-
-            $posteId = $poste->getId();
-            if (!isset($coutsMainOeuvre[$posteId])) {
-                continue;
-            }
-
-            $heures = $inter->getNbHeures();
-            if ($heures == null) {
-                $heures = 0;
-            }
-
-            $coutHoraire = $employe->getCoutHrHt();
-            if ($coutHoraire == null) {
-                $coutHoraire = 0;
-            }
-
-            $coutsMainOeuvre[$posteId] = $coutsMainOeuvre[$posteId] + ($heures * $coutHoraire);
-        }
-
-        // calcul Main d'oeuvre (prestataire)
-        foreach ($interPresta as $interP) {
-            $poste = $interP->getPoste();
-            if ($poste == null) {
-                continue;
-            }
-
-            $posteId = $poste->getId();
-            if (!isset($coutsMainOeuvre[$posteId])) {
-                continue;
-            }
-
-            $montantPresta = $interP->getMontantHt();
-            if ($montantPresta == null) {
-                $montantPresta = 0;
-            }
-
-            $coutsMainOeuvre[$posteId] = $coutsMainOeuvre[$posteId] + $montantPresta;
         }
 
         // calcul Marge HT
@@ -242,25 +166,34 @@ final class PageKPIController extends AbstractController
             }
         }
 
+        // Variables sommes + calculs
+        $totalVenduHT = 0;
+        $coutRevientHT = 0;
+        $sommeMargeHT = 0;
+        $tauxMargeSurVentes = 0;
+
+        foreach ($posteActifs as $poste) {
+            $id = $poste->getId();
+
+            $totalVenduHT = $totalVenduHT + $vendusHt[$id];
+            $coutRevientHT = $coutRevientHT + $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
+            $sommeMargeHT = $totalVenduHT - $coutRevientHT;
+            $tauxMargeSurVentes = round($coutRevientHT / $totalVenduHT,4) * 100;
+        }
+
         return $this->render('page_kpi/index.html.twig', [
             'postes' => $posteActifs,
-            'chantierPostes' => $chantierPostes,
-            'visibilitePostes' => $visibilitePoste,
-            'visibilites' => $visibilite,
-            'devis' => $devis,
-            'chantiers' => $chantier,
-            'lignesDevis' => $lignesDevis,
-            'lignesDevisSupp' => $ligneDevisSupp,
-            'interEmployes' => $interEmpl,
-            'employes' => $emplo,
-            'prestataires' => $presta,
-            'devisPrestations' => $devisPresta,
             'vendusHt' => $vendusHt,
             'fournituresHt' => $fournituresHt,
             'coutsPrestations' => $coutsPrestations,
             'coutsMainOeuvre' => $coutsMainOeuvre,
             'margesHt' => $margesHt,
             'margesVentes' => $margesVentes,
+
+            'totalVenduHt' => $totalVenduHT,
+            'coutRevientHT' => $coutRevientHT,
+            'sommeMargeHT' => $sommeMargeHT,
+            'tauxMargeSurVentes' => $tauxMargeSurVentes,
         ]);
     }
 }
