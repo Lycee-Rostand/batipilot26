@@ -1,9 +1,7 @@
 /* ============================================================================
    BATIPILOT - page de connexion (formulaire de login Symfony Security)
    - vérifie que les deux champs sont remplis avant l'envoi ;
-   - pose le marqueur « bp_welcome » : la page suivante joue l'animation
-     d'accueil (voir bp-ui.js et base.html.twig) ;
-   - « Mot de passe oublié ? » et connexions Google / Facebook / Apple : message.
+   - « Mot de passe oublié ? » : message.
    ============================================================================ */
 (function () {
   'use strict';
@@ -14,7 +12,7 @@
   const pwd = $('#password');
   if (!form || !id || !pwd) return;
 
-  // Arriver (ou revenir après une erreur) sur la connexion : pas d'animation en attente
+  // Pas d'animation d'accueil après la connexion : on efface un éventuel ancien marqueur
   try { sessionStorage.removeItem('bp_welcome'); } catch (err) { /* ignore */ }
 
   form.addEventListener('submit', e => {
@@ -27,8 +25,6 @@
       (login ? pwd : id).focus();
       return;
     }
-    // Joué seulement si la connexion réussit : en cas d'erreur on revient ici et le marqueur est effacé
-    try { sessionStorage.setItem('bp_welcome', '1'); } catch (err) { /* ignore */ }
   });
 
   [id, pwd].forEach(el => el.addEventListener('input', () => {
@@ -37,8 +33,5 @@
   }));
 
   const forgot = $('#login-forgot');
-  if (forgot) forgot.addEventListener('click', () => BP.toast('Contactez l’administrateur pour réinitialiser votre mot de passe.', 'info'));
-  BP.$$('[data-login-social]').forEach(btn => btn.addEventListener('click', () => {
-    BP.toast('Connexion avec ' + btn.dataset.loginSocial + ' non disponible.', 'info');
-  }));
+  if (forgot) forgot.addEventListener('click', () => BP.toast('Contactez l’administrateur pour réinitialiser votre mot de passe.', 'info'));
 })();
