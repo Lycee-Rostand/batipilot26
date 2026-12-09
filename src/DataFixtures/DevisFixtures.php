@@ -18,9 +18,9 @@ class DevisFixtures extends Fixture implements DependentFixtureInterface
 {
     /**
      * clé => [maison, état, tranche de tarif structure (1 à 9, selon la surface de combles),
-     *         date de RDV client, date de création, date de signature (null si pas signé),
+     *         date de RDV client, date de boruillon, date de signature (null si pas signé),
      *         montant de la prime (null si aucune), ligne supplémentaire, montant TTC]
-     * La date de validité est calculée : création + 3 mois.
+     * La date de validité est calculée : boruillon + 1 mois.
      * Le TTC = structure (surface combles x prix m² de la tranche) + lignes de devis + ligne supplémentaire,
      * TVA 10 % (5,5 % pour l'isolation), prime non déduite.
      */
@@ -61,7 +61,7 @@ class DevisFixtures extends Fixture implements DependentFixtureInterface
                 ->setTarifStructure($this->getReference('tarif_structure_' . $tranche, TarifStructure::class))
                 ->setDateRDVClient($rdv ? new \DateTime($rdv) : null)
                 ->setDateCreation(new \DateTime($creation))
-                ->setDateValidite((new \DateTime($creation))->modify('+3 months'))
+                ->setDateValidite((new \DateTime($creation))->modify('+1 months'))
                 ->setDateSignature($signature ? new \DateTime($signature) : null)
                 ->setMontantPrime($prime)
                 ->setMontantTTC($ttc)
