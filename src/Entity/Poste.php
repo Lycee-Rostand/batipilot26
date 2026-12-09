@@ -48,12 +48,19 @@ class Poste
     #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'poste')]
     private Collection $interPrestataires;
 
+    /**
+     * @var Collection<int, Prestataire>
+     */
+    #[ORM\OneToMany(targetEntity: Prestataire::class, mappedBy: 'poste')]
+    private Collection $Prestataires;
+
     public function __construct()
     {
         $this->taches = new ArrayCollection();
         $this->visibilitePostes = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();
         $this->interPrestataires = new ArrayCollection();
+        $this->Prestataires = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -242,6 +249,36 @@ class Poste
             // set the owning side to null (unless already changed)
             if ($interPrestataire->getPoste() === $this) {
                 $interPrestataire->setPoste(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Prestataire>
+     */
+    public function getPrestataires(): Collection
+    {
+        return $this->Prestataires;
+    }
+
+    public function addPrestataire(Prestataire $Prestataire): static
+    {
+        if (!$this->Prestataires->contains($Prestataire)) {
+            $this->Prestataires->add($Prestataire);
+            $Prestataire->setPoste($this);
+        }
+
+        return $this;
+    }
+
+    public function removePrestataire(Prestataire $Prestataire): static
+    {
+        if ($this->Prestataires->removeElement($interPrestataire)) {
+            // set the owning side to null (unless already changed)
+            if ($Prestataire->getPoste() === $this) {
+                $Prestataire->setPoste(null);
             }
         }
 

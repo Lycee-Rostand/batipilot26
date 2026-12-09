@@ -23,7 +23,7 @@ class Prestataire
     #[ORM\Column(length: 50)]
     private ?string $prenom = null;
 
-    #[ORM\ManyToOne(inversedBy: 'prestataires')]
+    #[ORM\ManyToOne(inversedBy: 'Prestataires')]
     #[ORM\JoinColumn(nullable: true)]
     private ?Poste $poste = null;
 
