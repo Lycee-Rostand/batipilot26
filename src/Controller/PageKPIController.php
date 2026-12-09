@@ -18,6 +18,7 @@ final class PageKPIController extends AbstractController
         ChantierPosteRepository $chantierPosteRepository,
         InterEmployeRepository $interEmployeRepository,
         InterPrestataireRepository $interPrestataireRepository
+
     ): Response {
         $postes = $posteRepository->findAll();
         $chantierPostes = $chantierPosteRepository->findAll();
@@ -31,40 +32,30 @@ final class PageKPIController extends AbstractController
                 $posteActifs[] = $poste;
             }
         }
+        
+        // Variables vue ensemble
+        $totalVenduHT = 0;
+        $coutRevientHT = 0;
+        $sommeMargeHT = 0;
+        $tauxMargeSurVentes = 0;
+        $rentabiliteCout = 0 ;
+        $coutRevient = 0;
 
-        // initialisation Vendu HT
+        // initialisation des variables 
         $vendusHt = [];
+        $margesVentes = [];
+        $fournituresHt = [];
+        $coutsPrestations = [];
+        $coutsMainOeuvre = [];
+        $margesHt = [];
+
+        // attribuer les variables aux postes actifs
         foreach ($posteActifs as $poste) {
             $vendusHt[$poste->getId()] = 0;
-        }
-
-        // initialisation Fourniture
-        $fournituresHt = [];
-        foreach ($posteActifs as $poste) {
             $fournituresHt[$poste->getId()] = 0;
-        }
-
-        // initialisation Prestation
-        $coutsPrestations = [];
-        foreach ($posteActifs as $poste) {
             $coutsPrestations[$poste->getId()] = 0;
-        }
-
-        // initialisation Main d'oeuvre
-        $coutsMainOeuvre = [];
-        foreach ($posteActifs as $poste) {
             $coutsMainOeuvre[$poste->getId()] = 0;
-        }
-
-        // initialisation Marge HT
-        $margesHt = [];
-        foreach ($posteActifs as $poste) {
             $margesHt[$poste->getId()] = 0;
-        }
-
-        // initialisation Marge / Ventes
-        $margesVentes = [];
-        foreach ($posteActifs as $poste) {
             $margesVentes[$poste->getId()] = 0;
         }
 
@@ -166,14 +157,7 @@ final class PageKPIController extends AbstractController
             }
         }
 
-        // Variables sommes + calculs
-        $totalVenduHT = 0;
-        $coutRevientHT = 0;
-        $sommeMargeHT = 0;
-        $tauxMargeSurVentes = 0;
-        $rentabiliteCout = 0 ;
-        $coutRevient = 0;
-
+        // Caclculs pour vue ensemble
         foreach ($posteActifs as $poste) {
             $id = $poste->getId();
 
@@ -185,6 +169,7 @@ final class PageKPIController extends AbstractController
             $rentabiliteCout = ($margesHt[$id] / $coutRevient) * 100 ;
         }
 
+        // envoi des varialbles dans le twig templates/page_pki/index.html.twig
         return $this->render('page_kpi/index.html.twig', [
             'postes' => $posteActifs,
             'vendusHt' => $vendusHt,
@@ -193,12 +178,13 @@ final class PageKPIController extends AbstractController
             'coutsMainOeuvre' => $coutsMainOeuvre,
             'margesHt' => $margesHt,
             'margesVentes' => $margesVentes,
-
+        // partie vue ensemble
             'totalVenduHt' => $totalVenduHT,
             'coutRevientHT' => $coutRevientHT,
             'sommeMargeHT' => $sommeMargeHT,
             'tauxMargeSurVentes' => $tauxMargeSurVentes,
             'rentabiliteCout' => $rentabiliteCout,
+        // partie detail tableau
             'coutRevient' => $coutRevient,
         ]);
     }
