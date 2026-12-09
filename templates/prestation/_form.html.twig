@@ -1,36 +1,52 @@
 <style>
-  .pf{--bleu:#0b6fd4;--bord:#e3e7ec;--gris:#5f6873;--texte:#262c35;--rouge:#c62828;color:var(--texte);max-width:900px}
-  .pf-carte{background:#fff;border:1px solid var(--bord);border-radius:8px;padding:20px}
-  .pf-grille{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+  .pf-page{--texte:#1f2937;--gris:#6b7280;--bord:#e5e7eb;--fond-entete:#f9fafb;--bleu:#3b6fd8;--bleu-fonce:#2f5bb5;--rouge:#b42318;color:var(--texte);width:100%}
+  .pf-entete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
+  .pf-titre{margin:0;font-size:24px}
+  .pf-sous-titre{margin:4px 0 0;color:var(--gris)}
+  .pf{width:100%}
+  .pf-carte{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:20px 22px}
+  .pf-carte-titre{margin:0;font-size:15px;font-weight:700}
+  .pf-carte-sous-titre{margin:4px 0 18px;font-size:13px;color:var(--gris)}
+  .pf-grille{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px 20px}
+  .pf-2{grid-column:span 2}
   .pf-large{grid-column:1/-1}
-  .pf label{display:block;font-size:13px;font-weight:600;margin-bottom:6px}
-  .pf input,.pf select,.pf textarea{width:100%;box-sizing:border-box;min-height:40px;padding:8px 10px;border:1px solid var(--bord);border-radius:6px;font:inherit;background:#fff;color:inherit}
+  .pf label{display:block;margin-bottom:6px;font-size:13px;font-weight:600}
+  .pf label.required::after{content:' *';color:var(--rouge)}
+  .pf input,.pf select,.pf textarea{width:100%;box-sizing:border-box;min-height:40px;padding:8px 12px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:inherit;font:inherit}
   .pf textarea{min-height:110px;resize:vertical}
-  .pf input:focus,.pf select:focus,.pf textarea:focus{outline:2px solid var(--bleu);outline-offset:1px}
-  .pf-case label{display:flex;align-items:center;gap:8px;font-weight:400;margin:0}
+  .pf input:focus-visible,.pf select:focus-visible,.pf textarea:focus-visible,.pf-btn:focus-visible{outline:2px solid var(--bleu);outline-offset:1px}
+  .pf-case label{display:flex;align-items:center;gap:8px;margin:0;font-weight:400}
+  .pf-case label.required::after{content:none}
   .pf-case input{width:auto;min-height:0}
   .pf ul{margin:6px 0 0;padding:0;list-style:none;color:var(--rouge);font-size:13px}
-  .pf-actions{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end;margin-top:20px}
-  .pf-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:1px solid var(--bord);border-radius:6px;background:#fff;color:var(--texte);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+  .pf-actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:8px;margin-top:18px}
+  .pf-btn{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:0 16px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:var(--texte);font:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer}
   .pf-btn:hover{border-color:var(--bleu);color:var(--bleu)}
   .pf-btn--principal{background:var(--bleu);border-color:var(--bleu);color:#fff}
-  .pf-btn--principal:hover{color:#fff;opacity:.9}
-  @media (max-width:640px){.pf-grille{grid-template-columns:1fr}}
+  .pf-btn--principal:hover{background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+  @media (max-width:1000px){.pf-grille{grid-template-columns:repeat(2,minmax(0,1fr))}}
+  @media (max-width:600px){.pf-grille{grid-template-columns:1fr}.pf-2{grid-column:auto}}
 </style>
 
 {{ form_start(form, {attr: {class: 'pf'}}) }}
   <div class="pf-carte">
+    <h2 class="pf-carte-titre">Informations de la prestation</h2>
+    <p class="pf-carte-sous-titre">Les champs marqués d'une * sont obligatoires. Montant hors taxes.</p>
+
     {{ form_errors(form) }}
+
     <div class="pf-grille">
-      <div>{{ form_row(form.poste) }}</div>
+      <div class="pf-2">{{ form_row(form.poste) }}</div>
       <div>{{ form_row(form.code) }}</div>
-      <div class="pf-large">{{ form_row(form.description) }}</div>
       <div>{{ form_row(form.unite) }}</div>
+
+      <div class="pf-large">{{ form_row(form.description) }}</div>
+
       <div>{{ form_row(form.montantUnitaire) }}</div>
       <div>{{ form_row(form.tva) }}</div>
-      <div></div>
       <div>{{ form_row(form.dateDebutValidite) }}</div>
       <div>{{ form_row(form.dateFinValidite) }}</div>
+
       {% if form.archive is defined %}
         <div class="pf-large pf-case">{{ form_row(form.archive) }}</div>
       {% endif %}
