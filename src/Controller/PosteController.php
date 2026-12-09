@@ -226,7 +226,6 @@ final class PosteController extends AbstractController
                 try {
                     $logoFile->move($destinationFolder, $newFilename);
                     $poste->setLogo($newFilename);
-                    $entityManager->flush();
                 } catch (FileException $e) {
                 }
             }
