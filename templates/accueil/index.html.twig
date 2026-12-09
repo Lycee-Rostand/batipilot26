@@ -9,27 +9,27 @@
             <p class="subtitle">Accueil du responsable de chantier - tableau de bord de gestion.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('chantier_suivi') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Nouveau chantier</a>
-            <a href="{{ path('devis') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Créer un devis</a>
+{#             <a href="{{ path('chantier_suivi') }}" class="m-btn m-btn--ghost"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Nouveau chantier</a>
+           <a href="{{ path('devis') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Créer un devis</a>  #} 
         </div>
     </div>
 
     <!-- Accès directs demandés : devis, chantiers, indicateurs -->
     <div class="row g-3">
-        <div class="col-md-4">
+        {# <div class="col-md-4">
             <a class="bp-quick" href="{{ path('devis') }}">
                 <span class="bp-quick__icon"><i class="fa-regular fa-file-lines" aria-hidden="true"></i></span>
                 <span><span class="bp-quick__title">Devis</span><span class="bp-quick__text">Créer, suivre et relancer</span></span>
                 <i class="fa-solid fa-arrow-right bp-quick__arrow" aria-hidden="true"></i>
             </a>
-        </div>
-        <div class="col-md-4">
+        </div> #}
+        {# <div class="col-md-4">
             <a class="bp-quick" href="{{ path('chantiers') }}">
                 <span class="bp-quick__icon"><i class="fa-solid fa-helmet-safety" aria-hidden="true"></i></span>
                 <span><span class="bp-quick__title">Chantiers</span><span class="bp-quick__text">Suivi des travaux par poste</span></span>
                 <i class="fa-solid fa-arrow-right bp-quick__arrow" aria-hidden="true"></i>
             </a>
-        </div>
+        </div> #}
         <div class="col-md-4">
             <a class="bp-quick" href="#indicateurs">
                 <span class="bp-quick__icon"><i class="fa-solid fa-chart-column" aria-hidden="true"></i></span>
@@ -121,9 +121,9 @@
                     <div>
                         <h2 class="m-card__title">Chantiers en cours</h2>
                         <p class="m-card__subtitle">Avancement et retards</p>
-                    </div>
+                   {#  </div>
                     <a class="bp-link" href="{{ path('chantiers') }}">Tout voir →</a>
-                </div>
+                </div> #}
                 <div class="bp-table-wrap">
                     <table class="bp-table bp-table--cards">
                         <thead><tr><th>Chantier</th><th>Démarrage</th><th>Fin prévue</th><th>Avancement</th><th>Alerte</th><th class="is-end">Action</th></tr></thead>
@@ -138,9 +138,9 @@
                     <div>
                         <h2 class="m-card__title">Relances devis</h2>
                         <p class="m-card__subtitle">En retard et prochains jours</p>
-                    </div>
+                    {# </div>
                     <a class="bp-link" href="{{ path('devis') }}">Devis →</a>
-                </div>
+                </div> #}
 <div class="empty-state">
                     <span class="empty-state__icon"><i class="fa-regular fa-bell" aria-hidden="true"></i></span>
                     <p class="empty-state__text">Aucune relance à faire.</p>
