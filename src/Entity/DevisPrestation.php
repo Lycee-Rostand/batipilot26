@@ -25,6 +25,7 @@ class DevisPrestation
     #[ORM\Column(name: 'montant_ht', nullable: true)]
     private ?float $montantHT = null;
 
+    
     public function getId(): ?int
     {
         return $this->id;

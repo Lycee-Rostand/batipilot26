@@ -110,8 +110,8 @@
         <h3>Ligne de devis supplémentaire</h3>
         <ul>
             <li>{{ devis.ligneDevisSupplementaire.description ?? '-' }}</li>
-            <li>Montant du devis supplémentaire : {{ devis.ligneDevisSupplementaire.montantTVA ?? '-' }}</li>
-            <li>Montant de la prime : {{ devis.montantPrime ?? '-' }}</li></ul>
+            <li>Montant du devis supplémentaire : {{ devis.ligneDevisSupplementaire.montant ?? '0' }} €</li>
+            <li>Montant de la prime : {{ devis.montantPrime ?? '0' }} €</li>
         </ul>
     </div>
 
@@ -137,8 +137,12 @@
         </tr>
     {% endif %}
         <tr>
+            <td>TOTAL T.T.C. PRIME ET DEVIS SUPPLEMENTAIRE </td>
+            <td align="right">{{ devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA  }} €</td>
+        </tr>
+        <tr>
             <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
-            <td align="right"><strong>{{ totalGeneral}} €</strong></td>
+            <td align="right"><strong>{{ totalGeneral + devis.montantprime + devis.ligneDevisSupplementaire.montant devis.ligneDevisSupplementaire.montant }} €</strong></td>
         </tr>
     </table>
 
