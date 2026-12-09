@@ -214,9 +214,11 @@ final class PosteController extends AbstractController
             /** @var UploadedFile|null $logoFile */
             $logoFile = $form->get('logo')->getData();
 
+            $entityManager->persist($poste);
+            $entityManager->flush(); 
+
             if ($logoFile) {
-                $safeFilename = $slugger->slug($poste->getLibelle())->lower();
-                $newFilename = $safeFilename . '.svg';
+                $newFilename = $poste->getId() . '.svg';
 
                 $projectRoot = dirname(__DIR__, 2); 
                 $destinationFolder = $projectRoot . '/public/images/batipilot/poste';
@@ -224,6 +226,7 @@ final class PosteController extends AbstractController
                 try {
                     $logoFile->move($destinationFolder, $newFilename);
                     $poste->setLogo($newFilename);
+                    $entityManager->flush();
                 } catch (FileException $e) {
                 }
             }
