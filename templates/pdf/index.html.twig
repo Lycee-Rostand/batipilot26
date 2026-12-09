@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <title>Devis {{ devis.refInterne }}</title>
+    <style>
+        @page { margin: 22mm 18mm 28mm 18mm; }
+        body { font-family: "Times New Roman", Times, serif; font-size: 10pt; color: #000; line-height: 1.3; }
+        p, li { text-align: justify; }
+
+        /* Pied de page fixe : "Page | n" + cadre "Paraphe" (dompdf) */
+        .footer { position: fixed; left: 0; right: 0; bottom: -20mm; height: 18mm; border-top: 2px solid #000; }
+        .footer .page { position: absolute; left: 0; top: 8mm; }
+        .footer .page:after { content: "Page | " counter(page); }
+
+        table { border-collapse: collapse; }
+        .header { width: 100%; margin-bottom: 8mm; }
+        .header td { vertical-align: top; }
+        .titre { text-align: center; font-weight: bold; text-decoration: underline; font-size: 11pt; }
+        .rge { font-family: Arial, Helvetica, sans-serif; font-size: 8pt; font-weight: bold; }
+        .rge .big { font-size: 11pt; }
+        .rge .devis-gratuit { font-size: 12pt; }
+        .meta { font-style: italic; margin: 2mm 0; }
+        .meta u { text-decoration: underline; }
+
+        .poste { margin-bottom: 7mm; page-break-inside: avoid; }
+        .poste h3 { font-size: 10pt; text-decoration: underline; margin: 0 0 3mm 0; text-transform: uppercase; }
+        .poste ul { list-style: none; margin: 0; padding: 0; }
+        .poste li { padding-left: 6mm; text-indent: -4mm; margin-bottom: 2mm; }
+        .poste li:before { content: "- "; }
+
+
+        h1.cg { text-align: center; font-size: 14pt; text-decoration: underline; margin: 8mm 0 4mm 0; page-break-before: auto; }
+        h4 { font-size: 10pt; font-weight: normal; text-decoration: underline; margin: 5mm 0 2mm 0; }
+        .signatures { width: 100%; margin-top: 10mm; page-break-inside: avoid; }
+        .signatures td { width: 50%; vertical-align: top; }
+        .signatures h4 { font-weight: bold; }
+    </style>
+</head>
+
+{#  COMMENTAIRE GENERAUX POUR LA COMPREHENSION l'opérateur ?? permet de renvoyer la valeur de gauche si elle est définie et non nulle, sinon la valeur de droite  #}
+{# ~ permet de concatener en twig #}
+<body>
+    <div class="footer">
+        <div class="page"></div>
+    </div>
+
+    {# ───────── EN-TÊTE ───────── #}
+
+    <table class="header">
+        <tr>
+            <td style="width:65%">
+                <div class="titre">DEVIS N° {{ devis.refInterne }}</div>
+                <p class="meta">Date d’édition du devis : {{ devis.dateCreation ? devis.dateCreation|date('d/m/Y') : '-' }}</p>
+                <p class="meta"><u>Date visite préalable : {{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y') : '-' }}</u></p>
+                <p class="meta">Valable jusqu’au : {{ devis.dateValidite ? devis.dateValidite|date('d/m/Y') : '-' }}</p>
+            </td>
+            <td class="rge" style="width:35%">
+                RCS Caen<br>
+                <span class="big">QUALIFIE RGE</span><br>
+                <span class="devis-gratuit">Devis gratuit</span>
+            </td>
+        </tr>
+        <tr>
+            <td colspan="2">
+                <p style="margin-top:3mm">
+                    <strong>Client :</strong>
+                    {% if devis.maison and devis.maison.client %}
+                        {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }}
+                    {% else %}-{% endif %}
+                    {% if devis.maison and devis.maison.ville %} — {{ devis.maison.ville }}{% endif %}
+                </p>
+            </td>
+        </tr>
+    </table>
+
+    {# ───────── STRUCTURE / CHARPENTE ───────── #}
+
+    <div class="poste">
+        <h3>Charpente</h3>
+        <ul>
+            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '-' }}</li>
+            {% set montant = devis.tarifStructure.montantHT ?? null %}
+            <li>Tarif de la structure/charpente : {{ montant is not null ? montant ~ ' € HT' : '-' }}</li>
+        </ul>
+    </div>
+
+    {# ───────── POSTES ───────── #}
+
+    {% for poste in postes %}
+    {% set prestations = prestationsParPoste[poste.id] ?? [] %}
+        {% if prestations is not empty %}
+            <div class="poste">
+                <h3>{{ poste.libelle }}</h3>
+                <ul>
+                    {% for prestation in prestations %}
+                        <li>
+                            {{ prestation.description }}<br>
+                            — {{ prestation.montant_ttc}} € TTC (Dont T.V.A à {{prestation.taux_tva}} %)
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
+    {% endfor %}
+
+    {# ───────── LIGNE SUPPLÉMENTAIRE / PRIME ───────── #}
+
+    <div class="poste">
+        <h3>Ligne de devis supplémentaire</h3>
+        <ul>
+            <li>{{ devis.ligneDevisSupplementaire.description ?? '-' }}</li>
+            <li>Montant du devis supplémentaire : {{ devis.ligneDevisSupplementaire.montantTVA ?? '-' }}</li>
+            <li>Montant de la prime : {{ devis.montantPrime ?? '-' }}</li></ul>
+        </ul>
+    </div>
+
+    {# ───────── MONTANT TOTAL (SOMME DES PRESTATION HT)  ───────── #}
+
+    <table border="1" cellpadding="6" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
+    {% if ttc20 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 20%</td>
+            <td align="right">{{ ttc20}} €</td>
+        </tr>
+    {% endif %}
+    {% if ttc10 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 10%</td>
+            <td align="right">{{ ttc10}} €</td>
+        </tr>
+    {% endif %}
+    {% if ttc55 > 0 %}
+        <tr>
+            <td>TOTAL T.T.C. TVA A 5.5%</td>
+            <td align="right">{{ ttc55}} €</td>
+        </tr>
+    {% endif %}
+        <tr>
+            <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
+            <td align="right"><strong>{{ totalGeneral}} €</strong></td>
+        </tr>
+    </table>
+
+    <h1 class="cg">ATTENTION : Les prix sont établis sur la base des taux de TVA en vigueur à la date de remise de l’offre et toute variation ultérieure de ces taux sera répercutée sur ces prix.</h1>
+
+
+    {# ───────── CONDITIONS GÉNÉRALES ───────── #}
+
+    <h1 class="cg">CONDITIONS GENERALES</h1>
+
+    <h4>1/ CONDITIONS DE VENTE :</h4>
+    <ul><li>Les prix sont fermes et définitifs le jour de la signature du présent devis. Le présent devis est valable pour une durée de 1 mois, passé ce délai les prix seront actualisés conformément à l’indice du coût de la construction.</li></ul>
+
+    <h4>2/ RESERVES DE PROPRIETE :</h4>
+    <ul><li>Les marchandises livrées restant notre propriété jusqu’au paiement intégral de la facture, nous nous réservons le droit de les reprendre au cas où elles ne seraient pas payées à l’échéance prévue.<br>Le client reste responsable de la protection et de l’assurance des marchandises livrées.</li></ul>
+
+    <h4>3/ GESTION DES DECHETS :</h4>
+    <p>L’ensemble des déchets générés sur le chantier suite à l’intervention de notre entreprise sera évacué par nos équipes et traité en interne par notre société. Notre partenaire Véolia recyclage valorisation Normandie met à notre disposition, à notre demande une benne de 15 m3 pour effectuer le tri des déchets à destination du site INF – ISDND – Les Aucrais 2 – 14190 URVILLE.</p>
+
+    <h4>4/ GARANTIES :</h4>
+    <ul>
+        <li>Conformément aux dispositions légales et réglementaires relatives à l’assurance dans le domaine du bâtiment, tous nos travaux sont garantis pendant 10 ans sans limite de somme.</li>
+        <li>Sont également comprises : La garantie du bon fonctionnement et la responsabilité civile du chef d’entreprise dans les limites posées par les articles 1792 – 1792.2 – 1792.3 et 2270 du code civil.</li>
+    </ul>
+
+    <h4>5/ QUALIFICATION :</h4>
+    <ul>
+        <li>Agrée RGE mention Efficacité Energétique n° E-E81737</li>
+        <li>QUALIBAT n°8621</li>
+    </ul>
+    <p><u>Compagnie</u> : AXA Agent MM Chavanes et Fauche 32 Place 36 Régiment Infanterie 14000 CAEN<br> N° 5826431604, assuré en France</p>
+    <p>NB. La garantie n’est acquise qu’après le paiement des sommes dues par le client ou la société de crédit</p>
+
+    <h4>6/ MEDIATION EN CAS DE LITIGE :</h4>
+    <p>Lorsqu'une des parties ne se conforme pas aux conditions du devis, l'autre partie la met en demeure d'y satisfaire par lettre recommandée avec accusé de réception.</p>
+    <p>Conformément aux articles L.616-1 et R.616-1 du Code de la consommation, le maître de l’ouvrage, consommateur personne physique, peut, après échec de la procédure prévue à l’alinéa ci-dessus, recourir à la médiation de la consommation en s’adressant au CM2C :</p>
+    <ul>
+        <li>soit par courrier postal au CM2C, 49 Rue de Ponthieu 75008 PARIS ;</li>
+        <li>soit par dépôt en ligne de son dossier sur le site https://cm2c.net/</li>
+    </ul>
+    <p>En cas de litige avec un maître de l’ouvrage consommateur, les litiges seront portés devant le tribunal du lieu d’exécution des travaux ou du domicile du maître de l’ouvrage.</p>
+    <p>En cas de litige avec un maître d’ouvrage professionnel, les litiges seront portés devant les tribunaux du ressort de la cour d’appel de Caen.</p>
+
+    <h4>7/ PROTECTION DES DONNEES PERSONNELLES :</h4>
+    <p>Les données personnelles collectées par l’entreprise sont enregistrées dans son fichier clients. L’ensemble des informations collectées sont nécessaires à la conclusion et à l’exécution du contrat et seront principalement utilisées pour la bonne gestion des relations avec le maître de l’ouvrage et le traitement des commandes avec les fournisseurs.</p>
+    <p>Les informations personnelles collectées seront conservées aussi longtemps que nécessaire à l’exécution du contrat, à l’accomplissement par l’entreprise de ses obligations légales et réglementaires ou encore à l’exercice des prérogatives lui étant reconnues par la loi et la jurisprudence. L’accès aux données personnelles est strictement limité aux employés et préposés de l’entreprise, habilités à les traiter en raison de leurs fonctions.</p>
+    <p>Les informations recueillies pourront éventuellement être communiquées à des tiers liés à l’entreprise par contrat pour l’exécution des tâches sous-traitées nécessaires à la gestion du contrat, sans qu’une autorisation du maitre de l’ouvrage soit nécessaire. En dehors des cas énoncés ci-dessus, l’entreprise s’engage à ne pas vendre, louer, céder ou donner accès à des tiers aux données sans consentement préalable du maître de l’ouvrage, à moins d’y être contrainte en raison d’un motif légitime (obligation légale, lutte contre la fraude ou l’abus, exercice des droits de la défense, etc.).</p>
+    <p>Conformément aux dispositions légales et réglementaires applicables, le maître de l’ouvrage bénéficie d’un droit d’accès, de rectification, de portabilité et d’effacement de ses données ou encore de limitation du traitement. Il peut également, pour de motifs légitimes, s’opposer au traitement des données le concernant. Le maître de l’ouvrage peut, sous réserve de la production d’un justificatif d’identité valide, exercer ses droits en contactant Madame D.A, Présidente, au 02 xx xx xx xx. Le maître de l’ouvrage peut également s’inscrire sur la liste d’opposition au démarchage téléphonique bloctel.gouv.fr. En cas de difficultés en lien avec la gestion de ses données personnelles, le maître de l’ouvrage peut adresser une réclamation auprès de la Commission Nationale de l’Informatique et des Libertés ou de toute autre autorité compétente.</p>
+
+    <h4>8/ DELAI D’EXECUTION :</h4>
+    <ul><li>Entre 2 et 8 semaines suivant l’importance du chantier</li></ul>
+
+    <h4>9/ CONDITIONS DE PAIEMENT :</h4>
+    <ul>
+        <li>5 % à la commande</li>
+        <li>45 % au démarrage des travaux</li>
+        <li>30 % après la pose plâtrerie</li>
+        <li>Solde à la réception du chantier</li>
+    </ul>
+
+    <h4>10/ ATTESTATION DE TVA :</h4>
+    <p>En qualité de preneur de la prestation, Mr A et Mme B attestent que les conditions d’application du taux réduit de la TVA sont remplies en ce que les travaux sont effectués dans des locaux à usage d’habitation de plus de deux ans ou destinés à être affectés à l’habitation à l’issue des travaux, ne répondent pas aux conditions d’exclusion prévues par les textes, et portent sur des travaux éligibles.</p>
+
+    <table class="signatures">
+        <tr>
+            <td>
+                <h4>L’Entreprise</h4>
+                <p>Date et signature</p>
+            </td>
+            <td>
+                <h4>Le Client</h4>
+                <p>Date et signature précédées de la mention « bon pour travaux »</p>
+            </td>
+        </tr>
+    </table>
+</body>
+</html>
