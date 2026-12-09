@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\ChantierTache;
-use App\Form\ChantierTache1Type;
+use App\Form\ChantierTacheType;
 use App\Repository\ChantierTacheRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -26,7 +26,7 @@ final class ChantierTacheController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $chantierTache = new ChantierTache();
-        $form = $this->createForm(ChantierTache1Type::class, $chantierTache);
+        $form = $this->createForm(ChantierTacheType::class, $chantierTache);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -53,7 +53,7 @@ final class ChantierTacheController extends AbstractController
     #[Route('/{id}/edit', name: 'app_chantier_tache_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, ChantierTache $chantierTache, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(ChantierTache1Type::class, $chantierTache);
+        $form = $this->createForm(ChantierTacheType::class, $chantierTache);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
