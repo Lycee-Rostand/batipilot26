@@ -3,6 +3,7 @@
 {% block title %}Page KPI{% endblock %}
 
 {% block body %}
+    <!-- Style des annimations des cellules quand -->
     <style>
         .ligne-poste {
             cursor: pointer;
@@ -106,7 +107,7 @@
                 <tbody>
                     {% for poste in postes %}
                     
-                        <!-- Partie plié de la cellule -->
+                        <!-- Partie plié de la cellule du tableau -->
                         <tr class="ligne-poste" data-bs-toggle="collapse" data-bs-target="#details-{{ poste.id }}" aria-expanded="false">
                             <td class="fw-bold">
                                 <span class="chevron-poste me-2 text-muted">&#8250;</span>
@@ -120,7 +121,7 @@
                             <td class="text-success">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</td>
                         </tr>
 
-                        <!-- Partie deplié de la cellule -->
+                        <!-- Partie deplié de la cellule du tableau -->
                         <tr class="collapse detail-poste" id="details-{{ poste.id }}">
                             <td colspan="7" class="bg-light p-3">
                                 <div class="row g-3">
@@ -192,6 +193,10 @@
         </div>
     </section>
 
+    <!-- Gestion des boutons deplier et replier au niveau du tableau, Afficher on non les details des cellules du tableau, en JS 
+        - Creation des variables
+        - Creation des fonctions ouverture et fermeture
+    -->
     <script>
         const btnDeplier = document.getElementById('btn-tout-deplier');
         const btnReplier = document.getElementById('btn-tout-replier');
@@ -211,4 +216,5 @@
             });
         });
     </script>
+
 {% endblock %}
