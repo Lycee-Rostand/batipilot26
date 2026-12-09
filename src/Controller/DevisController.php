@@ -19,15 +19,39 @@ use Symfony\Component\Routing\Attribute\Route;
 final class DevisController extends AbstractController
 {
     private const TOTAL_STEPS = 12;
+    private const PER_PAGE = 5;
 
     #[Route(name: 'app_devis_index', methods: ['GET'])]
-    public function index(DevisRepository $devisRepository): Response
+    public function index(Request $request, DevisRepository $devisRepository): Response
     {
         return $this->render('devis/index.html.twig', [
-            'brouillons' => $devisRepository->findByEtatCode('brouillon'),
-            'attenteClient' => $devisRepository->findByEtatCode('en attente'),
-            'signes' => $devisRepository->findByEtatCode('signe'),
+            'brouillons'    => $this->paginateSection($devisRepository, $request, 'brouillons', 'brouillon'),
+            'attenteClient' => $this->paginateSection($devisRepository, $request, 'attenteClient', 'en attente'),
+            'signes'        => $this->paginateSection($devisRepository, $request, 'signes', 'signe'),
         ]);
+    }
+
+    private function paginateSection(DevisRepository $repo, Request $request, string $key, string $code): array
+    {
+        $param = 'page_' . $key;
+        $page  = max(1, $request->query->getInt($param, 1));
+
+        $paginator = $repo->paginateByEtatCode($code, $page, self::PER_PAGE);
+        $total     = count($paginator);
+        $pages     = max(1, (int) ceil($total / self::PER_PAGE));
+
+        if ($page > $pages) { // page hors limites -> dernière page
+            $page      = $pages;
+            $paginator = $repo->paginateByEtatCode($code, $page, self::PER_PAGE);
+        }
+
+        return [
+            'items' => iterator_to_array($paginator),
+            'total' => $total,
+            'page'  => $page,
+            'pages' => $pages,
+            'param' => $param,
+        ];
     }
 
     #[Route('/nouveau', name: 'app_devis_new', methods: ['GET'])]

@@ -14,6 +14,7 @@
     </button>
     <div class="bp-section__body" data-bp-section-toggle-target="body">
         <p class="bp-section__desc">{{ sousTitre }}</p>
+        <turbo-frame id="section-{{ nom }}" target="_top" data-turbo-action="advance">
         <div class="bp-table-wrap">
             <table class="bp-table bp-table--cards">
                 <thead>
@@ -83,11 +84,38 @@
                     {{ nombre }} devis
                 {% endif %}
             </span>
+
+            {% set route = app.request.attributes.get('_route') %}
+            {% set query = app.request.query.all %}
+            {% set frameId = 'section-' ~ nom %}
+
             <div class="bp-pagination__pages">
-                <button type="button" class="bp-page-btn" data-page="draft" data-to="0" disabled="" aria-label="Page précédente">‹</button>
-                <button type="button" class="bp-page-btn is-current" data-page="draft" data-to="1">1</button>
-                <button type="button" class="bp-page-btn" data-page="draft" data-to="2" disabled="" aria-label="Page suivante">›</button>
+                {% if page > 1 %}
+                    <a class="bp-page-btn" data-turbo-frame="{{ frameId }}"
+                       href="{{ path(route, query|merge({(pageParam): page - 1})) }}"
+                       aria-label="Page précédente">‹</a>
+                {% else %}
+                    <button type="button" class="bp-page-btn" disabled aria-label="Page précédente">‹</button>
+                {% endif %}
+
+                {% for n in max(1, page - 2)..min(pages, page + 2) %}
+                    {% if n == page %}
+                        <span class="bp-page-btn is-current" aria-current="page">{{ n }}</span>
+                    {% else %}
+                        <a class="bp-page-btn" data-turbo-frame="{{ frameId }}"
+                           href="{{ path(route, query|merge({(pageParam): n})) }}">{{ n }}</a>
+                    {% endif %}
+                {% endfor %}
+
+                {% if page < pages %}
+                    <a class="bp-page-btn" data-turbo-frame="{{ frameId }}"
+                       href="{{ path(route, query|merge({(pageParam): page + 1})) }}"
+                       aria-label="Page suivante">›</a>
+                {% else %}
+                    <button type="button" class="bp-page-btn" disabled aria-label="Page suivante">›</button>
+                {% endif %}
             </div>
         </div>
+        </turbo-frame>
     </div>
 </section>
