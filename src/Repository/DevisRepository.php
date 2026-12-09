@@ -3,6 +3,7 @@
 namespace App\Repository;
 
 use App\Entity\Devis;
+use Doctrine\ORM\Tools\Pagination\Paginator;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\Persistence\ManagerRegistry;
 
@@ -19,9 +20,9 @@ class DevisRepository extends ServiceEntityRepository
     /**
      * @return Devis[]
      */
-    public function findByEtatCode(string $codeEtat): array
+    public function paginateByEtatCode(string $codeEtat, int $page, int $perPage = 5): Paginator
     {
-        return $this->createQueryBuilder('d')
+        $qb = $this->createQueryBuilder('d')
             ->innerJoin('d.etatDevis', 'e')
             ->leftJoin('d.maison', 'm')->addSelect('m')
             ->leftJoin('m.client', 'c')->addSelect('c')
@@ -29,8 +30,25 @@ class DevisRepository extends ServiceEntityRepository
             ->andWhere('d.archive = 0')
             ->andWhere('e.nom = :code')
             ->setParameter('code', $codeEtat)
-            ->getQuery()
-            ->getResult();
+            ->orderBy('d.id', 'DESC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+
+        return new Paginator($qb, true);
+    }
+
+    public function paginateArchives(int $page, int $perPage = 10): Paginator
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->leftJoin('d.maison', 'm')->addSelect('m')
+            ->leftJoin('m.client', 'c')->addSelect('c')
+            ->leftJoin('d.devisModifs', 'dm')->addSelect('dm')
+            ->andWhere('d.archive <> 0')
+            ->orderBy('d.id', 'DESC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
+    
+        return new Paginator($qb, true);
     }
 
     /**
