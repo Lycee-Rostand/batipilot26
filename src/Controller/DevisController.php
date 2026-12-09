@@ -14,6 +14,7 @@ use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Service\DevisPdfGenerator;
 
 #[Route('/devis')]
 final class DevisController extends AbstractController
@@ -201,9 +202,27 @@ final class DevisController extends AbstractController
         return $this->render('devis/archives.html.twig', []);
     }
 
+    /*
     #[Route('/{id}/pdf', name: 'app_devis_pdf', methods: ['GET'])]
     public function pdf(Devis $devis, #[Autowire('%kernel.project_dir%')] string $dir): Response
     {
         return $this->file("$dir/var/ressources/{$devis->getMaison()->getId()}/devis/{$devis->getRefInterne()}-V{$devis->getLastVersion()}.pdf", null, ResponseHeaderBag::DISPOSITION_INLINE);
+    }
+    */
+
+    #[Route('/{id}/pdf', name: 'app_devis_pdf', methods: ['GET'])]
+    public function pdf(Devis $devis, DevisPdfGenerator $pdfGenerator): Response
+    {
+        if ($devis->getMaison() === null) {
+            throw $this->createNotFoundException('Aucune maison associée à ce devis.');
+        }
+
+        $filePath = $pdfGenerator->getFilePath($devis);
+
+        if (!is_file($filePath)) {
+            $filePath = $pdfGenerator->generateAndSave($devis);
+        }
+
+        return $this->file($filePath, null, ResponseHeaderBag::DISPOSITION_INLINE);
     }
 }
