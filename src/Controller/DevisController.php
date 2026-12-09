@@ -20,29 +20,30 @@ final class DevisController extends AbstractController
 {
     private const TOTAL_STEPS = 12;
     private const PER_PAGE = 5;
+    private const PER_PAGE_ARCHIVE = 15;
 
-    #[Route(name: 'app_devis_index', methods: ['GET'])]
-    public function index(Request $request, DevisRepository $devisRepository): Response
+     #[Route(name: 'app_devis_index', methods: ['GET'])]
+    public function index(Request $request, DevisRepository $repo): Response
     {
         return $this->render('devis/index.html.twig', [
-            'brouillons'    => $this->paginateSection($devisRepository, $request, 'brouillons', 'brouillon'),
-            'attenteClient' => $this->paginateSection($devisRepository, $request, 'attenteClient', 'en attente'),
-            'signes'        => $this->paginateSection($devisRepository, $request, 'signes', 'signe'),
+            'brouillons'    => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('brouillon', $p, self::PER_PAGE), $request, 'brouillons', self::PER_PAGE),
+            'attenteClient' => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('en attente', $p, self::PER_PAGE), $request, 'attenteClient', self::PER_PAGE),
+            'signes'        => $this->paginate(fn (int $p) => $repo->paginateByEtatCode('signe', $p, self::PER_PAGE), $request, 'signes', self::PER_PAGE),
         ]);
     }
 
-    private function paginateSection(DevisRepository $repo, Request $request, string $key, string $code): array
+    private function paginate(callable $fetch, Request $request, string $key, int $perPage): array
     {
         $param = 'page_' . $key;
         $page  = max(1, $request->query->getInt($param, 1));
 
-        $paginator = $repo->paginateByEtatCode($code, $page, self::PER_PAGE);
+        $paginator = $fetch($page);
         $total     = count($paginator);
-        $pages     = max(1, (int) ceil($total / self::PER_PAGE));
+        $pages     = max(1, (int) ceil($total / $perPage));
 
-        if ($page > $pages) { // page hors limites -> dernière page
+        if ($page > $pages) {
             $page      = $pages;
-            $paginator = $repo->paginateByEtatCode($code, $page, self::PER_PAGE);
+            $paginator = $fetch($page);
         }
 
         return [
@@ -182,6 +183,19 @@ final class DevisController extends AbstractController
         ]);
     }
 
+    #[Route('/archives', name: 'app_devis_archives', methods: ['GET'])]
+    public function showArchives(Request $request, DevisRepository $repo): Response
+    {
+        return $this->render('devis/archives.html.twig', [
+            'archives' => $this->paginate(
+                fn (int $p) => $repo->paginateArchives($p, self::PER_PAGE_ARCHIVE),
+                $request,
+                'archives',
+                self::PER_PAGE_ARCHIVE
+            ),
+        ]);
+    }
+
     #[Route('/{id}', name: 'app_devis_show', methods: ['GET'])]
     public function show(Devis $devi): Response
     {
@@ -217,12 +231,6 @@ final class DevisController extends AbstractController
         }
 
         return $this->redirectToRoute('app_devis_index', [], Response::HTTP_SEE_OTHER);
-    }
-
-    #[Route('/archives', name: 'app_devis_archives', methods: ['GET'])]
-    public function showArchives(DevisRepository $devisRepository): Response
-    {
-        return $this->render('devis/archives.html.twig', []);
     }
 
     #[Route('/{id}/pdf', name: 'app_devis_pdf', methods: ['GET'])]

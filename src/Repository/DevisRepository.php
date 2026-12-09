@@ -33,6 +33,20 @@ class DevisRepository extends ServiceEntityRepository
             ->orderBy('d.id', 'DESC')
             ->setFirstResult(($page - 1) * $perPage)
             ->setMaxResults($perPage);
+
+        return new Paginator($qb, true);
+    }
+
+    public function paginateArchives(int $page, int $perPage = 10): Paginator
+    {
+        $qb = $this->createQueryBuilder('d')
+            ->leftJoin('d.maison', 'm')->addSelect('m')
+            ->leftJoin('m.client', 'c')->addSelect('c')
+            ->leftJoin('d.devisModifs', 'dm')->addSelect('dm')
+            ->andWhere('d.archive <> 0')
+            ->orderBy('d.id', 'DESC')
+            ->setFirstResult(($page - 1) * $perPage)
+            ->setMaxResults($perPage);
     
         return new Paginator($qb, true);
     }
