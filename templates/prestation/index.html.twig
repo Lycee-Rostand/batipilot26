@@ -7,36 +7,54 @@
 {% block body %}
 {% import _self as f %}
 <style>
-  .pl{--bleu:#0b6fd4;--bleu-clair:#e6f1fe;--bleu-fonce:#0b5cad;--bord:#e3e7ec;--bord-ligne:#eef1f4;--gris:#5f6873;--texte:#262c35;color:var(--texte)}
+  .pl{--texte:#1f2937;--gris:#6b7280;--bord:#e5e7eb;--bord-ligne:#f0f1f3;--fond-entete:#f9fafb;--bleu:#3b6fd8;--bleu-fonce:#2f5bb5;color:var(--texte)}
   .pl-entete{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:18px}
   .pl-titre{margin:0;font-size:24px}
   .pl-sous-titre{margin:4px 0 0;color:var(--gris)}
   .pl-actions{display:flex;flex-wrap:wrap;gap:8px}
-  .pl-btn{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--bord);border-radius:6px;background:#fff;color:var(--texte);font:inherit;font-weight:600;text-decoration:none;cursor:pointer}
+  .pl-btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:38px;padding:0 14px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:var(--texte);font:inherit;font-size:14px;font-weight:600;text-decoration:none;white-space:nowrap;cursor:pointer}
   .pl-btn:hover{border-color:var(--bleu);color:var(--bleu)}
   .pl-btn--principal{background:var(--bleu);border-color:var(--bleu);color:#fff}
-  .pl-btn--principal:hover{color:#fff;opacity:.9}
-  .pl-flash{background:#e8f5e9;border:1px solid #b7dfb9;color:#1b5e20;padding:10px 14px;border-radius:6px;margin:0 0 16px}
-  .pl-recherche{display:block;width:100%;max-width:420px;box-sizing:border-box;min-height:40px;padding:0 12px;margin-bottom:16px;border:1px solid var(--bord);border-radius:6px;font:inherit}
-  .pl-poste{background:#fff;border:1px solid var(--bord);border-radius:8px;margin-bottom:12px;overflow:hidden}
-  .pl-poste-entete{display:flex;align-items:center;gap:10px;min-height:52px;box-sizing:border-box;padding:14px 18px;cursor:pointer;list-style:none;font-weight:700}
-  .pl-poste-entete::-webkit-details-marker{display:none}
-  .pl-poste-entete::before{content:'▸';color:var(--gris);transition:transform .15s}
-  .pl-poste[open] > .pl-poste-entete::before{transform:rotate(90deg)}
-  .pl-badge{padding:2px 8px;border-radius:999px;background:var(--bleu-clair);color:var(--bleu-fonce);font-size:12px;font-weight:600}
-  .pl-tableau-wrap{overflow-x:auto;padding:0 18px 14px}
-  .pl-tableau{width:100%;min-width:820px;border-collapse:collapse;font-size:14px}
-  .pl-tableau th{text-align:left;font-size:12px;font-weight:600;color:var(--gris);padding:10px 8px;border-bottom:1px solid var(--bord)}
-  .pl-tableau td{padding:10px 8px;border-bottom:1px solid var(--bord-ligne);vertical-align:top;line-height:1.45}
-  .pl-tableau tr:last-child td{border-bottom:0}
+  .pl-btn--principal:hover{background:var(--bleu-fonce);border-color:var(--bleu-fonce);color:#fff}
+  .pl-btn--petit{min-height:30px;padding:0 10px;font-size:13px}
+  .pl-flash{background:#ecfdf3;border:1px solid #b7e4c7;color:#166534;padding:10px 14px;border-radius:8px;margin:0 0 16px}
+  .pl-recherche{display:block;width:100%;max-width:420px;box-sizing:border-box;min-height:40px;padding:0 12px;margin-bottom:16px;border:1px solid var(--bord);border-radius:8px;background:#fff;font:inherit}
+
+  .pl-section{background:#fff;border:1px solid var(--bord);border-radius:12px;padding:16px 18px;margin-bottom:16px}
+  .pl-section-entete{display:flex;align-items:flex-start;gap:10px}
+  .pl-section-titre{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+  .pl-section-ligne{display:flex;align-items:center;gap:10px}
+  .pl-section-nom{font-size:15px;font-weight:700}
+  .pl-pastille{display:inline-flex;align-items:center;gap:6px;padding:2px 9px;border:1px solid var(--bord);border-radius:999px;font-size:12px;font-weight:600;line-height:1.4}
+  .pl-pastille-point{width:5px;height:5px;border-radius:50%;background:currentColor}
+  .pl-section-sous-titre{font-size:13px;color:var(--gris)}
+  .pl-chevron{display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;border:0;border-radius:8px;background:none;color:var(--gris);cursor:pointer}
+  .pl-chevron:hover{background:var(--fond-entete);color:var(--texte)}
+  .pl-chevron svg{transition:transform .15s}
+  .pl-section:not(.is-ouvert) .pl-chevron svg{transform:rotate(180deg)}
+  .pl-section-titre:focus-visible,.pl-chevron:focus-visible,.pl-btn:focus-visible,.pl-page:focus-visible,.pl-recherche:focus-visible{outline:2px solid var(--bleu);outline-offset:2px}
+
+  .pl-section-corps{margin-top:12px}
+  .pl-cadre{border:1px solid var(--bord);border-radius:8px;overflow-x:auto}
+  .pl-tableau{width:100%;min-width:860px;border-collapse:collapse;font-size:14px}
+  .pl-tableau th{padding:13px 14px;background:var(--fond-entete);border-bottom:1px solid var(--bord);text-align:left;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--gris);white-space:nowrap}
+  .pl-tableau td{padding:13px 14px;border-bottom:1px solid var(--bord-ligne);vertical-align:top;line-height:1.45}
+  .pl-tableau tr.is-derniere td{border-bottom:0}
   .pl-tableau .pl-num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+  .pl-tableau .pl-action{width:1%;text-align:right;white-space:nowrap}
   .pl-code{font-weight:600;white-space:nowrap}
   .pl-nowrap{white-space:nowrap}
   .pl-vide{color:var(--gris);font-weight:400}
+
+  .pl-pied{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-top:14px}
+  .pl-compteur{font-size:13px;color:var(--gris)}
+  .pl-pagination{display:flex;align-items:center;gap:6px}
+  .pl-page{display:inline-flex;align-items:center;justify-content:center;min-width:32px;height:32px;padding:0 8px;border:1px solid var(--bord);border-radius:8px;background:#fff;color:var(--texte);font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .pl-page:hover:not(:disabled):not([aria-current]){border-color:var(--bleu);color:var(--bleu)}
+  .pl-page[aria-current="page"]{background:var(--bleu);border-color:var(--bleu);color:#fff;cursor:default}
+  .pl-page:disabled{opacity:.45;cursor:default}
+  .pl-points{padding:0 2px;color:var(--gris)}
   .pl-aucun{color:var(--gris)}
-  .pl-lien{color:var(--bleu);font-weight:600;text-decoration:none;white-space:nowrap}
-  .pl-lien:hover{text-decoration:underline}
-  .pl-ajout{display:inline-block;margin-top:10px}
 </style>
 
 <div class="pl" id="prestations-liste">
@@ -53,56 +71,83 @@
   </div>
 
   {% for message in app.flashes('success') %}
-    <p class="pl-flash">{{ message }}</p>
+    <p class="pl-flash" role="status">{{ message }}</p>
   {% endfor %}
 
   <input type="search" class="pl-recherche" data-pl-recherche
          placeholder="Rechercher un code ou une description…" aria-label="Rechercher une prestation">
 
   {% for groupe in groupes %}
-    <details class="pl-poste" data-pl-poste {{ loop.index <= 2 ? 'open' }}>
-      <summary class="pl-poste-entete">
-        <span>{{ groupe.poste ? groupe.poste.libelle : 'Sans poste' }}</span>
-        <span class="pl-badge">{{ groupe.prestations|length }}</span>
-      </summary>
-      <div class="pl-tableau-wrap">
-        <table class="pl-tableau">
-          <thead>
-            <tr>
-              <th style="width:84px">Code</th>
-              <th>Description</th>
-              <th style="width:72px">Unité</th>
-              <th class="pl-num" style="width:110px">Montant HT</th>
-              <th class="pl-num" style="width:64px">TVA</th>
-              <th style="width:96px">Date début</th>
-              <th style="width:96px">Date fin</th>
-              <th style="width:80px"><span class="visually-hidden" style="position:absolute;left:-9999px">Actions</span></th>
-            </tr>
-          </thead>
-          <tbody>
-            {% for p in groupe.prestations %}
-              <tr data-pl-ligne data-pl-texte="{{ (p.code ~ ' ' ~ p.description)|lower }}">
-                <td class="pl-code">{{ f.valeur(p.code) }}</td>
-                <td>{{ p.description }}</td>
-                <td>{{ f.valeur(p.unite ? p.unite.libelle : null) }}</td>
-                <td class="pl-num">
-                  {% if p.montantUnitaire is not null %}{{ p.montantUnitaire|number_format(2, ',', ' ') }} €{% else %}<span class="pl-vide">—</span>{% endif %}
-                </td>
-                <td class="pl-num">
-                  {% if p.tva %}{{ (p.tva.taux + 0)|replace({'.': ','}) }} %{% else %}<span class="pl-vide">—</span>{% endif %}
-                </td>
-                <td class="pl-nowrap">{{ f.valeur(p.dateDebutValidite ? p.dateDebutValidite|date('d/m/Y') : null) }}</td>
-                <td class="pl-nowrap">{{ f.valeur(p.dateFinValidite ? p.dateFinValidite|date('d/m/Y') : null) }}</td>
-                <td><a href="{{ path('app_prestation_edit', {id: p.id}) }}" class="pl-lien">Modifier</a></td>
-              </tr>
-            {% endfor %}
-          </tbody>
-        </table>
+    {% set ouvert = loop.index <= 2 %}
+    {% set nom = groupe.poste ? groupe.poste.libelle : 'Sans poste' %}
+    {% set nb = groupe.prestations|length %}
+
+    <section class="pl-section{{ ouvert ? ' is-ouvert' }}" data-pl-section>
+      <div class="pl-section-entete">
+        <button type="button" class="pl-section-titre" data-pl-toggle
+                aria-expanded="{{ ouvert ? 'true' : 'false' }}" aria-controls="pl-corps-{{ loop.index }}">
+          <span class="pl-section-ligne">
+            <span class="pl-section-nom">{{ nom }}</span>
+            <span class="pl-pastille"><span class="pl-pastille-point" aria-hidden="true"></span>{{ nb }}</span>
+          </span>
+          <span class="pl-section-sous-titre">Prestations du poste · montants HT</span>
+        </button>
+
         {% if groupe.poste %}
-          <a href="{{ path('app_prestation_new', {poste: groupe.poste.id}) }}" class="pl-lien pl-ajout">+ Ajouter une prestation à ce poste</a>
+          <a href="{{ path('app_prestation_new', {poste: groupe.poste.id}) }}" class="pl-btn pl-btn--petit">+ Ajouter</a>
         {% endif %}
+
+        <button type="button" class="pl-chevron" data-pl-toggle
+                aria-expanded="{{ ouvert ? 'true' : 'false' }}" aria-controls="pl-corps-{{ loop.index }}"
+                aria-label="Déplier ou replier {{ nom }}">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+               stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>
+        </button>
       </div>
-    </details>
+
+      <div class="pl-section-corps" id="pl-corps-{{ loop.index }}" data-pl-corps{{ ouvert ? '' : ' hidden' }}>
+        <div class="pl-cadre">
+          <table class="pl-tableau">
+            <thead>
+              <tr>
+                <th style="width:100px">Code</th>
+                <th>Description</th>
+                <th style="width:80px">Unité</th>
+                <th class="pl-num" style="width:120px">Montant HT</th>
+                <th class="pl-num" style="width:70px">TVA</th>
+                <th style="width:110px">Début</th>
+                <th style="width:110px">Fin</th>
+                <th class="pl-action">Action</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in groupe.prestations %}
+                <tr data-pl-ligne data-pl-texte="{{ (p.code ~ ' ' ~ p.description)|lower }}"
+                    {{- loop.index > 5 ? ' hidden' }}{{ loop.index == 5 or (loop.last and loop.index < 5) ? ' class="is-derniere"' }}>
+                  <td class="pl-code">{{ f.valeur(p.code) }}</td>
+                  <td>{{ p.description }}</td>
+                  <td>{{ f.valeur(p.unite ? p.unite.libelle : null) }}</td>
+                  <td class="pl-num">
+                    {% if p.montantUnitaire is not null %}{{ p.montantUnitaire|number_format(2, ',', ' ') }} €{% else %}<span class="pl-vide">—</span>{% endif %}
+                  </td>
+                  <td class="pl-num">
+                    {% if p.tva %}{{ (p.tva.taux + 0)|replace({'.': ','}) }} %{% else %}<span class="pl-vide">—</span>{% endif %}
+                  </td>
+                  <td class="pl-nowrap">{{ f.valeur(p.dateDebutValidite ? p.dateDebutValidite|date('d/m/Y') : null) }}</td>
+                  <td class="pl-nowrap">{{ f.valeur(p.dateFinValidite ? p.dateFinValidite|date('d/m/Y') : null) }}</td>
+                  <td class="pl-action"><a href="{{ path('app_prestation_edit', {id: p.id}) }}" class="pl-btn pl-btn--petit">Modifier</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        <div class="pl-pied">
+          <span class="pl-compteur" data-pl-compteur>{{ nb }} prestation{{ nb > 1 ? 's' }}</span>
+          <nav class="pl-pagination" data-pl-pagination aria-label="Pages de {{ nom }}"></nav>
+        </div>
+      </div>
+    </section>
   {% else %}
     <p class="pl-aucun">Aucune prestation pour le moment.</p>
   {% endfor %}
@@ -114,38 +159,133 @@
 (() => {
   const racine = document.getElementById('prestations-liste');
   if (!racine) return;
-  const postes = [...racine.querySelectorAll('[data-pl-poste]')];
+
+  const PAR_PAGE = 5;
   const champ = racine.querySelector('[data-pl-recherche]');
   const aucun = racine.querySelector('[data-pl-aucun]');
-  let etatAvantRecherche = null;
+
+  const sections = [...racine.querySelectorAll('[data-pl-section]')].map(el => {
+    const lignes = [...el.querySelectorAll('[data-pl-ligne]')];
+    return {
+      el,
+      corps: el.querySelector('[data-pl-corps]'),
+      boutons: [...el.querySelectorAll('[data-pl-toggle]')],
+      compteur: el.querySelector('[data-pl-compteur]'),
+      pagination: el.querySelector('[data-pl-pagination]'),
+      lignes,
+      visibles: lignes,
+      page: 1,
+      ouvertAvantRecherche: null,
+    };
+  });
+
+  const ouvrir = (s, ouvert) => {
+    s.corps.hidden = !ouvert;
+    s.el.classList.toggle('is-ouvert', ouvert);
+    s.boutons.forEach(b => b.setAttribute('aria-expanded', ouvert ? 'true' : 'false'));
+  };
+
+  // 1 … 4 5 6 … 8 : la première, la dernière et les voisines de la page courante
+  const numerosDePages = (page, total) => {
+    if (total <= 7) return Array.from({ length: total }, (_, i) => i + 1);
+    const garder = [...new Set([1, page - 1, page, page + 1, total])]
+      .filter(n => n >= 1 && n <= total)
+      .sort((a, b) => a - b);
+    const resultat = [];
+    garder.forEach((n, i) => {
+      if (i > 0 && n - garder[i - 1] > 1) resultat.push(null);
+      resultat.push(n);
+    });
+    return resultat;
+  };
+
+  const creerBouton = (texte, page, { actif = false, desactive = false, label = '' } = {}) => {
+    const bouton = document.createElement('button');
+    bouton.type = 'button';
+    bouton.className = 'pl-page';
+    bouton.textContent = texte;
+    bouton.dataset.page = page;
+    if (label) bouton.setAttribute('aria-label', label);
+    if (actif) bouton.setAttribute('aria-current', 'page');
+    bouton.disabled = desactive;
+    return bouton;
+  };
+
+  const afficher = s => {
+    const total = s.visibles.length;
+    const nbPages = Math.max(1, Math.ceil(total / PAR_PAGE));
+    s.page = Math.min(Math.max(1, s.page), nbPages);
+
+    const debut = (s.page - 1) * PAR_PAGE;
+    const lignesPage = s.visibles.slice(debut, debut + PAR_PAGE);
+    s.lignes.forEach(l => { l.hidden = true; l.classList.remove('is-derniere'); });
+    lignesPage.forEach(l => { l.hidden = false; });
+    if (lignesPage.length) lignesPage[lignesPage.length - 1].classList.add('is-derniere');
+
+    const tout = s.lignes.length;
+    s.compteur.textContent = total === tout
+      ? `${tout} prestation${tout > 1 ? 's' : ''}`
+      : `${total} sur ${tout} prestations`;
+
+    s.pagination.replaceChildren(
+      creerBouton('‹', s.page - 1, { desactive: s.page === 1, label: 'Page précédente' }),
+      ...numerosDePages(s.page, nbPages).map(n => {
+        if (n === null) {
+          const points = document.createElement('span');
+          points.className = 'pl-points';
+          points.textContent = '…';
+          return points;
+        }
+        return creerBouton(String(n), n, { actif: n === s.page, label: `Page ${n}` });
+      }),
+      creerBouton('›', s.page + 1, { desactive: s.page === nbPages, label: 'Page suivante' }),
+    );
+  };
+
+  sections.forEach(s => {
+    afficher(s);
+
+    s.boutons.forEach(b => b.addEventListener('click', () => ouvrir(s, s.corps.hidden)));
+
+    s.pagination.addEventListener('click', e => {
+      const bouton = e.target.closest('[data-page]');
+      if (!bouton || bouton.disabled || bouton.hasAttribute('aria-current')) return;
+      s.page = Number(bouton.dataset.page);
+      afficher(s);
+      s.pagination.querySelector('[aria-current="page"]')?.focus();
+    });
+  });
 
   racine.querySelectorAll('[data-pl-tout]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const ouvrir = btn.dataset.plTout === 'ouvrir';
-      postes.forEach(p => { p.open = ouvrir; });
+      const ouvert = btn.dataset.plTout === 'ouvrir';
+      sections.forEach(s => { if (!s.el.hidden) ouvrir(s, ouvert); });
     });
   });
 
   champ.addEventListener('input', () => {
     const q = champ.value.trim().toLowerCase();
-    if (q && !etatAvantRecherche) etatAvantRecherche = postes.map(p => p.open);
     let total = 0;
 
-    postes.forEach((poste, i) => {
-      let n = 0;
-      poste.querySelectorAll('[data-pl-ligne]').forEach(ligne => {
-        const ok = !q || ligne.dataset.plTexte.includes(q);
-        ligne.hidden = !ok;
-        if (ok) n++;
-      });
-      poste.hidden = q !== '' && n === 0;
-      if (q) poste.open = n > 0;
-      else if (etatAvantRecherche) poste.open = etatAvantRecherche[i];
-      total += n;
+    sections.forEach(s => {
+      if (q && s.ouvertAvantRecherche === null) s.ouvertAvantRecherche = !s.corps.hidden;
+
+      s.visibles = q ? s.lignes.filter(l => l.dataset.plTexte.includes(q)) : s.lignes;
+      s.page = 1;
+      s.el.hidden = q !== '' && s.visibles.length === 0;
+
+      if (q) {
+        ouvrir(s, s.visibles.length > 0);
+      } else if (s.ouvertAvantRecherche !== null) {
+        ouvrir(s, s.ouvertAvantRecherche);
+        s.ouvertAvantRecherche = null;
+      }
+
+      total += s.visibles.length;
+      afficher(s);
     });
 
-    if (!q) etatAvantRecherche = null;
-    aucun.hidden = total > 0 || postes.length === 0;
+    aucun.hidden = total > 0 || sections.length === 0;
   });
 })();
 </script>

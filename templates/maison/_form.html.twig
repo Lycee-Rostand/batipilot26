@@ -22,3 +22,72 @@
         </div>
     </div>
 {{ form_end(form) }}
+<script>
+(() => {
+    const copos = document.querySelector('input[name$="[copos]"]');
+    const ville = document.querySelector('input[name$="[ville]"]');
+    if (!copos || !ville) return;
+
+    const list = document.createElement('datalist');
+    list.id = 'villes-suggestions';
+    ville.setAttribute('list', list.id);
+    ville.after(list);
+
+    let controller = null;
+    let autoFilled = false; // true si la ville a été remplie par le script
+
+    // Si l'utilisateur modifie la ville à la main, on ne la touchera plus
+    ville.addEventListener('input', (e) => {
+        if (e.isTrusted) autoFilled = false;
+    });
+
+    const setVille = (value) => {
+        ville.value = value;
+        ville.dispatchEvent(new Event('input', { bubbles: true }));
+        ville.dispatchEvent(new Event('change', { bubbles: true }));
+    };
+
+    copos.addEventListener('input', async () => {
+        const code = copos.value.trim();
+
+        // Code postal incomplet ou effacé : on vide la ville auto-remplie
+        if (!/^\d{5}$/.test(code)) {
+            controller?.abort();
+            list.innerHTML = '';
+            if (autoFilled) {
+                setVille('');
+                autoFilled = false;
+            }
+            return;
+        }
+
+        controller?.abort();
+        controller = new AbortController();
+
+        try {
+            const response = await fetch(
+                `https://geo.api.gouv.fr/communes?codePostal=${code}&fields=nom&format=json`,
+                { signal: controller.signal }
+            );
+            if (!response.ok) return;
+
+            const communes = await response.json();
+            list.innerHTML = '';
+            communes.forEach(c => {
+                const option = document.createElement('option');
+                option.value = c.nom;
+                list.appendChild(option);
+            });
+
+            if (communes.length === 1) {
+                setVille(communes[0].nom);
+                autoFilled = true;
+            } else if (communes.length > 1) {
+                setVille('');
+                autoFilled = false;
+                ville.focus();
+            }
+        } catch (e) {}
+    });
+})();
+</script>

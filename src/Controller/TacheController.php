@@ -3,7 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Tache;
-use App\Form\Tache1Type;
+use App\Form\TacheType;
 use App\Repository\TacheRepository;
 use Doctrine\ORM\EntityManagerInterface;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
@@ -35,7 +35,7 @@ final class TacheController extends AbstractController
     public function new(Request $request, EntityManagerInterface $entityManager): Response
     {
         $tache = new Tache();
-        $form = $this->createForm(Tache1Type::class, $tache);
+        $form = $this->createForm(TacheType::class, $tache);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
@@ -62,7 +62,7 @@ final class TacheController extends AbstractController
     #[Route('/{id}/edit', name: 'app_tache_edit', methods: ['GET', 'POST'])]
     public function edit(Request $request, Tache $tache, EntityManagerInterface $entityManager): Response
     {
-        $form = $this->createForm(Tache1Type::class, $tache, [
+        $form = $this->createForm(TacheType::class, $tache, [
             'show_archive' => true,
         ]);
         $form->handleRequest($request);

@@ -15,6 +15,9 @@ use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use Symfony\Component\String\Slugger\SluggerInterface;
+use Symfony\Component\HttpFoundation\File\Exception\FileException;
+use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 #[Route('/poste')]
 final class PosteController extends AbstractController
@@ -142,13 +145,32 @@ final class PosteController extends AbstractController
     }
 
     #[Route('/new', name: 'app_poste_new', methods: ['GET', 'POST'])]
-    public function new(Request $request, EntityManagerInterface $entityManager): Response
+    public function new(Request $request, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response
     {
         $poste = new Poste();
         $form = $this->createForm(PosteType::class, $poste);
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+            /** @var UploadedFile|null $logoFile */
+        $logoFile = $form->get('logo')->getData();
+
+        if ($logoFile) {
+            $safeFilename = $slugger->slug($poste->getLibelle())->lower();
+            $newFilename = $safeFilename . '.svg';
+
+            $projectRoot = dirname(__DIR__, 2); 
+            $destinationFolder = $projectRoot . '/public/images/batipilot/poste';
+
+            try {
+                $logoFile->move($destinationFolder, $newFilename);
+                
+                $poste->setLogo($newFilename);
+            } catch (FileException $e) {
+            }
+        }
+
             $entityManager->persist($poste);
             $this->syncVisibilites($poste, $form, $entityManager);
             $entityManager->flush();
@@ -171,11 +193,10 @@ final class PosteController extends AbstractController
     }
 
     #[Route('/{id}/edit', name: 'app_poste_edit', methods: ['GET', 'POST'])]
-    public function edit(Request $request, Poste $poste, EntityManagerInterface $entityManager): Response
-    {
+    public function edit(Request $request, Poste $poste, EntityManagerInterface $entityManager, SluggerInterface $slugger): Response    {
         $form = $this->createForm(PosteType::class, $poste);
 
-        if (!$request->isMethod('POST')) {
+        if (!$request->isMethod('POST')) {        
             $activeVisibilites = [];
             foreach ($poste->getVisibilitePostes() as $vp) {
                 if ((int) $vp->getArchive() === 0 && $vp->getVisibilite() !== null) {
@@ -188,6 +209,27 @@ final class PosteController extends AbstractController
         $form->handleRequest($request);
 
         if ($form->isSubmitted() && $form->isValid()) {
+
+
+            /** @var UploadedFile|null $logoFile */
+            $logoFile = $form->get('logo')->getData();
+
+            $entityManager->persist($poste);
+            $entityManager->flush(); 
+
+            if ($logoFile) {
+                $newFilename = $poste->getId() . '.svg';
+
+                $projectRoot = dirname(__DIR__, 2); 
+                $destinationFolder = $projectRoot . '/public/images/batipilot/poste';
+
+                try {
+                    $logoFile->move($destinationFolder, $newFilename);
+                    $poste->setLogo($newFilename);
+                } catch (FileException $e) {
+                }
+            }
+
             $this->syncVisibilites($poste, $form, $entityManager);
             $entityManager->flush();
 

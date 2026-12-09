@@ -22,7 +22,7 @@
 
     {% for nomPoste in groupes|keys|sort %}
         <section class="m-card produits-groupe">
-            <h2 class="produits-groupe__titre">{{ nomPoste }}</h2>
+            {% include 'produit/_titre_poste.html.twig' %}
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards bp-table--produits">
                     <colgroup>
