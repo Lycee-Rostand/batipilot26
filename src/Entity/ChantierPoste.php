@@ -34,9 +34,6 @@ class ChantierPoste
     #[Assert\NotNull]
     private ?Poste $poste = null;
 
-    #[ORM\ManyToOne]
-    private ?Chantier $Chantier = null;
-
     public function getId(): ?int
     {
         return $this->id;
