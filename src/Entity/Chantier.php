@@ -52,10 +52,17 @@ class Chantier
     #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'chantier')]
     private Collection $interPrestataires;
 
+    /**
+     * @var Collection<int, Devis>
+     */
+    #[ORM\OneToMany(targetEntity: Devis::class, mappedBy: 'Chantier')]
+    private Collection $devis_id;
+
     public function __construct()
     {
         $this->chantierTaches = new ArrayCollection();
         $this->chantierPostes = new ArrayCollection();$this->interPrestataires = new ArrayCollection();
+        $this->devis_id = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -213,6 +220,36 @@ class Chantier
     {
         if ($this->interPrestataires->removeElement($interPrestataire)) {
             if ($interPrestataire->getChantier() === $this) {$interPrestataire->setChantier(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Devis>
+     */
+    public function getDevisId(): Collection
+    {
+        return $this->devis_id;
+    }
+
+    public function addDevisId(Devis $devisId): static
+    {
+        if (!$this->devis_id->contains($devisId)) {
+            $this->devis_id->add($devisId);
+            $devisId->setChantier($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisId(Devis $devisId): static
+    {
+        if ($this->devis_id->removeElement($devisId)) {
+            // set the owning side to null (unless already changed)
+            if ($devisId->getChantier() === $this) {
+                $devisId->setChantier(null);
             }
         }
 
