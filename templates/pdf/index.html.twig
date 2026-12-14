@@ -50,10 +50,10 @@
     <table class="header">
         <tr>
             <td style="width:65%">
-                <div class="titre">DEVIS N° {{ devis.refInterne }}</div>
-                <p class="meta">Date d’édition du devis : {{ devis.dateCreation ? devis.dateCreation|date('d/m/Y') : '-' }}</p>
-                <p class="meta"><u>Date visite préalable : {{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y') : '-' }}</u></p>
-                <p class="meta">Valable jusqu’au : {{ devis.dateValidite ? devis.dateValidite|date('d/m/Y') : '-' }}</p>
+                <div class="titre">DEVIS N° {{ devis.refInterne }}</div> {# Afichage de al ref interne du devis soit son nom #}
+                <p class="meta">Date d’édition du devis : {{ devis.dateCreation ? devis.dateCreation|date('d/m/Y') : '-' }}</p> {# Afichage de la date avec le format francais #}
+                <p class="meta"><u>Date visite préalable : {{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y') : '-' }}</u></p>{# Afichage de la date avec le format francais #}
+                <p class="meta">Valable jusqu’au : {{ devis.dateValidite ? devis.dateValidite|date('d/m/Y') : '-' }}</p>{# Afichage de la date avec le format francais #}
             </td>
             <td class="rge" style="width:35%">RCS Caen<br>
                 <span class="big">QUALIFIE RGE</span><br>
@@ -65,7 +65,7 @@
             <td colspan="2">
                 <p style="margin-top:3mm">
                     <strong>Client :</strong>
-                    {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }} — {{ devis.maison.ville }}
+                    {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }} — {{ devis.maison.ville }} {# Affichage du nom prenom et la ville du client #}
                 </p>
             </td>
         </tr>
@@ -121,31 +121,31 @@
     {% if ttc20 > 0 %}
         <tr>
             <td>TOTAL T.T.C. TVA A 20%</td>
-            <td align="right">{{ ttc20}} €</td>
+            <td align="right">{{ ttc20}} €</td> {# Affichage du calcul de la somme pour les prestations ayant un TVA de 20% #}
         </tr>
     {% endif %}
 
     {% if ttc10 > 0 %}
         <tr>
             <td>TOTAL T.T.C. TVA A 10%</td>
-            <td align="right">{{ ttc10 + montantTtcStructure }} €</td>
+            <td align="right">{{ ttc10 + montantTtcStructure }} €</td> {# Affichage du calcul de la somme pour les prestations ayant un TVA de 10% et aussi le montant de la structure #}
         </tr>
     {% endif %}
 
     {% if ttc55 > 0 %}
         <tr>
             <td>TOTAL T.T.C. TVA A 5.5%</td>
-            <td align="right">{{ ttc55}} €</td>
+            <td align="right">{{ ttc55}} €</td> {# Affichage du calcul de la somme pour les prestations ayant un TVA de 5.5% #}
         </tr>
     {% endif %}
 
         <tr>
             <td>TOTAL T.T.C. PRIME ET DEVIS SUPPLEMENTAIRE </td>
-            <td align="right">{{ devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA  }} €</td>
+            <td align="right">{{ devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA  }} €</td> {# Affichage des couts hors prestations #}
         </tr>
         <tr>
             <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
-            <td align="right"><strong>{{ totalGeneral + montantTtcStructure + devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA }} €</strong></td>
+            <td align="right"><strong>{{ totalGeneral + montantTtcStructure + devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA }} €</strong></td> {# Affichage de tout les couts existant #}
         </tr>
     </table>
 
