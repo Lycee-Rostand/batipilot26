@@ -9,9 +9,9 @@
             <p class="subtitle">Tâches à réaliser pour chaque poste.</p>
         </div>
         <div class="page-header__actions">
+            <a href="{{ path('app_tache_archive') }}" class="m-btn"><i class="fa-solid fa-box-archive" aria-hidden="true"></i> Archives des tâches</a>
             <a href="{{ path('app_tache_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter une tâche</a>
-            <a href="{{ path('app_tache_archive') }}" class="bp-link bp-link--muted">Voir les tâches archivées →</a>
-        </div>
+</div>
     </div>
 
     {{ include('tache/_liste_par_poste.html.twig', {vide: 'Aucune tâche enregistrée.'}) }}
