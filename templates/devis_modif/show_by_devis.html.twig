@@ -18,22 +18,30 @@
                         <th>Version</th>
                         <th>Date de modification</th>
                         <th>Objet</th>
+                        <th>PDF</th>
                     </tr>
                 </thead>
                 <tbody>
-                {% for devis_modif in devis_modifs|sort((a, b) => b.dateModif <=> a.dateModif) %}
+                {% for devis_modif in devis_modifs %}
                     <tr>
                         <td class="bp-table__ref" data-label="Version">{{ devis_modif.version }}</td>
-                        <td data-label="Date de modification">{{ devis_modif.dateModif ? devis_modif.dateModif|date('d/m/Y') : '-' }}</td>
+                        <td data-label="Date de modification">{{ devis_modif.dateModif ? devis_modif.dateModif|date('d/m/Y') : '' }}</td>
                         <td data-label="Objet">{{ devis_modif.objet }}</td>
+                        <td data-label="PDF">
+                            <a  target="_blank" href="{{ path('app_devis_modif_pdf', {'id': devis_modif.id}) }}">
+                                <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                            </a>
+                        </td>
                     </tr>
                 {% else %}
                     <tr>
-                        <td colspan="3" class="bp-table__empty">Aucune modification enregistrée pour ce devis.</td>
+                        <td colspan="5" class="bp-table__empty">Aucune modification pour ce devis</td>
                     </tr>
                 {% endfor %}
                 </tbody>
             </table>
         </div>
     </section>
+
+    <a href="{{ path('app_devis_index') }}">Retour à la liste</a>
 {% endblock %}
