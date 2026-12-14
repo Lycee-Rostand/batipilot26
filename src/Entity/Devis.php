@@ -34,6 +34,9 @@ class Devis
     #[ORM\OneToMany(targetEntity: DevisDocument::class, mappedBy: 'Devis')]
     private Collection $devisDocuments;
 
+    #[ORM\OneToMany(targetEntity: Facture::class, mappedBy: 'devis')]
+    private Collection $factures;
+
     #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $dateRDVClient = null;
 
@@ -84,6 +87,7 @@ class Devis
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
+        $this->factures = new ArrayCollection();
         $this->devisPrestations = new ArrayCollection();
         $this->devisModifs = new ArrayCollection();
         $this->ligneDevis = new ArrayCollection();
@@ -162,6 +166,36 @@ class Devis
         if (!$this->devisDocuments->contains($devisDocument)) {
             $this->devisDocuments->add($devisDocument);
             $devisDocument->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, factures>
+     */
+    public function getFactures(): Collection
+    {
+        return $this->factures;
+    }
+
+    public function addFacture(Facture $factures): static
+    {
+        if (!$this->factures->contains($factures)) {
+            $this->factures->add($factures);
+            $factures->setDevis($this);
+        }
+
+        return $this;
+    }
+
+    public function removeFacture(Facture $factures): static
+    {
+        if ($this->factures->removeElement($factures)) {
+            // set the owning side to null (unless already changed)
+            if ($factures->getDevis() === $this) {
+                $factures->setDevis(null);
+            }
         }
 
         return $this;
