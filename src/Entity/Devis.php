@@ -81,6 +81,9 @@ class Devis
     #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 2)]
     private ?string $montantTTC = null;
 
+    #[ORM\ManyToOne(inversedBy: 'devis_id')]
+    private ?Chantier $Chantier = null;
+
     public function __construct()
     {
         $this->devisDocuments = new ArrayCollection();
@@ -369,5 +372,17 @@ class Devis
         }
 
         return $this->devisModifs->last()->getVersion(); 
+    }
+
+    public function getChantier(): ?Chantier
+    {
+        return $this->Chantier;
+    }
+
+    public function setChantier(?Chantier $Chantier): static
+    {
+        $this->Chantier = $Chantier;
+
+        return $this;
     }
 }
