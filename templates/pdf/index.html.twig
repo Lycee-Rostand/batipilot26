@@ -80,8 +80,8 @@
     <div class="poste">
         <h3>Charpente</h3>
         <ul>
-            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '0' }}
-            <br> — {{ montantTtcStructure }} € TTC (T.V.A à {{ tauxTvaStructure }} %)</li>
+            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '0' }} {# Affiche le nom de la type charpente pour la maison concerné donc soit Fermettes soit Charpente traditionnelle soit Charpente métallique (Phénix) #}
+            <br> — {{ montantTtcStructure }} € TTC (T.V.A à {{ tauxTvaStructure }} %)</li> {# Affiche le montant avec la Tva et indique son taux qui est toujours de 10%.#}
         </ul>
     </div>
 
@@ -91,12 +91,12 @@
     {% set prestations = prestationsParPoste[poste.id] ?? [] %}
         {% if prestations is not empty %} {# Enleve tout les postes n'ayant pas de prestations pour evités des affichage vides. #}
             <div class="poste">
-                <h3>{{ poste.libelle }}</h3>
+                <h3>{{ poste.libelle }}</h3> {# Affiche le libelle de chaque poste sauf ceux qui n'ont pas de prestations. #}
                 <ul>
-                    {% for prestation in prestations %}
+                    {% for prestation in prestations %} {# Fait une boucle dans chaque poste #}
                         <li>
-                            {{ prestation.description }}
-                            <br> — {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %)
+                            {{ prestation.description }} {# Affiche une prestation #}
+                            <br> — {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %) {# Affiche son prix avec TVA qui est calculé dans le DevisPdfgenerer #}
                         </li>
                     {% endfor %}
                 </ul>
@@ -109,9 +109,9 @@
     <div class="poste">
         <h3>Ligne de devis supplémentaire</h3>
         <ul>
-            <li>{{ devis.ligneDevisSupplementaire.description ?? '-' }}</li>
-            <li>Montant du devis supplémentaire : {{ devis.ligneDevisSupplementaire.montant ?? '0' }} €</li>
-            <li>Montant de la prime : {{ devis.montantPrime ?? '0' }} €</li>
+            <li>{{ devis.ligneDevisSupplementaire.description ?? '-' }}</li> {# Affiche la desciption devis ligne supplémentaire #}
+            <li>Montant du devis supplémentaire : {{ devis.ligneDevisSupplementaire.montant ?? '0' }} €</li> {# Affiche la desciption devis ligne supplémentaire avec le montant Ht pour l'instant#} 
+            <li>Montant de la prime : {{ devis.montantPrime ?? '0' }} €</li>{# Affiche le montant de la prime présent dans devis #} 
         </ul>
     </div>
 
@@ -138,7 +138,7 @@
             <td align="right">{{ ttc55}} €</td>
         </tr>
     {% endif %}
-    
+
         <tr>
             <td>TOTAL T.T.C. PRIME ET DEVIS SUPPLEMENTAIRE </td>
             <td align="right">{{ devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA  }} €</td>
