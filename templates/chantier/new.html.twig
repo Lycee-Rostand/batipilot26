@@ -5,10 +5,223 @@
 {% block body %}
     <div class="page-header">
         <div>
-            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_chantier_index') }}">Chantiers</a><span aria-hidden="true">/</span><span>Nouveau</span></nav>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_chantier_index') }}">Chantiers</a>
+                <span aria-hidden="true">/</span>
+                <span>Nouveau</span>
+            </nav>
             <h1>Nouveau chantier</h1>
+            <p class="subtitle">Création d'un chantier en plusieurs étapes</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_chantier_index') }}" class="m-btn m-btn--ghost">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Retour
+            </a>
         </div>
     </div>
 
-    {{ include('chantier/_form.html.twig') }}
+    {{ form_start(form, {
+        method: 'POST',
+        action: path('app_chantier_new', { step: currentStep }),
+        attr: { class: 'bp-form-card', novalidate: 'novalidate', 'data-turbo': 'false' }
+    }) }}
+        <input type="hidden" name="step" value="{{ currentStep }}">
+        <input type="hidden" name="target_step" id="bp-target-step" value="">
+
+        <div class="bp-stepper mb-4" id="bp-stepper">
+            <div class="bp-stepper__head">
+                <strong>{{ steps[currentStep - 1].label }}</strong>
+                <span class="bp-stepper__count">Étape {{ currentStep }} sur {{ totalSteps }}</span>
+            </div>
+            <div class="bp-progress">
+                <div class="bp-progress__bar" style="width: {{ (100 * currentStep / totalSteps)|round(1) }}%"></div>
+            </div>
+            <nav class="bp-steps" aria-label="Étapes">
+                {% for item in steps %}
+                    {% set isCurrent = item.step == currentStep %}
+                    {% set isDone = item.step < currentStep %}
+                    {% set canGo = allowedSteps[item.step] ?? false %}
+                    <button
+                        type="submit"
+                        name="action"
+                        value="goto_step"
+                        formnovalidate
+                        class="bp-step {{ isDone ? 'is-done' : '' }} {{ isCurrent ? 'is-active' : '' }}"
+                        {% if isCurrent %}aria-current="step"{% endif %}
+                        {% if not canGo and not isCurrent %}disabled title="Complétez d'abord les étapes précédentes"{% endif %}
+                        onclick="document.getElementById('bp-target-step').value = '{{ item.step }}';"
+                    >
+                        <span class="bp-step__num">{{ item.step }}.</span>
+                        <span>{{ item.label }}</span>
+                    </button>
+                {% endfor %}
+            </nav>
+        </div>
+
+        {% if currentStep < totalSteps %}
+            <h2 class="bp-form-card__title">{{ steps[currentStep - 1].label }}</h2>
+
+            {% if currentStep == 1 or currentStep == 2 %}
+                <p class="bp-form-card__intro">
+                    {% if currentStep == 1 %}
+                        Renseignez la référence obligatoire et les observations générales du chantier.
+                    {% else %}
+                        Définissez le statut et les dates prévisionnelles obligatoires du chantier.
+                    {% endif %}
+                </p>
+
+                <div class="bp-form-grid">
+                    {% for child in form %}
+                        {% if child.vars.name != '_token' %}
+                            {% set isInvalid = child.vars.errors|length > 0 %}
+                            {% set isChoice = child.vars.block_prefixes is defined and 'choice' in child.vars.block_prefixes %}
+                            {% set baseControlClass = isChoice ? 'form-select' : 'form-control' %}
+                            {% set controlClass = isInvalid ? baseControlClass ~ ' is-invalid' : baseControlClass %}
+                            {% set isRequiredField = child.vars.name in ['reference', 'statut', 'dateDemarrage', 'dateFinPrevue'] or child.vars.required %}
+
+                            <div class="bp-field {% if child.vars.name == 'commentaire' %}bp-field--full{% endif %}">
+                                <label for="{{ child.vars.id }}">
+                                    {{ child.vars.label ?? child.vars.name|capitalize }}
+                                    {% if isRequiredField %}
+                                        <span class="bp-required" aria-hidden="true">*</span>
+                                    {% endif %}
+                                </label>
+
+                                {{ form_widget(child, { attr: { class: controlClass } }) }}
+
+                                {% if isInvalid %}
+                                    <div class="invalid-feedback d-block">
+                                        {% for error in child.vars.errors %}
+                                            {{ error.message }}{% if not loop.last %}<br>{% endif %}
+                                        {% endfor %}
+                                    </div>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            {% elseif currentPoste is not null %}
+                <p class="bp-form-card__intro">
+                    Indiquez si le poste <strong>{{ currentPoste.libelle }}</strong> est concerné par ce chantier et renseignez ses montants HT.
+                </p>
+
+                {% set isActif = currentPosteData.actif ?? false %}
+                {% set venduHt = currentPosteData.montant_vendu_ht ?? '' %}
+                {% set fournituresHt = currentPosteData.montant_fournitures_ht ?? '' %}
+
+                <div class="bp-form-grid">
+                    <div class="bp-field bp-field--full">
+                        <label class="form-check">
+                            <input
+                                type="checkbox"
+                                class="form-check-input"
+                                name="poste_step[actif]"
+                                value="1"
+                                {{ isActif ? 'checked' : '' }}
+                            >
+                            <span>Inclure le poste « {{ currentPoste.libelle }} » sur ce chantier</span>
+                        </label>
+                    </div>
+
+                    <div class="bp-field">
+                        <label for="poste_vendu_ht">Montant vendu HT (€)</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            id="poste_vendu_ht"
+                            name="poste_step[montant_vendu_ht]"
+                            class="form-control"
+                            value="{{ venduHt }}"
+                        >
+                    </div>
+
+                    <div class="bp-field">
+                        <label for="poste_fournitures_ht">Montant fournitures HT (€)</label>
+                        <input
+                            type="number"
+                            step="0.01"
+                            min="0"
+                            id="poste_fournitures_ht"
+                            name="poste_step[montant_fournitures_ht]"
+                            class="form-control"
+                            value="{{ fournituresHt }}"
+                        >
+                    </div>
+                </div>
+            {% endif %}
+        {% else %}
+            <h2 class="bp-form-card__title">Récapitulatif</h2>
+            <p class="bp-form-card__intro">Vérifiez les informations avant d'enregistrer le chantier en base.</p>
+
+            <div class="bp-subcard">
+                <h3 class="bp-subcard__title">Informations du chantier</h3>
+                <dl class="bp-dl">
+                    <dt>Référence</dt>
+                    <dd>{{ chantier.reference ?: '-' }}</dd>
+
+                    <dt>Statut</dt>
+                    <dd>{{ chantier.statut ? chantier.statut.nom : '-' }}</dd>
+
+                    <dt>Date de démarrage</dt>
+                    <dd>{{ chantier.dateDemarrage ? chantier.dateDemarrage|date('d/m/Y') : '-' }}</dd>
+
+                    <dt>Date de fin prévue</dt>
+                    <dd>{{ chantier.dateFinPrevue ? chantier.dateFinPrevue|date('d/m/Y') : '-' }}</dd>
+                </dl>
+            </div>
+
+            <div class="bp-subcard">
+                <h3 class="bp-subcard__title">Postes chantier retenus</h3>
+                {% if postesSelectionnes is not empty %}
+                    <ul>
+                        {% for item in postesSelectionnes %}
+                            <li>
+                                <strong>{{ item.poste.libelle }}</strong> —
+                                Vendu HT : {{ item.montant_vendu_ht|number_format(2, ',', ' ') }} € |
+                                Fournitures HT : {{ item.montant_fournitures_ht|number_format(2, ',', ' ') }} €
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p class="mb-0">Aucun poste chantier sélectionné.</p>
+                {% endif %}
+            </div>
+
+            <div class="bp-subcard bp-subcard--soft">
+                <h3 class="bp-subcard__title">Commentaire</h3>
+                <p class="mb-0">{{ chantier.commentaire ?: 'Aucun commentaire.' }}</p>
+            </div>
+        {% endif %}
+
+        {{ form_rest(form) }}
+
+        <div class="bp-form-actions">
+            <button type="submit" name="action" value="cancel" formnovalidate class="m-btn m-btn--ghost">
+                Annuler
+            </button>
+
+            <div class="bp-form-actions__right">
+                {% if currentStep > 1 %}
+                    <button type="submit" name="action" value="prev" formnovalidate class="m-btn m-btn--ghost">
+                        Précédent
+                    </button>
+                {% endif %}
+
+                <button type="submit" name="action" value="draft" formnovalidate class="m-btn m-btn--ghost">
+                    Brouillon
+                </button>
+
+                {% if currentStep < totalSteps %}
+                    <button type="submit" name="action" value="next" class="m-btn m-btn--primary">
+                        Suivant
+                    </button>
+                {% else %}
+                    <button type="submit" name="action" value="next" class="m-btn m-btn--primary">
+                        Enregistrer
+                    </button>
+                {% endif %}
+            </div>
+        </div>
+    {{ form_end(form, { render_rest: false }) }}
 {% endblock %}
