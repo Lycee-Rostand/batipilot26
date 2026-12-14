@@ -55,8 +55,7 @@
                 <p class="meta"><u>Date visite préalable : {{ devis.dateRDVClient ? devis.dateRDVClient|date('d/m/Y') : '-' }}</u></p>
                 <p class="meta">Valable jusqu’au : {{ devis.dateValidite ? devis.dateValidite|date('d/m/Y') : '-' }}</p>
             </td>
-            <td class="rge" style="width:35%">
-                RCS Caen<br>
+            <td class="rge" style="width:35%">RCS Caen<br>
                 <span class="big">QUALIFIE RGE</span><br>
                 <span class="devis-gratuit">Devis gratuit</span>
             </td>
@@ -75,13 +74,15 @@
     </table>
 
     {# ───────── STRUCTURE / CHARPENTE ───────── #}
+    
+    {% set tauxTvaStructure = 10 %} {# taux de 10 % car j'ai vu en table que tout les types de structures ont pour TVA 10% #}
+    {% set montantTtcStructure = (devis.tarifStructure.montantHT * (1 + tauxTvaStructure / 100)) %} {# Clacul du montant TCc en fonction du Tva qui est toujours de 10 % peut importe la taille de la structure #}
 
     <div class="poste">
         <h3>Charpente</h3>
         <ul>
-            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '-' }}</li>
-            {% set montant = devis.tarifStructure.montantHT ?? null %}
-            <li>Tarif de la structure/charpente : {{ montant is not null ? montant ~ ' € HT' : '-' }}</li>
+            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '0' }}
+            <br> — {{ montantTtcStructure }} € TTC (T.V.A à {{ tauxTvaStructure }} %)</li>
         </ul>
     </div>
 
@@ -95,8 +96,8 @@
                 <ul>
                     {% for prestation in prestations %}
                         <li>
-                            {{ prestation.description }}<br>
-                            — {{ prestation.montant_ttc}} € TTC (Dont T.V.A à {{prestation.taux_tva}} %)
+                            {{ prestation.description }}
+                            <br> — {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %)
                         </li>
                     {% endfor %}
                 </ul>
@@ -115,7 +116,7 @@
         </ul>
     </div>
 
-    {# ───────── MONTANT TOTAL (SOMME DES PRESTATION HT)  ───────── #}
+    {# ───────── MONTANT TOTAL (SOMME DES PRESTATIONS)  ───────── #}
 
     <table border="1" cellpadding="6" style="width: 100%; border-collapse: collapse; margin-top: 20px;">
     {% if ttc20 > 0 %}
@@ -142,7 +143,7 @@
         </tr>
         <tr>
             <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
-            <td align="right"><strong>{{ totalGeneral + devis.montantprime + devis.ligneDevisSupplementaire.montant devis.ligneDevisSupplementaire.montant }} €</strong></td>
+            <td align="right"><strong>{{ totalGeneral + devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA }} €</strong></td>
         </tr>
     </table>
 
