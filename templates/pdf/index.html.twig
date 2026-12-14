@@ -60,21 +60,20 @@
                 <span class="devis-gratuit">Devis gratuit</span>
             </td>
         </tr>
+
         <tr>
             <td colspan="2">
                 <p style="margin-top:3mm">
                     <strong>Client :</strong>
-                    {% if devis.maison and devis.maison.client %}
-                        {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }}
-                    {% else %}-{% endif %}
-                    {% if devis.maison and devis.maison.ville %} — {{ devis.maison.ville }}{% endif %}
+                    {{ devis.maison.client.nom1 }} {{ devis.maison.client.prenom1 }} — {{ devis.maison.ville }}
                 </p>
             </td>
         </tr>
+        
     </table>
 
     {# ───────── STRUCTURE / CHARPENTE ───────── #}
-    
+
     {% set tauxTvaStructure = 10 %} {# taux de 10 % car j'ai vu en table que tout les types de structures ont pour TVA 10% #}
     {% set montantTtcStructure = (devis.tarifStructure.montantHT * (1 + tauxTvaStructure / 100)) %} {# Clacul du montant TCc en fonction du Tva qui est toujours de 10 % peut importe la taille de la structure #}
 
@@ -90,7 +89,7 @@
 
     {% for poste in postes %}
     {% set prestations = prestationsParPoste[poste.id] ?? [] %}
-        {% if prestations is not empty %}
+        {% if prestations is not empty %} {# Enleve tout les postes n'ayant pas de prestations pour evités des affichage vides. #}
             <div class="poste">
                 <h3>{{ poste.libelle }}</h3>
                 <ul>
@@ -125,25 +124,28 @@
             <td align="right">{{ ttc20}} €</td>
         </tr>
     {% endif %}
+
     {% if ttc10 > 0 %}
         <tr>
             <td>TOTAL T.T.C. TVA A 10%</td>
-            <td align="right">{{ ttc10}} €</td>
+            <td align="right">{{ ttc10 + montantTtcStructure }} €</td>
         </tr>
     {% endif %}
+
     {% if ttc55 > 0 %}
         <tr>
             <td>TOTAL T.T.C. TVA A 5.5%</td>
             <td align="right">{{ ttc55}} €</td>
         </tr>
     {% endif %}
+    
         <tr>
             <td>TOTAL T.T.C. PRIME ET DEVIS SUPPLEMENTAIRE </td>
             <td align="right">{{ devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA  }} €</td>
         </tr>
         <tr>
             <td><strong>MONTANT TOTAL T.T.C. DU CHANTIER A PAYER</strong></td>
-            <td align="right"><strong>{{ totalGeneral + devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA }} €</strong></td>
+            <td align="right"><strong>{{ totalGeneral + montantTtcStructure + devis.montantprime + devis.ligneDevisSupplementaire.montant + devis.ligneDevisSupplementaire.montantTVA }} €</strong></td>
         </tr>
     </table>
 
