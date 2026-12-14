@@ -1,0 +1,17 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Modifier le produit{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane"><a href="{{ path('app_produit_index') }}">Produits</a><span aria-hidden="true">/</span><span>{{ produit.nomCourt }} {{ produit.nomLong }}</span></nav>
+            <h1>Modifier le produit</h1>
+        </div>
+        <div class="page-header__actions">
+            {{ include('produit/_delete_form.html.twig') }}
+        </div>
+    </div>
+
+    {{ include('produit/_form.html.twig', {'button_label': 'Enregistrer les modifications'}) }}
+{% endblock %}

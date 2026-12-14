@@ -1,0 +1,21 @@
+{# Nom du poste (en minuscules) -> fichier SVG #}
+{% set icones = {
+    'électricité': '8.svg',
+    'electricité': '8.svg',
+    'electricite': '8.svg',
+    'escalier bois': '4.svg',
+    'escalier': '4.svg',
+    'plomberie': '9.svg'
+} %}
+{% set logo = icones[nomPoste|lower|trim] ?? null %}
+
+<h2 class="produits-groupe__titre">
+    {% if logo %}
+        <img src="{{ asset('images/batipilot/poste/' ~ logo) }}"
+             alt=""
+             class="produits-groupe__icone"
+             width="32" height="32"
+             onerror="this.style.display='none'">
+    {% endif %}
+    <span>{{ nomPoste }}</span>
+</h2>
