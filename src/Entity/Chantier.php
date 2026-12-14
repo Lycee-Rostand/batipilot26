@@ -180,22 +180,23 @@ class Chantier
 
     public function addChantierPoste(ChantierPoste $chantierPoste): static
     {
-        if (!$this->chantierPostes->contains($chantierPoste)) {
-            $this->chantierPostes->add($chantierPoste);
-            $chantierPoste->setChantier($this);
-        }
+    if (!$this->chantierPostes->contains($chantierPoste)) {
+        $this->chantierPostes->add($chantierPoste);
+        $chantierPoste->setChantier($this);
+    }
 
-        return $this;
+    return $this;
     }
 
     public function removeChantierPoste(ChantierPoste $chantierPoste): static
     {
-        if ($this->chantierPostes->removeElement($chantierPoste)) {
-            if ($chantierPoste->getChantier() === $this) {$chantierPoste->setChantier(null);
-            }
+    if ($this->chantierPostes->removeElement($chantierPoste)) {
+        if ($chantierPoste->getChantier() === $this) {
+            $chantierPoste->setChantier(null);
         }
+    }
 
-        return $this;
+    return $this;
     }
 
     /**
