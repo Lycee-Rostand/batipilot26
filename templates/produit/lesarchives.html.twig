@@ -23,8 +23,12 @@
     {% endfor %}
 
     {% for nomPoste in groupes|keys|sort %}
+            {% set premierProduitDuGroupe = groupes[nomPoste]|first %}
         <section class="m-card produits-groupe">
-            {% include 'produit/_titre_poste.html.twig' %}
+            {% include 'produit/_titre_poste.html.twig' with {
+            'produit': premierProduitDuGroupe, 
+            'nomPoste': nomPoste
+        } %}
             <div class="bp-table-wrap">
                 <table class="bp-table bp-table--cards bp-table--produits">
                     <colgroup>
