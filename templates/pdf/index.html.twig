@@ -93,9 +93,9 @@
             <div class="poste">
                 <h3>{{ poste.libelle }}</h3> {# Affiche le libelle de chaque poste sauf ceux qui n'ont pas de prestations. #}
                 <ul>
-                    {% for prestation in prestations %} {# Fait une boucle dans chaque poste #}
+                    {% for prestation in prestations %} {# Fait une boucle dans chaque prestation #}
                         <li>
-                            {{ prestation.description }} {# Affiche une prestation #}
+                            {{ prestation.description }} {# Affiche la desciption de la prestation concerné #}
                             <br> — {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %) {# Affiche son prix avec TVA qui est calculé dans le DevisPdfgenerer #}
                         </li>
                     {% endfor %}
