@@ -35,6 +35,8 @@
         .signatures { width: 100%; margin-top: 10mm; page-break-inside: avoid; }
         .signatures td { width: 50%; vertical-align: top; }
         .signatures h4 { font-weight: bold; }
+
+        .montant {text-align:center; font-size: 10pt; font-weight: bold; text-decoration: underline; }
     </style>
 </head>
 
@@ -80,8 +82,8 @@
     <div class="poste">
         <h3>Charpente</h3>
         <ul>
-            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '0' }} {# Affiche le nom de la type charpente pour la maison concerné donc soit Fermettes soit Charpente traditionnelle soit Charpente métallique (Phénix) #}
-            <br> — {{ montantTtcStructure }} € TTC (T.V.A à {{ tauxTvaStructure }} %)</li> {# Affiche le montant avec la Tva et indique son taux qui est toujours de 10%.#}
+            <li>Type de charpente : {{ devis.maison.typeCharpente.nom ?? '0' }}</li> {# Affiche le nom de la type charpente pour la maison concerné donc soit Fermettes soit Charpente traditionnelle soit Charpente métallique (Phénix) #}
+            <p class="montant"> MONTANT TTC : {{ montantTtcStructure }} € TTC (T.V.A à {{ tauxTvaStructure }} %)</p> {# Affiche le montant avec la Tva et indique son taux qui est toujours de 10%.#}
         </ul>
     </div>
 
@@ -95,9 +97,8 @@
                 <ul>
                     {% for prestation in prestations %} {# Fait une boucle dans chaque prestation #}
                         <li>
-                            {{ prestation.description }} {# Affiche la desciption de la prestation concerné #}
-                            <br> — {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %) {# Affiche son prix avec TVA qui est calculé dans le DevisPdfgenerer #}
-                        </li>
+                            {{ prestation.description }}</li> {# Affiche la desciption de la prestation concerné #}
+                            <p class="montant"> MONTANT TTC : {{ prestation.montant_ttc}} € TTC (T.V.A à {{ prestation.taux_tva }} %)</p>  {# Affiche son prix avec TVA qui est calculé dans le DevisPdfgenerer #}
                     {% endfor %}
                 </ul>
             </div>
