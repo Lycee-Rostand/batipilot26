@@ -7,6 +7,9 @@
 
 // IMPORT COMPONENTS
 import './components/bp-sections.js';
+import './components/bp-wizard-stepper.js';
+
+// IMPORT JS TEMPLATE
 import './batipilot/bp-core.js';
 import './batipilot/bp-ui.js';
 

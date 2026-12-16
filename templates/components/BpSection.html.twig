@@ -75,7 +75,7 @@
                             {% endif %}
                             <td class="is-end">
                                 {% if editRoute %}
-                                    <a href="{{ path(editRoute, this.getStepRouteParams(element.id)) }}" title="Modifier">
+                                    <a href="{{ path(editRoute, this.getStepRouteParams(element.id, 1)) }}" title="Modifier">
                                         <i class="fa-solid fa-pen" aria-hidden="true"></i> Modifier
                                     </a>
                                 {% endif %}

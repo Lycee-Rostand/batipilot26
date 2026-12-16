@@ -19,7 +19,7 @@ class Devis
     #[ORM\Column(type: Types::DATE_MUTABLE)]
     private ?\DateTime $dateCreation = null;
 
-    #[ORM\Column(type: Types::DATE_MUTABLE)]
+    #[ORM\Column(type: Types::DATE_MUTABLE, nullable: true)]
     private ?\DateTime $dateValidite = null;
 
     #[ORM\Column(length: 15)]
@@ -45,11 +45,11 @@ class Devis
     private ?EtatDevis $etatDevis = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?TarifStructure $tarifStructure = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?Maison $maison = null;
 
     /**
@@ -63,7 +63,7 @@ class Devis
     private ?int $archive = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis')]
-    #[ORM\JoinColumn(nullable: false)]
+    #[ORM\JoinColumn(nullable: true)]
     private ?LigneDevisSupplementaire $ligneDevisSupplementaire = null;
 
     /**
@@ -81,7 +81,7 @@ class Devis
     #[ORM\Column(type: Types::DECIMAL, precision: 5, scale: 2, nullable: true)]
     private ?string $montantPrime = null;
 
-    #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 2)]
+    #[ORM\Column(type: Types::DECIMAL, precision: 15, scale: 2, nullable: true)]
     private ?string $montantTTC = null;
 
     #[ORM\ManyToOne(inversedBy: 'devis_id')]
@@ -405,7 +405,7 @@ class Devis
             return 0;
         }
 
-        return $this->devisModifs->last()->getVersion(); 
+        return $this->devisModifs->last()->getVersion();
     }
 
     public function getChantier(): ?Chantier
