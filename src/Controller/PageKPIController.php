@@ -2,10 +2,12 @@
 
 namespace App\Controller;
 
+use App\Repository\ChantierRepository;
 use App\Repository\PosteRepository;
 use App\Repository\ChantierPosteRepository;
 use App\Repository\InterEmployeRepository;
 use App\Repository\InterPrestataireRepository;
+use App\Repository\LigneDevisRepository;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
@@ -14,178 +16,120 @@ final class PageKPIController extends AbstractController
 {
     #[Route('/page/kpi', name: 'app_page_kpi')]
     public function index(
+        ChantierRepository $chantierRepository,
         PosteRepository $posteRepository,
         ChantierPosteRepository $chantierPosteRepository,
         InterEmployeRepository $interEmployeRepository,
-        InterPrestataireRepository $interPrestataireRepository
-
+        InterPrestataireRepository $interPrestataireRepository,
+        LigneDevisRepository $ligneDevisRepository
     ): Response {
-        $postes = $posteRepository->findAll();
-        $chantierPostes = $chantierPosteRepository->findAll();
-        $interEmpl = $interEmployeRepository->findAll();
-        $interPresta = $interPrestataireRepository->findAll();
+        // Les chantiers non archivés (archive = 0)
+        $chantiers = $chantierRepository->findBy(['archive' => 0]);
 
-        // filtrage des postes actifs
-        $posteActifs = [];
-        foreach ($postes as $poste) {
-            if ($poste->isVisible('CHA')) {
-                $posteActifs[] = $poste;
-            }
-        }
-        
-        // Variables vue ensemble
-        $totalVenduHT = 0;
-        $coutRevientHT = 0;
-        $sommeMargeHT = 0;
-        $tauxMargeSurVentes = 0;
-        $rentabiliteCout = 0 ;
-        $coutRevient = 0;
+        //  Tout commence à 0
+        $postes = $posteRepository->findBy([], ['ordre' => 'ASC']);
 
-        // initialisation des variables 
         $vendusHt = [];
-        $margesVentes = [];
         $fournituresHt = [];
         $coutsPrestations = [];
         $coutsMainOeuvre = [];
+        $coutsRevient = [];
         $margesHt = [];
+        $margesVentes = [];
+        $rentabilitesCout = [];
+        $posteValide = [];
 
-        // attribuer les variables aux postes actifs
-        foreach ($posteActifs as $poste) {
-            $vendusHt[$poste->getId()] = 0;
-            $fournituresHt[$poste->getId()] = 0;
-            $coutsPrestations[$poste->getId()] = 0;
-            $coutsMainOeuvre[$poste->getId()] = 0;
-            $margesHt[$poste->getId()] = 0;
-            $margesVentes[$poste->getId()] = 0;
-        }
-
-        // calcul Vendu HT
-        foreach ($chantierPostes as $cp) {
-            $poste = $cp->getPoste();
-            $chantier = $cp->getChantier();
-
-            if ($poste && $chantier) {
-                if ($chantier->getArchive() == 0) {
-                    $posteId = $poste->getId();
-                    if (isset($vendusHt[$posteId])) {
-                        $montantVendu = $cp->getMontantVenduHt();
-                        if ($montantVendu == null) {
-                            $montantVendu = 0;
-                        }
-                        $vendusHt[$posteId] = $vendusHt[$posteId] + $montantVendu;
-                    }
-                }
-            }
-        }
-
-        // calcul Fourniture
-        foreach ($chantierPostes as $cp) {
-            $poste = $cp->getPoste();
-            $chantier = $cp->getChantier();
-
-            if ($poste && $chantier) {
-                if ($chantier->getArchive() == 0) {
-                    $posteId = $poste->getId();
-                    if (isset($fournituresHt[$posteId])) {
-                        $montantFourniture = $cp->getMontantFournituresHt();
-                        if ($montantFourniture == null) {
-                            $montantFourniture = 0;
-                        }
-                        $fournituresHt[$posteId] = $fournituresHt[$posteId] + $montantFourniture;
-                    }
-                }
-            }
-        }
-
-        // calcul Prestation (prestataires)
-        foreach ($interPresta as $interP) {
-            $poste = $interP->getPoste();
-            $chantier = $interP->getChantier();
-
-            if ($poste && $chantier) {
-                if ($chantier->getArchive() == 0) {
-                    $posteId = $poste->getId();
-                    if (isset($coutsPrestations[$posteId])) {
-                        $montantPresta = $interP->getMontantHt();
-                        if ($montantPresta == null) {
-                            $montantPresta = 0;
-                        }
-                        $coutsPrestations[$posteId] = $coutsPrestations[$posteId] + $montantPresta;
-                    }
-                }
-            }
-        }
-
-        // calcul Main d'oeuvre (employe)
-        foreach ($interEmpl as $inter) {
-            $poste = $inter->getPoste();
-            $employe = $inter->getEmploye();
-            $chantier = $inter->getChantier();
-
-            if ($poste && $employe && $chantier) {
-                if ($chantier->getArchive() == 0) {
-                    $posteId = $poste->getId();
-                    if (isset($coutsMainOeuvre[$posteId])) {
-                        $heures = $inter->getNbHeures();
-                        if ($heures == null) {
-                            $heures = 0;
-                        }
-
-                        $coutHoraire = $employe->getCoutHrHt();
-                        if ($coutHoraire == null) {
-                            $coutHoraire = 0;
-                        }
-
-                        $coutsMainOeuvre[$posteId] = $coutsMainOeuvre[$posteId] + ($heures * $coutHoraire);
-                    }
-                }
-            }
-        }
-
-        // calcul Marge HT
-        foreach ($posteActifs as $poste) {
+        foreach ($postes as $poste) {
             $id = $poste->getId();
-            $totalDepenses = $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
-            $margesHt[$id] = $vendusHt[$id] - $totalDepenses;
+            $vendusHt[$id] = 0;
+            $fournituresHt[$id] = 0;
+            $coutsPrestations[$id] = 0;
+            $coutsMainOeuvre[$id] = 0;
+            $margesVentes[$id] = 0;
+            $rentabilitesCout[$id] = 0;
+            $posteValide[$id] = true; 
         }
 
-        // calcul Marge / Ventes
-        foreach ($posteActifs as $poste) {
+        // Vendu HT et fournitures
+        foreach ($chantierPosteRepository->findAll() as $cp) {
+            if (in_array($cp->getChantier(), $chantiers, true)) {
+                $id = $cp->getPoste()->getId();
+                $vendusHt[$id] = $vendusHt[$id] + $cp->getMontantVenduHt();
+                $fournituresHt[$id] = $fournituresHt[$id] + $cp->getMontantFournituresHt();
+            }
+        }
+
+        //  Prestations 
+        foreach ($ligneDevisRepository->findAll() as $ligne) {
+            if (in_array($ligne->getDevis()->getChantier(), $chantiers, true)) {
+                $id = $ligne->getPrestation()->getPoste()->getId();
+                $coutsPrestations[$id] = $coutsPrestations[$id] + $ligne->getMontantHt();
+            }
+        }
+
+        // Main-d'oeuvre 
+        foreach ($interEmployeRepository->findAll() as $inter) {
+            if (in_array($inter->getChantier(), $chantiers, true)) {
+                $id = $inter->getPoste()->getId();
+                $cout = $inter->getNbHeures() * $inter->getEmploye()->getCoutHrHt();
+                $coutsMainOeuvre[$id] = $coutsMainOeuvre[$id] + $cout;
+            }
+        }
+
+        // Main-d'oeuvre 
+        foreach ($interPrestataireRepository->findAll() as $interP) {
+            if (in_array($interP->getChantier(), $chantiers, true)) {
+                $id = $interP->getPoste()->getId();
+                $coutsMainOeuvre[$id] = $coutsMainOeuvre[$id] + $interP->getMontantHt();
+            }
+        }
+
+        // 7. Marges et totaux
+        $postesAffiches = [];
+        $totalVenduHt = 0;
+        $coutRevientHT = 0;
+        $sommeMargeHT = 0;
+        $tauxMargeSurVentes = 0;
+
+        foreach ($postes as $poste) {
             $id = $poste->getId();
+            $coutsRevient[$id] = $fournituresHt[$id] + $coutsMainOeuvre[$id];
+            $margesHt[$id] = $vendusHt[$id] - $coutsRevient[$id];
+
             if ($vendusHt[$id] > 0) {
-                $margesVentes[$id] = ($margesHt[$id] / $vendusHt[$id]) * 100;
+                $margesVentes[$id] = $margesHt[$id] / $vendusHt[$id] * 100;
+            }
+            if ($coutsRevient[$id] > 0) {
+                $rentabilitesCout[$id] = $margesHt[$id] / $coutsRevient[$id] * 100;
+            }
+
+            if ($poste->isVisible('CHA')) {
+                $postesAffiches[] = $poste;
+                $totalVenduHt = $totalVenduHt + $vendusHt[$id];
+                $coutRevientHT = $coutRevientHT + $coutsRevient[$id];
+                $sommeMargeHT = $sommeMargeHT + $margesHt[$id];
             }
         }
 
-        // Caclculs pour vue ensemble
-        foreach ($posteActifs as $poste) {
-            $id = $poste->getId();
-
-            $coutRevient = $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
-            $totalVenduHT = $totalVenduHT + $vendusHt[$id];
-            $coutRevientHT = $coutRevientHT + $fournituresHt[$id] + $coutsPrestations[$id] + $coutsMainOeuvre[$id];
-            $sommeMargeHT = $totalVenduHT - $coutRevientHT;
-            $tauxMargeSurVentes = round($coutRevientHT / $totalVenduHT,4) * 100;
-            $rentabiliteCout = ($margesHt[$id] / $coutRevient) * 100 ;
+        if ($totalVenduHt > 0) {
+            $tauxMargeSurVentes = $sommeMargeHT / $totalVenduHt * 100;
         }
 
-        // envoi des varialbles dans le twig templates/page_pki/index.html.twig
         return $this->render('page_kpi/index.html.twig', [
-            'postes' => $posteActifs,
+            'postes' => $postesAffiches,
             'vendusHt' => $vendusHt,
             'fournituresHt' => $fournituresHt,
             'coutsPrestations' => $coutsPrestations,
             'coutsMainOeuvre' => $coutsMainOeuvre,
+            'coutsRevient' => $coutsRevient,
             'margesHt' => $margesHt,
             'margesVentes' => $margesVentes,
-        // partie vue ensemble
-            'totalVenduHt' => $totalVenduHT,
+            'rentabilitesCout' => $rentabilitesCout,
+            'posteValide' => $posteValide,
+            'totalVenduHt' => $totalVenduHt,
             'coutRevientHT' => $coutRevientHT,
             'sommeMargeHT' => $sommeMargeHT,
             'tauxMargeSurVentes' => $tauxMargeSurVentes,
-            'rentabiliteCout' => $rentabiliteCout,
-        // partie detail tableau
-            'coutRevient' => $coutRevient,
         ]);
     }
 }

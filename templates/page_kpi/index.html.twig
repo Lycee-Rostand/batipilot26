@@ -117,8 +117,13 @@
                             <td>{{ fournituresHt[poste.id]|number_format(2, ',', ' ') }} €</td>
                             <td>{{ coutsPrestations[poste.id]|number_format(2, ',', ' ') }} €</td>
                             <td>{{ coutsMainOeuvre[poste.id]|number_format(2, ',', ' ') }} €</td>
-                            <td class="text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</td>
-                            <td class="text-success">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</td>
+                            {% if posteValide[poste.id] %}
+                                <td class="text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</td>
+                                <td class="text-success">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</td>
+                            {% else %}
+                                <td class="text-muted">-</td>
+                                <td class="text-muted">-</td>
+                            {% endif %}
                         </tr>
 
                         <!-- Partie deplié de la cellule du tableau -->
@@ -141,7 +146,7 @@
                                                 </div>
 
                                                 <div>
-                                                    <label class="form-label text-muted small mb-1">Prestations externes HT (€)</label>
+                                                    <label class="form-label text-muted small mb-1">Prestations HT (€)</label>
                                                     <input type="text" class="form-control" value="{{ coutsPrestations[poste.id]|number_format(2, ',', ' ') }}" readonly>
                                                 </div>
                                             </div>
@@ -160,22 +165,34 @@
 
                                                 <div class="d-flex justify-content-between py-2 border-bottom">
                                                     <span class="text-muted">Coût de revient HT</span>
-                                                    <span class="fw-bold">{{ coutRevient|number_format(2, ',', ' ') }} €</span>
+                                                    <span class="fw-bold">{{ coutsRevient[poste.id]|number_format(2, ',', ' ') }} €</span>
                                                 </div>
 
                                                 <div class="d-flex justify-content-between py-2 border-bottom">
                                                     <span class="text-muted">Marge HT</span>
-                                                    <span class="fw-bold text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</span>
+                                                    {% if posteValide[poste.id] %}
+                                                        <span class="fw-bold text-success">{{ margesHt[poste.id]|number_format(2, ',', ' ') }} €</span>
+                                                    {% else %}
+                                                        <span class="fw-bold text-muted">-</span>
+                                                    {% endif %}
                                                 </div>
 
                                                 <div class="d-flex justify-content-between py-2 border-bottom">
                                                     <span class="text-muted">Marge sur ventes</span>
-                                                    <span class="fw-bold">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</span>
+                                                    {% if posteValide[poste.id] %}
+                                                        <span class="fw-bold">{{ margesVentes[poste.id]|number_format(2, ',', ' ') }} %</span>
+                                                    {% else %}
+                                                        <span class="fw-bold text-muted">-</span>
+                                                    {% endif %}
                                                 </div>
 
                                                 <div class="d-flex justify-content-between pt-2">
                                                     <span class="text-muted">Rentabilité sur coût</span>
-                                                    <span class="fw-bold">{{ rentabiliteCout|number_format(2, ',', ' ') }} %</span>
+                                                    {% if posteValide[poste.id] %}
+                                                        <span class="fw-bold">{{ rentabilitesCout[poste.id]|number_format(2, ',', ' ') }} %</span>
+                                                    {% else %}
+                                                        <span class="fw-bold text-muted">-</span>
+                                                    {% endif %}
                                                 </div>
                                             </div>
                                         </div>
@@ -194,8 +211,8 @@
     </section>
 
     <!-- Gestion des boutons deplier et replier au niveau du tableau, Afficher on non les details des cellules du tableau, en JS 
-        - Creation des variables
-        - Creation des fonctions ouverture et fermeture
+- Creation des variables
+- Creation des fonctions ouverture et fermeture
     -->
     <script>
         const btnDeplier = document.getElementById('btn-tout-deplier');
