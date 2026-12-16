@@ -1,0 +1,80 @@
+{% extends './layout.html.twig' %}
+
+{% block title %}Devis{% endblock %}
+
+{% block title_page %}Devis{% endblock %}
+{% block subtitle_page %}TEST{% endblock %}
+
+{% block page_header_actions %}
+    <twig:Cta
+        route="app_devis_new"
+        message="Démarrer un nouveau devis"
+        icon="plus"
+    />
+    <twig:Cta
+        route="app_devis_archives"
+        message="Voir les devis archivés"
+        :secondaire="true"
+    />
+{% endblock %}
+
+{% block body %}
+    <div class="bp-toolbar">
+        <div class="bp-search">
+            <i class="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
+            <input type="search" class="form-control" id="devis-search" placeholder="Rechercher : référence, client, ville…" aria-label="Rechercher un devis">
+        </div>
+    </div>
+
+    <div id="devis-sections">
+        <twig:BpSection
+            nom="brouillons"
+            titre="Brouillons"
+            sousTitre="Devis en cours de préparation · version 0"
+            :nombre="brouillons.total"
+            :colonnes="['Référence', 'Date de Creation', 'Nom ', 'Prénom', 'Ville', 'Dernière version']"
+            messageEmpty="Aucun devis"
+            :elements="brouillons.items"
+            :proprietesElement="['refInterne', 'dateCreation', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
+            editRoute="app_devis_form_step"
+            :page="brouillons.page"
+            :pages="brouillons.pages"
+            pageParam="page_brouillons"
+        />
+        <twig:BpSection
+            nom="attenteClient"
+            titre="En attente client"
+            sousTitre="Devis envoyés"
+            :nombre="attenteClient.total"
+            :colonnes="['Référence', 'Date de Validite', 'Nom ', 'Prénom', 'Ville', 'Dernière version']"
+            messageEmpty="Aucun devis"
+            :elements="attenteClient.items"
+            :proprietesElement="['refInterne', 'dateValidite', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion']"
+            lastVersionRoute="app_devis_modif_show_by_devis"
+            editRoute="app_devis_form_step"
+            pdfRoute="app_devis_pdf"
+            couleur="info"
+            :page="attenteClient.page"
+            :pages="attenteClient.pages"
+            pageParam="page_attenteClient"
+        />
+        <twig:BpSection
+            nom="signes"
+            titre="Signés"
+            sousTitre="Devis acceptés"
+            :nombre="signes.total"
+            :colonnes="['Référence', 'Date de Signature', 'Nom ', 'Prénom', 'Ville', 'Dernière version', 'Montant ttc']"
+            messageEmpty="Aucun devis"
+            :elements="signes.items"
+            :proprietesElement="['refInterne', 'dateSignature', 'maison.client.nom1', 'maison.client.prenom1', 'maison.ville', 'lastVersion', 'montantTTC']"
+            lastVersionRoute="app_devis_modif_show_by_devis"
+            editRoute="app_devis_form_step"
+            pdfRoute="app_devis_pdf"
+            facturesRoute="app_facture_devis"
+            couleur="success"
+            :page="signes.page"
+            :pages="signes.pages"
+            pageParam="page_signes"
+        />
+    </div>
+{% endblock %}

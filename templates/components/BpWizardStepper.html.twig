@@ -1,0 +1,41 @@
+{% set progressPct = (currentStep.num / totalSteps) * 100 %}
+
+<div class="bp-stepper" id="bp-stepper" data-current-step="{{ currentStep.num }}">
+    <div class="bp-stepper__head">
+        <strong id="step-heading">{{ 'Étape ' ~ currentStep.num }}</strong>
+        <span class="bp-stepper__count" id="step-count">Étape {{ currentStep.num }} sur {{ totalSteps }}</span>
+    </div>
+
+    <div class="bp-progress">
+        <div class="bp-progress__bar" id="step-progress" style="width: {{ progressPct }}%;"></div>
+    </div>
+
+    <nav class="bp-steps" id="step-chips" aria-label="Étapes de l'assistant">
+        {% for step in steps %}
+            {% set isCurrent = step.num == currentStep.num %}
+            {% set isDone = step.num < currentStep.num %}
+            {% set canNavigate = routeName is not empty and entityId is not null and not isCurrent %}
+
+            {% if canNavigate %}
+                <button
+                    type="button"
+                    class="bp-step {{ isDone ? 'is-done' : '' }}"
+                    data-target-step="{{ step.num }}"
+                >
+                    <span class="bp-step__num">{{ step.num }}.</span>
+                    <span>{{ step.label }}</span>
+                </button>
+            {% else %}
+                <button
+                    type="button"
+                    class="bp-step {{ isCurrent ? 'is-active' : '' }} {{ isDone ? 'is-done' : '' }}"
+                    {{ isCurrent ? 'aria-current="step"' : '' }}
+                    disabled
+                >
+                    <span class="bp-step__num">{{ step.num }}.</span>
+                    <span>{{ step.label }}</span>
+                </button>
+            {% endif %}
+        {% endfor %}
+    </nav>
+</div>

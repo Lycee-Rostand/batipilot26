@@ -1,0 +1,69 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Prestataires{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <h1>Prestataires</h1>
+            <p class="subtitle">Liste des prestataires et de leurs postes associés.</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_prestataire_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un prestataire</a>
+        </div>
+    </div>
+
+    <section class="m-card">
+        <div class="bp-table-wrap">
+            <table class="bp-table bp-table--cards">
+                <thead>
+                    <tr>
+                        <th>Nom</th>
+                        <th>Prénom</th>
+                        <th>Poste</th>
+                        <th>Archivé</th>
+                        <th class="is-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for prestataire in prestataires %}
+                    <tr>
+                        <td class="bp-table__ref" data-label="Nom">{{ prestataire.nom }}</td>
+                        <td data-label="Prénom">{{ prestataire.prenom }}</td>
+                        <td data-label="Poste">{{ prestataire.poste ? prestataire.poste.libelle : 'Aucun poste' }}</td>
+                        <td data-label="Archivé">
+                            {% if prestataire.archive %}
+                                <span class="bp-badge">Archivé</span>
+                            {% else %}
+                                <span class="bp-badge bp-badge--success">Actif</span>
+                            {% endif %}
+                        </td>
+                        <td class="is-end" data-label="Actions">
+                            <div class="bp-actions">
+                                <a class="bp-link" href="{{ path('app_prestataire_edit', {'id': prestataire.id}) }}">Modifier</a>
+                                <form method="post"
+                                      action="{{ path('app_prestataire_archive', {'id': prestataire.id}) }}"
+                                      data-bp-confirm="{{ prestataire.archive ? 'Activer ce prestataire ?' : 'Archiver ce prestataire ?' }}"
+                                      style="display:inline;">
+                                    <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ prestataire.id) }}">
+                                    <button type="submit"
+                                            class="bp-link js-archive-trigger"
+                                            data-action-label="{{ prestataire.archive ? 'Activer' : 'Archiver' }}"
+                                            data-action-color="{{ prestataire.archive ? '#16a34a' : '#dc2626' }}"
+                                            style="background:none; border:none; padding:0; cursor:pointer; font:inherit;">
+                                        {{ prestataire.archive ? 'Activer' : 'Archiver' }}
+                                    </button>
+                                </form>
+                            </div>
+                        </td>
+                    </tr>
+                {% else %}
+                    <tr>
+                        <td colspan="5" class="bp-table__empty">Aucun prestataire.</td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </section>
+{% endblock %}

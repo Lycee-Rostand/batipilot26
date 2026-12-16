@@ -1,0 +1,14 @@
+{# Nom du poste (en minuscules) -> fichier SVG #}
+
+{% set logo = 'images/batipilot/poste/'~ produit.poste.id ~'.svg' %}
+
+<h2 class="produits-groupe__titre">
+    {% if logo %}
+        <img src="{{ asset(logo) }}"
+             alt=""
+             class="produits-groupe__icone"
+             width="32" height="32"
+             onerror="this.style.display='none'">
+    {% endif %}
+    <span>{{ nomPoste }}</span>
+</h2>

@@ -5,7 +5,12 @@ security:
 
     # https://symfony.com/doc/current/security.html#loading-the-user-the-user-provider
     providers:
-        users_in_memory: { memory: null }
+        # used to reload user from session & other features (e.g. switch_user)
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: username
+        # used to reload user from session & other features (e.g. switch_user)
 
     firewalls:
         dev:
@@ -14,7 +19,16 @@ security:
             security: false
         main:
             lazy: true
-            provider: users_in_memory
+            provider: app_user_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                success_handler: App\Security\LoginSuccessHandler
+            logout:
+                path: app_logout
+                # where to redirect after logout
+                # target: app_any_route
 
             # Activate different ways to authenticate:
             # https://symfony.com/doc/current/security.html#the-firewall
@@ -23,9 +37,45 @@ security:
             # switch_user: true
 
     # Note: Only the *first* matching rule is applied
+    role_hierarchy:
+        ROLE_RESPONSABLE: ROLE_EMPLOYE
+        ROLE_ADMIN: ROLE_RESPONSABLE
+
+    # AJOUTER LES RESTRICTIONS POUR LES PAGES ICI SI PAS MIS ALORS TOUS LES USERS CONNECTES ONT ACCES
     access_control:
-        # - { path: ^/admin, roles: ROLE_ADMIN }
-        # - { path: ^/profile, roles: ROLE_USER }
+        - { path: ^/login, roles: PUBLIC_ACCESS }
+        - { path: ^/logout, roles: ROLE_EMPLOYE }
+
+        ######### Access Responsable  #########
+        ### Dashboard
+        - { path: ^/accueil, roles: ROLE_RESPONSABLE }
+        ### Routes
+        - { path: ^/chantierTache/list, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/\d+/edit$, roles: ROLE_RESPONSABLE }
+        - { path: ^/chantierTache/\d+(/|$), roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/\d+/edit/?$, roles: ROLE_RESPONSABLE }
+        - { path: ^/interEmploye/\d+(/|$), roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/new, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/\d+/edit/?$, roles: ROLE_RESPONSABLE }
+        - { path: ^/devisDocument/\d+(/|$), roles: ROLE_RESPONSABLE }
+
+        ######### Access Employé  #########
+        ### Dashboard
+        - { path: ^/espaceEmploye, roles: ROLE_EMPLOYE }
+        ### Routes
+        - { path: ^/espaceEmploye/chantiers, roles: ROLE_EMPLOYE }
+
+        ######### Par défaut : bloqué pour Employé / Responsable, réservé Admin #########
+        - { path: ^/, roles: ROLE_ADMIN }
+
+        # CAS OU OUBLIE D'AJOUTE ROUTE PATH ICI
+        ## - { path: ^/, roles: ROLE_USER }
+
+
 
 when@test:
     security:

@@ -6,31 +6,153 @@
     <div class="page-header">
         <div>
             <h1>Postes de travaux</h1>
-            <p class="subtitle">Postes utilisés dans les devis et les chantiers.</p>
+            <p class="subtitle">Postes utilisés dans les devis et les chantiers. Maintenez la poignée pour réorganiser l'ordre.</p>
         </div>
         <div class="page-header__actions">
-            <a href="{{ path('app_poste_new') }}" class="m-btn m-btn--primary"><i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un poste</a>
+            <a href="{{ path('app_poste_new') }}" class="m-btn m-btn--primary">
+                <i class="fa-solid fa-plus" aria-hidden="true"></i> Ajouter un poste
+            </a>
+            <a href="{{ path('app_poste_archive') }}" class="bp-link bp-link--muted">Voir les postes archivés →</a>
         </div>
     </div>
 
-    <section class="m-card">
-        <div class="bp-table-wrap">
-            <table class="bp-table bp-table--cards">
-                <thead><tr><th>Libellé</th><th class="is-num">TVA</th><th class="is-num">Ordre d'affichage</th><th>Archivé</th><th class="is-end">Actions</th></tr></thead>
-                <tbody>
-                {% for poste in postes %}
-                    <tr>
-                    <td class="bp-table__ref" data-label="Libellé">{{ poste.libelle }}</td>
-                    <td class="is-num" data-label="TVA">{{ poste.tva ?? '-' }}</td>
-                    <td class="is-num" data-label="Ordre d'affichage">{{ poste.ordre ?? '-' }}</td>
-                    <td data-label="Archivé">{% if poste.archive %}<span class="bp-badge">Archivé</span>{% else %}<span class="bp-badge bp-badge--success">Actif</span>{% endif %}</td>
-                    <td class="is-end"><div class="bp-actions"><a class="bp-link" href="{{ path('app_poste_show', {'id': poste.id}) }}">Voir</a><a class="bp-link" href="{{ path('app_poste_edit', {'id': poste.id}) }}">Modifier</a></div></td>
-                    </tr>
-                {% else %}
-                    <tr><td colspan="5" class="bp-table__empty">Aucun poste.</td></tr>
-                {% endfor %}
-                </tbody>
-            </table>
-        </div>
-    </section>
+    <div class="bp-poste-grid"
+         id="bp-poste-dnd-root"
+         data-reorder-url="{{ path('app_poste_reorder') }}"
+         data-csrf="{{ csrf_token('poste_reorder') }}">
+
+        <section class="m-card bp-collapsible">
+            <div class="bp-poste-card__head">
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-helmet-safety" aria-hidden="true"></i> Postes Chantier
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
+            </div>
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Ordre</th>
+                            <th>Libellé</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="js-poste-sortable" data-type="chantier">
+                    {% for poste in postesChantier %}
+                        <tr class="bp-dnd-row" data-id="{{ poste.id }}">
+                            <td data-label="Ordre">
+                                <i class="fa-solid fa-grip-vertical bp-dnd-handle" aria-hidden="true"></i>
+                                <span class="js-poste-order">{{ loop.index }}</span>
+                            </td>
+                            <td class="bp-table__ref" data-label="Libellé">{{ poste.libelle }}</td>
+                            <td class="is-end">
+                                <div class="bp-actions">
+                                    <form class="bp-inline-form"
+                                          method="post"
+                                          action="{{ path('app_poste_archiver', {'id': poste.id, 'type': 'chantier'}) }}"
+                                          data-bp-confirm="Archiver ce poste des chantiers ?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ poste.id ~ '_chantier') }}">
+                                        <button type="submit" class="bp-link bp-link-btn">Archiver</button>
+                                    </form>
+                                    <a class="bp-link" href="{{ path('app_poste_edit', {'id': poste.id}) }}">Modifier</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="bp-table__empty">Aucun poste chantier.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="m-card bp-collapsible">
+            <div class="bp-poste-card__head">
+                <h2>
+                    <button type="button" class="bp-poste-card__toggle" data-bp-toggle aria-expanded="false">
+                        <i class="fa-solid fa-file-invoice" aria-hidden="true"></i> Postes Devis
+                        <i class="fa-solid fa-chevron-down bp-poste-card__chevron" aria-hidden="true"></i>
+                    </button>
+                </h2>
+            </div>
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards">
+                    <thead>
+                        <tr>
+                            <th style="width: 90px;">Ordre</th>
+                            <th>Libellé</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody class="js-poste-sortable" data-type="devis">
+                    {% for poste in postesDevis %}
+                        <tr class="bp-dnd-row" data-id="{{ poste.id }}">
+                            <td data-label="Ordre">
+                                <i class="fa-solid fa-grip-vertical bp-dnd-handle" aria-hidden="true"></i>
+                                <span class="js-poste-order">{{ loop.index }}</span>
+                            </td>
+                            <td class="bp-table__ref" data-label="Libellé">{{ poste.libelle }}</td>
+                            <td class="is-end">
+                                <div class="bp-actions">
+                                    <form class="bp-inline-form"
+                                          method="post"
+                                          action="{{ path('app_poste_archiver', {'id': poste.id, 'type': 'devis'}) }}"
+                                          data-bp-confirm="Archiver ce poste des devis ?">
+                                        <input type="hidden" name="_token" value="{{ csrf_token('archive' ~ poste.id ~ '_devis') }}">
+                                        <button type="submit" class="bp-link bp-link-btn">Archiver</button>
+                                    </form>
+                                    <a class="bp-link" href="{{ path('app_poste_edit', {'id': poste.id}) }}">Modifier</a>
+                                </div>
+                            </td>
+                        </tr>
+                    {% else %}
+                        <tr>
+                            <td colspan="3" class="bp-table__empty">Aucun poste devis.</td>
+                        </tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </div>
+{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('vendor/sortablejs/Sortable.min.js') }}"></script>
+    <script>
+        document.querySelectorAll('.js-poste-sortable').forEach((liste) => {
+            if (!liste.querySelector('.bp-dnd-row')) return;
+
+            new Sortable(liste, {
+                handle: '.bp-dnd-handle',
+                animation: 150,
+                ghostClass: 'is-dragging',
+                onEnd: () => {
+                    const ids = Array.from(liste.querySelectorAll('.bp-dnd-row'))
+                        .map((tr, index) => {
+                            tr.querySelector('.js-poste-order').textContent = index + 1;
+                            return tr.dataset.id;
+                        });
+
+                    fetch('{{ path('app_poste_reorder') }}', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'X-CSRF-Token': '{{ csrf_token('poste_reorder') }}'
+                        },
+                        body: JSON.stringify({
+                            type: liste.dataset.type,
+                            ids: ids
+                        })
+                    });
+                }
+            });
+        });
+    </script>
 {% endblock %}

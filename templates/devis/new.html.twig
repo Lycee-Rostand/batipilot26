@@ -1,0 +1,38 @@
+{% extends './layout.html.twig' %}
+
+{% block title %}Nouveau Devis{% endblock %}
+
+{% block title_page %}Nouveau devis{% endblock %}
+{% block subtitle_page %}Création d'un nouveau devis{% endblock %}
+
+{% block page_header_actions %}
+    <twig:Cta
+        message="Retour au devis"
+        route="app_devis_index"
+        icon="left-arrow"
+        :retour="true"
+    />
+{% endblock %}
+
+{% block body %}
+    <twig:BpWizardStepper
+        :steps="steps"
+        :currentStep="currentStep"
+        :totalSteps="totalSteps"
+        :completedSteps="completedSteps"
+        :entityId="devis.id"
+        routeName="app_devis_form_step"
+    />
+
+    <twig:BpWizardForm
+        :stepType="stepType"
+        :titre="meta.titre"
+        :sousTitre="meta.sousTitre"
+        :subCard="meta.subCard|default(false)"
+        :subCardTitre="meta.subCardTitre|default(null)"
+        :currentStep="currentStep"
+        :totalStep="totalStep|default(12)"
+        :form="form"
+        :element="devis"
+    />
+{% endblock %}

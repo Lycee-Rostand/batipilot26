@@ -20,7 +20,7 @@
                 <tbody>
                 {% for client in clients %}
                     <tr>
-                    <td class="bp-table__ref" data-label="Client">{{ client.prenom ~ ' ' ~ client.nom }}</td>
+                    <td class="bp-table__ref" data-label="Client">{{ client.prenom1 ~ ' ' ~ client.nom1 }}</td>
                     <td data-label="Téléphone">{{ client.telephone1 ?: '-' }}</td>
                     <td data-label="Mail">{{ client.mail1 ?: '-' }}</td>
                     <td data-label="Nom (2e client)">{{ client.nom2 ?: '-' }}</td>

@@ -26,7 +26,10 @@ class Chantier
     private ?\DateTime $dateFinPrevue = null;
 
     #[ORM\Column]
-    private ?int $archive = null;
+    private ?int $archive = 0;
+
+    #[ORM\Column(type: Types::TEXT, nullable: true)]
+    private ?string $commentaire = null;
 
     #[ORM\ManyToOne(inversedBy: 'chantiers')]
     private ?StatutChantier $statut = null;
@@ -37,9 +40,29 @@ class Chantier
     #[ORM\OneToMany(targetEntity: ChantierTache::class, mappedBy: 'chantier')]
     private Collection $chantierTaches;
 
+    /**
+     * @var Collection<int, ChantierPoste>
+     */
+    #[ORM\OneToMany(targetEntity: ChantierPoste::class, mappedBy: 'chantier', orphanRemoval: true)]
+    private Collection $chantierPostes;
+
+    /**
+     * @var Collection<int, InterPrestataire>
+     */
+    #[ORM\OneToMany(targetEntity: InterPrestataire::class, mappedBy: 'chantier')]
+    private Collection $interPrestataires;
+
+    /**
+     * @var Collection<int, Devis>
+     */
+    #[ORM\OneToMany(targetEntity: Devis::class, mappedBy: 'Chantier')]
+    private Collection $devis_id;
+
     public function __construct()
     {
         $this->chantierTaches = new ArrayCollection();
+        $this->chantierPostes = new ArrayCollection();$this->interPrestataires = new ArrayCollection();
+        $this->devis_id = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -54,7 +77,7 @@ class Chantier
 
     public function setReference(string $reference): static
     {
-        $this->reference = $reference;
+        $this->reference =$reference;
 
         return $this;
     }
@@ -66,7 +89,7 @@ class Chantier
 
     public function setDateDemarrage(\DateTime $dateDemarrage): static
     {
-        $this->dateDemarrage = $dateDemarrage;
+        $this->dateDemarrage =$dateDemarrage;
 
         return $this;
     }
@@ -78,7 +101,7 @@ class Chantier
 
     public function setDateFinPrevue(\DateTime $dateFinPrevue): static
     {
-        $this->dateFinPrevue = $dateFinPrevue;
+        $this->dateFinPrevue =$dateFinPrevue;
 
         return $this;
     }
@@ -90,7 +113,19 @@ class Chantier
 
     public function setArchive(int $archive): static
     {
-        $this->archive = $archive;
+        $this->archive =$archive;
+
+        return $this;
+    }
+
+    public function getCommentaire(): ?string
+    {
+        return $this->commentaire;
+    }
+
+    public function setCommentaire(?string $commentaire): static
+    {
+        $this->commentaire =$commentaire;
 
         return $this;
     }
@@ -102,7 +137,7 @@ class Chantier
 
     public function setStatut(?StatutChantier $statut): static
     {
-        $this->statut = $statut;
+        $this->statut =$statut;
 
         return $this;
     }
@@ -128,9 +163,94 @@ class Chantier
     public function removeChantierTach(ChantierTache $chantierTach): static
     {
         if ($this->chantierTaches->removeElement($chantierTach)) {
+            if ($chantierTach->getChantier() === $this) {$chantierTach->setChantier(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, ChantierPoste>
+     */
+    public function getChantierPostes(): Collection
+    {
+        return $this->chantierPostes;
+    }
+
+    public function addChantierPoste(ChantierPoste $chantierPoste): static
+    {
+    if (!$this->chantierPostes->contains($chantierPoste)) {
+        $this->chantierPostes->add($chantierPoste);
+        $chantierPoste->setChantier($this);
+    }
+
+    return $this;
+    }
+
+    public function removeChantierPoste(ChantierPoste $chantierPoste): static
+    {
+    if ($this->chantierPostes->removeElement($chantierPoste)) {
+        if ($chantierPoste->getChantier() === $this) {
+            $chantierPoste->setChantier(null);
+        }
+    }
+
+    return $this;
+    }
+
+    /**
+     * @return Collection<int, InterPrestataire>
+     */
+    public function getInterPrestataires(): Collection
+    {
+        return $this->interPrestataires;
+    }
+
+    public function addInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if (!$this->interPrestataires->contains($interPrestataire)) {
+            $this->interPrestataires->add($interPrestataire);
+            $interPrestataire->setChantier($this);
+        }
+
+        return $this;
+    }
+
+    public function removeInterPrestataire(InterPrestataire $interPrestataire): static
+    {
+        if ($this->interPrestataires->removeElement($interPrestataire)) {
+            if ($interPrestataire->getChantier() === $this) {$interPrestataire->setChantier(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Devis>
+     */
+    public function getDevisId(): Collection
+    {
+        return $this->devis_id;
+    }
+
+    public function addDevisId(Devis $devisId): static
+    {
+        if (!$this->devis_id->contains($devisId)) {
+            $this->devis_id->add($devisId);
+            $devisId->setChantier($this);
+        }
+
+        return $this;
+    }
+
+    public function removeDevisId(Devis $devisId): static
+    {
+        if ($this->devis_id->removeElement($devisId)) {
             // set the owning side to null (unless already changed)
-            if ($chantierTach->getChantier() === $this) {
-                $chantierTach->setChantier(null);
+            if ($devisId->getChantier() === $this) {
+                $devisId->setChantier(null);
             }
         }
 

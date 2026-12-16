@@ -1,0 +1,76 @@
+{% extends 'layout.html.twig' %}
+
+{% block title %}Archives des chantiers{% endblock %}
+
+{% block body %}
+    <div class="page-header">
+        <div>
+            <nav class="bp-breadcrumb" aria-label="Fil d'Ariane">
+                <a href="{{ path('app_chantier_index') }}">Chantiers</a>
+                <span aria-hidden="true">/</span>
+                <span>Archives</span>
+            </nav>
+            <h1>Archives des chantiers</h1>
+            <p class="subtitle">Chantiers archivés en consultation ou restauration.</p>
+        </div>
+        <div class="page-header__actions">
+            <a href="{{ path('app_chantier_index') }}" class="m-btn m-btn--ghost">
+                <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Chantiers actifs
+            </a>
+        </div>
+    </div>
+
+    <nav class="bp-subtabs" aria-label="Sections des chantiers">
+        <a href="{{ path('app_chantier_index') }}" class="bp-subtab">Actifs</a>
+        <a href="{{ path('app_chantier_archives') }}" class="bp-subtab is-active">Archives</a>
+    </nav>
+
+    <section class="m-card">
+        {% if chantiers is empty %}
+            <div class="empty-state">
+                <span class="empty-state__icon"><i class="fa-solid fa-box-archive" aria-hidden="true"></i></span>
+                <h2 class="empty-state__title">Aucun chantier archivé</h2>
+                <p class="empty-state__text">Les chantiers archivés apparaîtront ici.</p>
+            </div>
+        {% else %}
+            <div class="bp-table-wrap">
+                <table class="bp-table bp-table--cards">
+                    <thead>
+                        <tr>
+                            <th>Référence</th>
+                            <th>Statut</th>
+                            <th>Date de démarrage</th>
+                            <th>Date de fin prévue</th>
+                            <th>État</th>
+                            <th class="is-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for chantier in chantiers %}
+                            <tr>
+                                <td class="bp-table__ref" data-label="Référence">{{ chantier.reference }}</td>
+                                <td data-label="Statut">{{ chantier.statut ? chantier.statut.nom : '-' }}</td>
+                                <td data-label="Date de démarrage">{{ chantier.dateDemarrage ? chantier.dateDemarrage|date('d/m/Y') : '-' }}</td>
+                                <td data-label="Date de fin prévue">{{ chantier.dateFinPrevue ? chantier.dateFinPrevue|date('d/m/Y') : '-' }}</td>
+                                <td data-label="État"><span class="bp-badge">Archivé</span></td>
+                                <td class="is-end">
+                                    <div class="bp-actions">
+                                        <a class="bp-link" href="{{ path('app_chantier_show', {'id': chantier.id}) }}">Voir</a>
+                                        <form method="post"
+                                              action="{{ path('app_chantier_restaurer', {'id': chantier.id}) }}"
+                                              data-bp-confirm="Restaurer ce chantier ?"
+                                              data-bp-confirm-label="Restaurer"
+                                              data-edit-only="">
+                                            <input type="hidden" name="_token" value="{{ csrf_token('restaurer' ~ chantier.id) }}">
+                                            <button type="submit" class="bp-link">Restaurer</button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% endif %}
+    </section>
+{% endblock %}
