@@ -20,7 +20,10 @@ final class ProduitController extends AbstractController
         return $this->render('produit/index.html.twig', [
             'produits' => $produitRepository->findBy(
                 ['archive' => 0],
-                ['nomLong' => 'ASC']
+                [
+                    'nomLong' => 'ASC',
+                    'poste' => 'ASC'
+                    ],
             ),
         ]);
     }
