@@ -25,6 +25,9 @@
                     {% if pdfRoute %}
                         <th>PDF</th>
                     {% endif %}
+                    {% if facturesRoute %}
+                        <th>Facture</th>
+                    {% endif %}
                     <th class="is-end">Action</th>
                 </tr>
                 </thead>
@@ -60,6 +63,13 @@
                                 <td>
                                     <a href="{{ path(pdfRoute, this.getStepRouteParams(element.id)) }}" target="_blank" rel="noopener" title="Voir le PDF" aria-label="Voir le PDF">
                                         <i class="fa-solid fa-paperclip" aria-hidden="true"></i>
+                                    </a>
+                                </td>
+                            {% endif %}
+                            {% if facturesRoute %}
+                                <td>
+                                    <a href="{{ path(facturesRoute, this.getStepRouteParams(element.id)) }}" rel="noopener" title="Voir les factures" aria-label="Voir les factures">
+                                        <i class="fa-solid fa-dollar" aria-hidden="true"></i>
                                     </a>
                                 </td>
                             {% endif %}

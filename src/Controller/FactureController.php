@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Entity\Facture;
+use App\Entity\Devis;
 use App\Form\FactureType;
 use App\Repository\FactureRepository;
 use Doctrine\ORM\EntityManagerInterface;
@@ -78,4 +79,16 @@ final class FactureController extends AbstractController
 
         return $this->redirectToRoute('app_facture_index', [], Response::HTTP_SEE_OTHER);
     }
+
+    #[Route('/devis/{id}', name: 'app_facture_devis', methods: ['GET'])]
+    public function showFacturesByDevis(Devis $devis, FactureRepository $factureRepository): Response
+    {
+        return $this->render('facture/show_by_devis.html.twig', [
+            'devis' => $devis,
+            'factures' => $factureRepository->findBy(
+                ['devis' => $devis],
+                ['dateVersement' => 'DESC']
+        ),
+    ]);
+}
 }
