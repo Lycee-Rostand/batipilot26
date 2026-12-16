@@ -149,7 +149,7 @@ final class DevisController extends AbstractController
                         ]);
                     }
                     if ($action === 'finish') {
-                        return $this->redirectToRoute('app_devis_show', [
+                        return $this->redirectToRoute('app_devis_index', [
                             'id' => $devis->getId(),
                         ]);
                     }
