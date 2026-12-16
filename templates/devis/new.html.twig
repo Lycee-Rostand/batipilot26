@@ -1,4 +1,4 @@
-{% extends 'base.html.twig' %}
+{% extends './layout.html.twig' %}
 
 {% block title %}Nouveau Devis{% endblock %}
 
@@ -33,5 +33,6 @@
         :currentStep="currentStep"
         :totalStep="totalStep|default(12)"
         :form="form"
+        :element="devis"
     />
 {% endblock %}

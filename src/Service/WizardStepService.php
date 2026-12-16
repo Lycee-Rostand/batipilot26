@@ -149,13 +149,13 @@ final class WizardStepService
         $steps = [];
 
         if ($forChantier) {
-            $postes = $this->posteRepository->findByVisibilityCode('c');
+            $postes = $this->posteRepository->findNonArchivedPostesByVisibiltyCode('CHA');
             if (empty($postes)) {
                 throw new \LogicException('Aucun poste trouvé');
             }
             $stepNumber = 1;
         } else {
-            $postes = $this->posteRepository->findByVisibilityCode('d');
+            $postes = $this->posteRepository->findNonArchivedPostesByVisibiltyCode('DEV');
             if (empty($postes)) {
                 throw new \LogicException('Aucun poste trouvé');
             }

@@ -30,6 +30,21 @@ class PosteRepository extends ServiceEntityRepository
     }
 
     /**
+     * @return Poste
+     */
+    public function findNonArchivedPostesByVisibiltyCode(string $code): array
+    {
+        return $this->createQueryBuilder('p')
+            ->innerJoin('p.visibilitePostes', 'vp')
+            ->innerJoin('vp.visibilite', 'v')
+            ->andWhere('vp.archive = 0')
+            ->andWhere('v.code = :code')
+            ->setParameter('code', $code)
+            ->getQuery()
+            ->getResult();
+    }
+
+    /**
      * @return Poste[]
      */
     public function findArchivesByVisibiliteKeyword(string $keyword): array

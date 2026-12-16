@@ -15,4 +15,5 @@ final class BpWizardForm
     public ?string $subCardTitre;
     public array $currentStep = [];
     public ?FormView $form;
+    public object $element;
 }

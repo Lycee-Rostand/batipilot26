@@ -45,7 +45,7 @@
     {% elseif stepType == 'final' %}
         <div class="bp-subcard">
             <h3 class="bp-subcard__title">Client</h3>
-
+            {{ element.maison.client.nom1 }} {{ element.maison.client.prenom1 }} - {{ element.maison.client.mail1 }} - {{ element.maison.client.telephone1 }}
         </div>
         <div class="bp-subcard bp-subcard--soft mb-0">
             <h3 class="bp-subcard__title mb-2">Totaux par poste</h3>
@@ -92,17 +92,6 @@
                 {{ (currentStep|default(1)) <= 1 ? 'disabled' : '' }}
             >
                 <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Précédent
-            </button>
-            <button
-                type="submit"
-                name="action"
-                value="cancel"
-                class="m-btn m-btn--danger"
-                id="cancel-form"
-                formnovalidate
-            >
-                <i class="fa-solid fa-xmark"></i>
-                Annuler
             </button>
         </div>
 

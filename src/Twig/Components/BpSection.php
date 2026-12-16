@@ -24,8 +24,15 @@ final class BpSection
     public int $pages = 1;
     public string $pageParam = '';
 
-    public function getStepRouteParams(int $id): array
+    public function getStepRouteParams(int $id, ?int $step = null): array
     {
+        if ($step !== null) {
+            return [
+                'id' => $id,
+                'step' => $step,
+            ];
+        }
+
         return [
             'id' => $id,
         ];
